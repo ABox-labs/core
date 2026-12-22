@@ -41,7 +41,7 @@ The full app, with the serializer, is `tests/Packages/Program.cs` in the [reposi
 
 ## Get the packages
 
-All packages have the same version. Each merge to `main` publishes a preview to GitHub Packages: `https://nuget.pkg.github.com/abox-labs/index.json`. This feed needs a GitHub token with the `read:packages` scope.
+All packages have the same version. Each merge to `main` publishes a preview to [nuget.org](https://www.nuget.org/packages/ABox.Messages).
 
 ## Build and test
 
