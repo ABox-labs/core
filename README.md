@@ -17,14 +17,13 @@ public sealed record Receipt(int Total) : IResponse;
 
 public sealed record Buy(int Count) : ICommand<Receipt>;
 
-public sealed class BuyHandler : IHandler<Buy, Receipt> {
-    public TriggerScope? Scope => null;
-    public int Priority => 0;
-
-    public Task<Result<Receipt>> HandleAsync(IEnvelope<Buy> envelope) =>
+public sealed class BuyHandler : Handler<Buy, Receipt> {
+    public override Task<Result<Receipt>> HandleAsync(IEnvelope<Buy> envelope) =>
         Task.FromResult<Result<Receipt>>(new Receipt(envelope.Message.Count * 10));
 }
 ```
+
+`Handler` gives `Scope` and `Priority` their defaults. If a message has several handlers, override `Priority` to set their order. A class that has another base class can implement `IHandler` itself.
 
 The app gives the scan its assemblies and namespaces, and adds a pipeline:
 

@@ -26,12 +26,8 @@ namespace Shop {
 
     public sealed record Buy(int Count) : ICommand<Receipt>;
 
-    public sealed class BuyHandler : IHandler<Buy, Receipt> {
-        public TriggerScope? Scope => null;
-
-        public int Priority => 0;
-
-        public Task<Result<Receipt>> HandleAsync(IEnvelope<Buy> envelope) =>
+    public sealed class BuyHandler : Handler<Buy, Receipt> {
+        public override Task<Result<Receipt>> HandleAsync(IEnvelope<Buy> envelope) =>
             Task.FromResult<Result<Receipt>>(new Receipt(envelope.Message.Count * 10));
     }
 }
