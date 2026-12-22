@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Messages/ABox.Messages.csproj" />
+    <Project Path="src/Serialization/ABox.Serialization.csproj" />
+    <Project Path="src/TypeScan/ABox.TypeScan.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Fixtures/MessageHooks/MessageHooks.csproj" />
+    <Project Path="tests/Fixtures/OpenProbes/OpenProbes.csproj" />
+    <Project Path="tests/Messages.Tests/Messages.Tests.csproj" />
+    <Project Path="tests/Serialization.Tests/Serialization.Tests.csproj" />
+    <Project Path="tests/TypeScan.Tests/TypeScan.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,24 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <!-- Unity loads only netstandard2.0, so each library has that one target. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>$(MSBuildProjectName)</AssemblyName>
+    <RootNamespace>$(MSBuildProjectName)</RootNamespace>
+  </PropertyGroup>
+  <!-- All packages of this repository ship together with one version. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Authors>ABox-labs</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/ABox-labs/core</RepositoryUrl>
+    <!-- GitHub Packages has no symbol server, so the symbols are in the DLL. -->
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../README.md" Pack="true" PackagePath="" Visible="false" />
+    <!-- Types that the compiler needs and netstandard2.0 does not have. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Polyfills/*.cs" LinkBase="Polyfills" />
+  </ItemGroup>
+</Project>
