@@ -1,0 +1,7 @@
+<Project>
+  <!-- A bus stage runs for each scanned assembly. A fixture has its own assembly, so its stages run only in the tests that name it. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../../'))" />
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

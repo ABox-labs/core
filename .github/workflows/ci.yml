@@ -1,0 +1,20 @@
+# The tests and the package check, for each pull request. Publish runs the same steps on main.
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test --solution ABox.Core.slnx
+      - run: tests/Packages/check.sh
