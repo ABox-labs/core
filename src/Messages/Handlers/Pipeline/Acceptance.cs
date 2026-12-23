@@ -1,6 +1,7 @@
 namespace ABox.Messages.Handlers;
 
-enum Acceptance {
+internal enum Acceptance
+{
     Refuse,
     Catch,
     Match,

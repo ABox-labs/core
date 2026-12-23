@@ -1,5 +1,6 @@
 namespace ABox.Messages.Contracts;
 
-internal interface IEnvelopeResult {
+internal interface IEnvelopeResult
+{
     Envelope? Envelope { get; }
 }

@@ -1,6 +1,7 @@
 namespace ABox.Messages.Handlers;
 
-public enum ThrowStop {
+public enum ThrowStop
+{
     Handler,
     LocalRun,
     Publish,

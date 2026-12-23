@@ -1,55 +1,72 @@
-namespace ABox.Serialization;
-
 using System.Collections.Concurrent;
 using System.Text.Json;
-using ABox.TypeScan;
 using ABox.Messages.Contracts;
+using ABox.TypeScan;
 
-sealed class Serializer(TypesOf types, IEnumerable<Converter> converters, IEnumerable<IFormat> formats) : ISerializer {
-    readonly IReadOnlyList<Converter> converters = [.. converters];
-    readonly IReadOnlyList<IFormat> formats = [.. formats];
-    readonly ConcurrentDictionary<Type, Converter> byType = new();
+namespace ABox.Serialization;
+
+internal sealed class Serializer(TypesOf types, IEnumerable<Converter> converters, IEnumerable<IFormat> formats): ISerializer
+{
+    private readonly IReadOnlyList<Converter> converters = [.. converters];
+    private readonly IReadOnlyList<IFormat> formats = [.. formats];
+    private readonly ConcurrentDictionary<Type, Converter> byType = new();
 
     internal TypesOf Types => types;
 
-    public Result<T> From<T, TFormat>(object? content, Func<Type, bool>? accepts = null) where TFormat : IFormat {
-        var context = new SerializerContext(typeof(T), types, Format<TFormat>()) {
+    public Result<T> From<T, TFormat>(object? content, Func<Type, bool>? accepts = null) where TFormat : IFormat
+    {
+        SerializerContext context = new SerializerContext(typeof(T), types, Format<TFormat>())
+        {
             Content = content,
             Accepts = accepts,
         };
-        if (content is Serialized serialized) {
+        if(content is Serialized serialized)
+        {
             context.Key = serialized.Key;
             context.Content = serialized.Content;
         }
-        var type = ConverterOf(typeof(T)).TypeOf(context);
-        if (type.Error is { } notFound) {
+        Result<Type> type = ConverterOf(typeof(T)).TypeOf(context);
+        if(type.Error is { } notFound)
+        {
             return notFound;
         }
-        var made = ConverterOf(type.Value).Make(type.Value, context);
+        Result<object> made = ConverterOf(type.Value).Make(type.Value, context);
         return made.Error is { } error ? error : (T)made.Value;
     }
 
-    public object To<T, TFormat>(T value) where TFormat : IFormat {
-        var format = Format<TFormat>();
+    public object To<T, TFormat>(T value) where TFormat : IFormat
+    {
+        IFormat format = Format<TFormat>();
         return format.Write(JsonSerializer.SerializeToNode(value, typeof(T), format.WriteOptions));
     }
 
-    public Result<Type> Find<T>(string? key, Func<Type, bool>? accepts = null) =>
-        ConverterOf(typeof(T)).TypeOf(
+    public Result<Type> Find<T>(string? key, Func<Type, bool>? accepts = null)
+    {
+        return ConverterOf(typeof(T)).TypeOf(
             new SerializerContext(typeof(T), types, Format<JsonFormat>()) { Key = key, Accepts = accepts });
+    }
 
-    internal Converter? CustomOf(Type type) =>
-        ConverterOf(type) is var found && converters.Contains(found) ? found : null;
+    internal Converter? CustomOf(Type type)
+    {
+        return ConverterOf(type) is var found && converters.Contains(found) ? found : null;
+    }
 
-    Converter ConverterOf(Type type) => byType.GetOrAdd(type, Choose);
+    private Converter ConverterOf(Type type)
+    {
+        return byType.GetOrAdd(type, Choose);
+    }
 
-    Converter Choose(Type type) {
-        var matches = converters.Where(converter => converter.Base.IsAssignableFrom(type)).ToList();
+    private Converter Choose(Type type)
+    {
+        List<Converter> matches = converters.Where(converter => converter.Base.IsAssignableFrom(type)).ToList();
         return matches
             .OrderByDescending(converter => matches.Count(other => other.Base.IsAssignableFrom(converter.Base)))
             .FirstOrDefault()
             ?? (Converter)Activator.CreateInstance(typeof(Converter<>).MakeGenericType(type))!;
     }
 
-    IFormat Format<TFormat>() where TFormat : IFormat => formats.OfType<TFormat>().First();
+    private IFormat Format<TFormat>() where TFormat : IFormat
+    {
+        return formats.OfType<TFormat>().First();
+    }
 }

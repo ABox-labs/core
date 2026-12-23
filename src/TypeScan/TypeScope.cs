@@ -1,9 +1,11 @@
-namespace ABox.TypeScan;
-
 using System.Reflection;
 
-public sealed class TypeScope {
-    public TypeScope(IEnumerable<Assembly> assemblies, IEnumerable<string> namespaces, IEnumerable<Type> closeArguments) {
+namespace ABox.TypeScan;
+
+public sealed class TypeScope
+{
+    public TypeScope(IEnumerable<Assembly> assemblies, IEnumerable<string> namespaces, IEnumerable<Type> closeArguments)
+    {
         Assemblies = [.. (assemblies ?? throw new ArgumentNullException(nameof(assemblies))).Distinct()];
         Namespaces = [.. (namespaces ?? throw new ArgumentNullException(nameof(namespaces))).Distinct()];
         CloseArguments = [.. (closeArguments ?? throw new ArgumentNullException(nameof(closeArguments))).Distinct()];
@@ -15,7 +17,9 @@ public sealed class TypeScope {
 
     public IReadOnlyList<Type> CloseArguments { get; }
 
-    public bool InNamespaces(Type type) =>
-        type.Namespace is { } name
-        && Namespaces.Any(root => name == root || name.StartsWith(root + ".", StringComparison.Ordinal));
+    public bool InNamespaces(Type type)
+    {
+        return type.Namespace is { } name
+            && Namespaces.Any(root => name == root || name.StartsWith(root + ".", StringComparison.Ordinal));
+    }
 }

@@ -1,7 +1,8 @@
-namespace ABox.Messages.Handlers;
-
 using ABox.Messages.Contracts;
 
-public interface IValidation : IBehaviour {
+namespace ABox.Messages.Handlers;
+
+public interface IValidation: IBehaviour
+{
     Error? Validate(Envelope envelope);
 }

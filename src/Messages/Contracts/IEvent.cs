@@ -1,3 +1,3 @@
 namespace ABox.Messages.Contracts;
 
-public interface IEvent : IMessage;
+public interface IEvent: IMessage;

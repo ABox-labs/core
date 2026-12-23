@@ -1,3 +1,3 @@
 namespace ABox.Messages.Handlers;
 
-sealed record LocalRun(Pipeline Pipeline, IReadOnlyList<RouteHandler> Handlers, RouteHandler? Responder);
+internal sealed record LocalRun(Pipeline Pipeline, IReadOnlyList<RouteHandler> Handlers, RouteHandler? Responder);

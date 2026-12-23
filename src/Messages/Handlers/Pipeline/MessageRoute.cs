@@ -1,10 +1,12 @@
-namespace ABox.Messages.Handlers;
-
 using System.Reflection;
 using ABox.Messages.Contracts;
 
-sealed class MessageRoute {
-    internal MessageRoute(Type message) {
+namespace ABox.Messages.Handlers;
+
+internal sealed class MessageRoute
+{
+    internal MessageRoute(Type message)
+    {
         Message = message;
         Create = Typed<Func<object, Envelope?, IServiceProvider, CancellationToken, Envelope>>(
             nameof(CreateEnvelope), message);
@@ -16,13 +18,17 @@ sealed class MessageRoute {
     internal IReadOnlyList<Type> BeforeHooks { get; init; } = [];
     internal IReadOnlyList<Type> AfterHooks { get; init; } = [];
 
-    static TDelegate Typed<TDelegate>(string method, Type message) where TDelegate : Delegate =>
-        (TDelegate)typeof(MessageRoute)
+    private static TDelegate Typed<TDelegate>(string method, Type message) where TDelegate : Delegate
+    {
+        return (TDelegate)typeof(MessageRoute)
             .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Static)!
             .MakeGenericMethod(message)
             .CreateDelegate(typeof(TDelegate));
+    }
 
-    static Envelope CreateEnvelope<TMessage>(
-        object message, Envelope? parent, IServiceProvider services, CancellationToken ct) where TMessage : class =>
-        new Envelope<TMessage>((TMessage)message, parent, services, ct);
+    private static Envelope CreateEnvelope<TMessage>(
+        object message, Envelope? parent, IServiceProvider services, CancellationToken ct) where TMessage : class
+    {
+        return new Envelope<TMessage>((TMessage)message, parent, services, ct);
+    }
 }

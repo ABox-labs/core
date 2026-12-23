@@ -1,16 +1,21 @@
-namespace ABox.Messages.Handlers;
-
 using ABox.Messages.Contracts;
 
-sealed record PlacedHandler(RouteHandler Route, IHandler? Instance, Exception? Failure) : IBehaviour {
+namespace ABox.Messages.Handlers;
+
+internal sealed record PlacedHandler(RouteHandler Route, IHandler? Instance, Exception? Failure): IBehaviour
+{
     public TriggerScope? Scope => Instance?.Scope;
 
     public int Priority => Instance?.Priority ?? 0;
 
-    internal static PlacedHandler Of(RouteHandler route, Envelope envelope) {
-        try {
+    internal static PlacedHandler Of(RouteHandler route, Envelope envelope)
+    {
+        try
+        {
             return new(route, RunBehaviours.Resolve<IHandler>(route.Handler, envelope), null);
-        } catch (Exception e) {
+        }
+        catch(Exception e)
+        {
             return new(route, null, e);
         }
     }

@@ -1,10 +1,13 @@
-namespace ABox.TypeScan;
-
 using Microsoft.Extensions.DependencyInjection;
 
-public static class TypeScanServiceCollectionExtensions {
-    public static IServiceCollection AddTypeScan(this IServiceCollection services, TypeScope scope) {
-        if (TypesOf.In(services) is not null) {
+namespace ABox.TypeScan;
+
+public static class TypeScanServiceCollectionExtensions
+{
+    public static IServiceCollection AddTypeScan(this IServiceCollection services, TypeScope scope)
+    {
+        if(TypesOf.In(services) is not null)
+        {
             throw new InvalidOperationException(
                 "The services already have a type scan. Call AddTypeScan one time for each service collection.");
         }
@@ -13,15 +16,19 @@ public static class TypeScanServiceCollectionExtensions {
     }
 
     public static IServiceCollection AddTypesOf<TBase>(
-        this IServiceCollection services, ServiceLifetime lifetime = ServiceLifetime.Scoped) =>
-        services.AddTypesOf(typeof(TBase), lifetime);
+        this IServiceCollection services, ServiceLifetime lifetime = ServiceLifetime.Scoped)
+    {
+        return services.AddTypesOf(typeof(TBase), lifetime);
+    }
 
     public static IServiceCollection AddTypesOf(
-        this IServiceCollection services, Type baseType, ServiceLifetime lifetime = ServiceLifetime.Scoped) {
-        if (baseType is null) {
+        this IServiceCollection services, Type baseType, ServiceLifetime lifetime = ServiceLifetime.Scoped)
+    {
+        if(baseType is null)
+        {
             throw new ArgumentNullException(nameof(baseType));
         }
-        var types = TypesOf.In(services) ?? throw new InvalidOperationException(
+        TypesOf types = TypesOf.In(services) ?? throw new InvalidOperationException(
             $"AddTypesOf({baseType.Name}) has no type scan to read. Call AddTypeScan before AddTypesOf.");
         types.Registrations.Add(services, baseType, lifetime);
         return services;

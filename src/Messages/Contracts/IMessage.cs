@@ -2,4 +2,4 @@ namespace ABox.Messages.Contracts;
 
 public interface IMessage;
 
-public interface IMessage<TResponse> : IMessage;
+public interface IMessage<TResponse>: IMessage;

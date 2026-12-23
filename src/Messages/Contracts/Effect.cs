@@ -1,6 +1,7 @@
 namespace ABox.Messages.Contracts;
 
-public enum Effect {
+public enum Effect
+{
     Read,
     Write,
     Delete,

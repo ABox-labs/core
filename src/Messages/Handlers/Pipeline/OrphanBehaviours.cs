@@ -1,17 +1,21 @@
-namespace ABox.Messages.Handlers;
-
 using ABox.TypeScan;
 
-sealed class OrphanBehaviours(TypesOf types, IReadOnlyList<Pipeline> pipelines, IReadOnlyList<Type> known) {
-    const string KeepDefault = "- To keep the default pipeline: remove services.WithoutDefaultPipeline().";
+namespace ABox.Messages.Handlers;
 
-    static readonly Type[] DefaultBases = [typeof(Validator<>), typeof(BeforeHook<>), typeof(AfterHook<>)];
+internal sealed class OrphanBehaviours(TypesOf types, IReadOnlyList<Pipeline> pipelines, IReadOnlyList<Type> known)
+{
+    private const string KeepDefault = "- To keep the default pipeline: remove services.WithoutDefaultPipeline().";
 
-    internal IEnumerable<string> Hooks() =>
-        [.. Found().Where(found => !IsAccepted(found)).Select(HookText)];
+    private static readonly Type[] defaultBases = [typeof(Validator<>), typeof(BeforeHook<>), typeof(AfterHook<>)];
 
-    internal static string HandlerText(Type handler, Type message) {
-        var name = TypeText.Of(message);
+    internal IEnumerable<string> Hooks()
+    {
+        return [.. Found().Where(found => !IsAccepted(found)).Select(HookText)];
+    }
+
+    internal static string HandlerText(Type handler, Type message)
+    {
+        string name = TypeText.Of(message);
         return $"{handler.FullName} is a handler of {name}, and no pipeline takes it, "
             + "and the bus has no default pipeline, so it never runs." + Environment.NewLine
             + "Do one of these:" + Environment.NewLine
@@ -19,40 +23,56 @@ sealed class OrphanBehaviours(TypesOf types, IReadOnlyList<Pipeline> pipelines, 
             + KeepDefault;
     }
 
-    IEnumerable<ServiceImplementation> Found() =>
-        DefaultBases.Concat(pipelines.SelectMany(p => BasesOf(p.Definition))).Distinct()
+    private IEnumerable<ServiceImplementation> Found()
+    {
+        return defaultBases.Concat(pipelines.SelectMany(p => BasesOf(p.Definition))).Distinct()
             .SelectMany(types.Of)
             .Where(found => !found.Implementation.IsGenericTypeDefinition && types.Scope.InNamespaces(found.Implementation))
             .GroupBy(found => found.Implementation)
             .Select(group => group.First());
+    }
 
-    static IEnumerable<Type> BasesOf(PipelineDefinition definition) => definition.ValidatorBases.Concat(definition.HookBases);
+    private static IEnumerable<Type> BasesOf(PipelineDefinition definition)
+    {
+        return definition.ValidatorBases.Concat(definition.HookBases);
+    }
 
-    bool IsAccepted(ServiceImplementation found) =>
-        pipelines.Any(p => BasesOf(p.Definition).Any(b => Closed(found.Implementation, b) is { } closed
+    private bool IsAccepted(ServiceImplementation found)
+    {
+        return pipelines.Any(p => BasesOf(p.Definition).Any(b => Closed(found.Implementation, b) is { } closed
             && KindsOf(found.Implementation).Any(kind => p.Definition.Accepts(kind, found.Implementation) != Acceptance.Refuse)
             && Meets(closed.GetGenericArguments()[0], p.Message)));
+    }
 
-    static Type? Closed(Type implementation, Type behaviourBase) =>
-        ClosedBase.Of(implementation, behaviourBase) ?? ClosedBase.InterfaceOf(implementation, behaviourBase);
+    private static Type? Closed(Type implementation, Type behaviourBase)
+    {
+        return ClosedBase.Of(implementation, behaviourBase) ?? ClosedBase.InterfaceOf(implementation, behaviourBase);
+    }
 
-    static IEnumerable<Type> KindsOf(Type implementation) =>
-        new[] { typeof(IValidation), typeof(IBeforeCall), typeof(IAfterCall) }.Where(kind => kind.IsAssignableFrom(implementation));
+    private static IEnumerable<Type> KindsOf(Type implementation)
+    {
+        return new[] { typeof(IValidation), typeof(IBeforeCall), typeof(IAfterCall) }.Where(kind => kind.IsAssignableFrom(implementation));
+    }
 
-    static Type KindOf(Type implementation) =>
-        typeof(IValidation).IsAssignableFrom(implementation) ? typeof(IValidation)
-        : typeof(IBeforeCall).IsAssignableFrom(implementation) ? typeof(IBeforeCall)
-        : typeof(IAfterCall);
+    private static Type KindOf(Type implementation)
+    {
+        return typeof(IValidation).IsAssignableFrom(implementation) ? typeof(IValidation)
+            : typeof(IBeforeCall).IsAssignableFrom(implementation) ? typeof(IBeforeCall)
+            : typeof(IAfterCall);
+    }
 
-    bool Meets(Type message, Type pipelineMessage) =>
-        MessageTypes.Reaches(message, pipelineMessage)
-        || MessageTypes.Reaches(pipelineMessage, message)
-        || known.Any(m => MessageTypes.Reaches(m, message) && MessageTypes.Reaches(m, pipelineMessage));
+    private bool Meets(Type message, Type pipelineMessage)
+    {
+        return MessageTypes.Reaches(message, pipelineMessage)
+            || MessageTypes.Reaches(pipelineMessage, message)
+            || known.Any(m => MessageTypes.Reaches(m, message) && MessageTypes.Reaches(m, pipelineMessage));
+    }
 
-    static string HookText(ServiceImplementation found) {
-        var kind = KindOf(found.Implementation);
-        var name = TypeText.Of(found.Service.GetGenericArguments()[0]);
-        var text = $"{found.Implementation.FullName} is {KindText(kind)} of {name}, and no pipeline accepts it, "
+    private static string HookText(ServiceImplementation found)
+    {
+        Type kind = KindOf(found.Implementation);
+        string name = TypeText.Of(found.Service.GetGenericArguments()[0]);
+        string text = $"{found.Implementation.FullName} is {KindText(kind)} of {name}, and no pipeline accepts it, "
             + "and the bus has no default pipeline, so it never runs." + Environment.NewLine
             + "Do one of these:" + Environment.NewLine
             + $"- To give {name} its own pipeline: add new PipelineBuilder<{name}>(), "
@@ -63,6 +83,8 @@ sealed class OrphanBehaviours(TypesOf types, IReadOnlyList<Pipeline> pipelines, 
         return text + KeepDefault;
     }
 
-    static string KindText(Type kind) =>
-        kind == typeof(IValidation) ? "a validator" : kind == typeof(IBeforeCall) ? "a before hook" : "an after hook";
+    private static string KindText(Type kind)
+    {
+        return kind == typeof(IValidation) ? "a validator" : kind == typeof(IBeforeCall) ? "a before hook" : "an after hook";
+    }
 }
