@@ -1,12 +1,18 @@
 namespace ABox.Messages.Handlers;
 
-sealed class PostedRun(Action cancel) {
-    int claimed;
+internal sealed class PostedRun(Action cancel)
+{
+    private int claimed;
 
-    internal bool Claim() => Interlocked.Exchange(ref claimed, 1) == 0;
+    internal bool Claim()
+    {
+        return Interlocked.Exchange(ref claimed, 1) == 0;
+    }
 
-    internal void Cancel() {
-        if (Claim()) {
+    internal void Cancel()
+    {
+        if(Claim())
+        {
             cancel();
         }
     }

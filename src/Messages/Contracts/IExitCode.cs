@@ -1,5 +1,6 @@
 namespace ABox.Messages.Contracts;
 
-public interface IExitCode {
+public interface IExitCode
+{
     int ExitCode { get; }
 }

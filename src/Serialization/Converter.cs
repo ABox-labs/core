@@ -1,11 +1,12 @@
-namespace ABox.Serialization;
-
 using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ABox.Messages.Contracts;
 
-public abstract class Converter {
+namespace ABox.Serialization;
+
+public abstract class Converter
+{
     internal abstract Type Base { get; }
 
     internal abstract Result<Type> TypeOf(SerializerContext context);
@@ -15,81 +16,110 @@ public abstract class Converter {
     internal abstract JsonNode? NodeOf(object value, JsonSerializerOptions options);
 }
 
-public class Converter<TBase> : Converter {
-    readonly ConcurrentDictionary<Type, IReadOnlyList<KeyedType>> keyed = new();
+public class Converter<TBase>: Converter
+{
+    private readonly ConcurrentDictionary<Type, IReadOnlyList<KeyedType>> keyed = new();
 
     internal override Type Base => typeof(TBase);
 
-    internal override Result<Type> TypeOf(SerializerContext context) {
-        try {
+    internal override Result<Type> TypeOf(SerializerContext context)
+    {
+        try
+        {
             return GetType(context);
-        } catch (ArgumentException e) {
+        }
+        catch(ArgumentException e)
+        {
             return SerializerErrors.NotValid(e.Message);
         }
     }
 
-    internal override Result<object> Make(Type type, SerializerContext context) {
-        try {
-            var values = GetValues(type, context);
-            if (values.Error is { } notRead) {
+    internal override Result<object> Make(Type type, SerializerContext context)
+    {
+        try
+        {
+            Result<JsonNode> values = GetValues(type, context);
+            if(values.Error is { } notRead)
+            {
                 return notRead;
             }
-            var bound = Bind(type, values.Value, context);
+            Result<TBase> bound = Bind(type, values.Value, context);
             return bound.Error is { } notBound ? notBound : bound.Value!;
-        } catch (ArgumentException e) {
+        }
+        catch(ArgumentException e)
+        {
             return SerializerErrors.NotValid(e.Message);
         }
     }
 
-    internal override JsonNode? NodeOf(object value, JsonSerializerOptions options) => ToNode((TBase)value, options);
+    internal override JsonNode? NodeOf(object value, JsonSerializerOptions options)
+    {
+        return ToNode((TBase)value, options);
+    }
 
-    protected virtual Result<Type> GetType(SerializerContext context) =>
-        context.Base is { IsAbstract: false, IsInterface: false }
+    protected virtual Result<Type> GetType(SerializerContext context)
+    {
+        return context.Base is { IsAbstract: false, IsInterface: false }
             || context.Format.ReadOptions.Converters.Any(converter => converter.CanConvert(context.Base))
             ? context.Base
             : Find(context);
+    }
 
-    protected virtual Result<JsonNode> GetValues(Type type, SerializerContext context) {
-        try {
+    protected virtual Result<JsonNode> GetValues(Type type, SerializerContext context)
+    {
+        try
+        {
             return context.Format.Read(context.Content);
-        } catch (Exception e) when (e is JsonException or ArgumentException or FormatException) {
+        }
+        catch(Exception e) when(e is JsonException or ArgumentException or FormatException)
+        {
             return SerializerErrors.NotValid(e.Message);
         }
     }
 
-    protected virtual Result<TBase> Bind(Type type, JsonNode values, SerializerContext context) {
-        var bound = SerializerJson.Bind(type, values, context.Format.ReadOptions);
+    protected virtual Result<TBase> Bind(Type type, JsonNode values, SerializerContext context)
+    {
+        Result<object> bound = SerializerJson.Bind(type, values, context.Format.ReadOptions);
         return bound.Error is { } error ? error : (TBase)bound.Value;
     }
 
-    protected virtual JsonNode? ToNode(TBase value, JsonSerializerOptions options) =>
-        JsonSerializer.SerializeToNode(value, value!.GetType(), options);
+    protected virtual JsonNode? ToNode(TBase value, JsonSerializerOptions options)
+    {
+        return JsonSerializer.SerializeToNode(value, value!.GetType(), options);
+    }
 
-    protected virtual IEnumerable<Type> Candidates(SerializerContext context) =>
-        context.Types.Declared.Where(context.Base.IsAssignableFrom);
+    protected virtual IEnumerable<Type> Candidates(SerializerContext context)
+    {
+        return context.Types.Declared.Where(context.Base.IsAssignableFrom);
+    }
 
-    Result<Type> Find(SerializerContext context) {
-        var all = keyed.GetOrAdd(context.Base, _ => KeysOf(context));
-        var accepted = context.Accepts is { } accepts ? [.. all.Where(k => accepts(k.Type))] : all;
-        var types = accepted.Select(k => k.Type).Distinct().ToList();
-        if (context.Key is null && types.Count == 1) {
+    private Result<Type> Find(SerializerContext context)
+    {
+        IReadOnlyList<KeyedType> all = keyed.GetOrAdd(context.Base, _ => KeysOf(context));
+        IReadOnlyList<KeyedType> accepted = context.Accepts is { } accepts ? [.. all.Where(k => accepts(k.Type))] : all;
+        List<Type> types = accepted.Select(k => k.Type).Distinct().ToList();
+        if(context.Key is null && types.Count == 1)
+        {
             return types[0];
         }
-        var found = accepted.Where(k => string.Equals(k.Key, context.Key, StringComparison.OrdinalIgnoreCase))
+        List<Type> found = accepted.Where(k => string.Equals(k.Key, context.Key, StringComparison.OrdinalIgnoreCase))
             .Select(k => k.Type)
             .Distinct()
             .ToList();
-        return found.Count switch {
+        return found.Count switch
+        {
             1 => found[0],
             0 => SerializerErrors.NotFound(context.Base, context.Key, accepted.Select(k => k.Key).Distinct()),
             _ => SerializerErrors.Ambiguous(context.Base, context.Key!, found),
         };
     }
 
-    IReadOnlyList<KeyedType> KeysOf(SerializerContext context) =>
-        [.. Candidates(context).SelectMany(type => TypeKeys.Of(type, context.Base, context.Types)
+    private IReadOnlyList<KeyedType> KeysOf(SerializerContext context)
+    {
+        return [.. Candidates(context).SelectMany(type => TypeKeys.Of(type, context.Base, context.Types)
             .Distinct()
             .Select(key => new KeyedType(key, type)))];
+    }
 
-    sealed record KeyedType(string Key, Type Type);
+    private sealed record KeyedType(string Key, Type Type);
 }

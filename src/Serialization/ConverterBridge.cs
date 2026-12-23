@@ -1,58 +1,75 @@
-namespace ABox.Serialization;
-
 using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using ABox.Messages.Contracts;
 
-sealed class ConverterBridge(Serializer serializer, ConverterBridge? root = null, Type? except = null)
-    : JsonConverterFactory {
-    readonly ConcurrentDictionary<Type, JsonSerializerOptions> optionsOf = new();
-    JsonSerializerOptions? outer;
+namespace ABox.Serialization;
 
-    ConverterBridge Root => root ?? this;
+internal sealed class ConverterBridge(Serializer serializer, ConverterBridge? root = null, Type? except = null)
+    : JsonConverterFactory
+{
+    private readonly ConcurrentDictionary<Type, JsonSerializerOptions> optionsOf = new();
+    private JsonSerializerOptions? outer;
 
-    Serializer Serializer => serializer;
+    private ConverterBridge Root => root ?? this;
 
-    public override bool CanConvert(Type typeToConvert) =>
-        typeToConvert != except && serializer.CustomOf(typeToConvert) is not null;
+    private Serializer Serializer => serializer;
 
-    public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>
-        (JsonConverter)Activator.CreateInstance(typeof(Field<>).MakeGenericType(typeToConvert), serializer)!;
+    public override bool CanConvert(Type typeToConvert)
+    {
+        return typeToConvert != except && serializer.CustomOf(typeToConvert) is not null;
+    }
 
-    internal static JsonSerializerOptions Except(Type type, JsonSerializerOptions options) =>
-        options.Converters.OfType<ConverterBridge>().FirstOrDefault() is { } bridge
+    public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options)
+    {
+        return (JsonConverter)Activator.CreateInstance(typeof(Field<>).MakeGenericType(typeToConvert), serializer)!;
+    }
+
+    internal static JsonSerializerOptions Except(Type type, JsonSerializerOptions options)
+    {
+        return options.Converters.OfType<ConverterBridge>().FirstOrDefault() is { } bridge
             && bridge.Serializer.CustomOf(type) is not null
             ? bridge.Root.OptionsFor(type, options)
             : options;
+    }
 
-    JsonSerializerOptions OptionsFor(Type type, JsonSerializerOptions options) {
+    private JsonSerializerOptions OptionsFor(Type type, JsonSerializerOptions options)
+    {
         outer ??= options;
-        return optionsOf.GetOrAdd(type, _ => {
-            var copy = new JsonSerializerOptions(outer);
+        return optionsOf.GetOrAdd(type, _ =>
+        {
+            JsonSerializerOptions copy = new JsonSerializerOptions(outer);
             copy.Converters.Remove(this);
             copy.Converters.Insert(0, new ConverterBridge(serializer, this, type));
             return copy;
         });
     }
 
-    sealed class Field<T>(Serializer serializer) : JsonConverter<T> {
-        public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) {
-            var converter = serializer.CustomOf(typeToConvert)!;
-            var context = new SerializerContext(typeToConvert, serializer.Types, new JsonFormat(options, options)) {
+    private sealed class Field<T>(Serializer serializer): JsonConverter<T>
+    {
+        public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            Converter converter = serializer.CustomOf(typeToConvert)!;
+            SerializerContext context = new SerializerContext(typeToConvert, serializer.Types, new JsonFormat(options, options))
+            {
                 Content = JsonNode.Parse(ref reader),
             };
-            var type = converter.TypeOf(context);
-            var bound = type.Error is { } notFound ? notFound : converter.Make(type.Value, context);
+            Result<Type> type = converter.TypeOf(context);
+            Result<object> bound = type.Error is { } notFound ? notFound : converter.Make(type.Value, context);
             return bound.Error is { } error ? throw new JsonException(error.Message) : (T)bound.Value;
         }
 
-        public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) {
-            var converter = serializer.CustomOf(value!.GetType())!;
-            var node = converter.NodeOf(value, Except(value.GetType(), options));
-            if (node is null) {
+        public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
+        {
+            Converter converter = serializer.CustomOf(value!.GetType())!;
+            JsonNode? node = converter.NodeOf(value, Except(value.GetType(), options));
+            if(node is null)
+            {
                 writer.WriteNullValue();
-            } else {
+            }
+            else
+            {
                 node.WriteTo(writer, options);
             }
         }

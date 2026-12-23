@@ -1,19 +1,21 @@
-namespace OpenProbes;
-
 using ABox.Messages.Contracts;
 
-public abstract record Probe<TResult> : IMessage<TResult>;
+namespace OpenProbes;
 
-public sealed record CountProbe : Probe<int>;
+public abstract record Probe<TResult>: IMessage<TResult>;
 
-public sealed record NameProbe : Probe<string>;
+public sealed record CountProbe: Probe<int>;
 
-public sealed class ProbeResponder<TResult>(ProbeLog log) : IHandler<Probe<TResult>, TResult> {
+public sealed record NameProbe: Probe<string>;
+
+public sealed class ProbeResponder<TResult>(ProbeLog log): IHandler<Probe<TResult>, TResult>
+{
     public TriggerScope? Scope => TriggerScope.EachPublish;
 
     public int Priority => 0;
 
-    public Task<Result<TResult>> HandleAsync(IEnvelope<Probe<TResult>> envelope) {
+    public Task<Result<TResult>> HandleAsync(IEnvelope<Probe<TResult>> envelope)
+    {
         log.Add($"ProbeResponder {typeof(TResult).Name} {envelope.Message.GetType().Name}");
         return Task.FromResult<Result<TResult>>(default(TResult)!);
     }

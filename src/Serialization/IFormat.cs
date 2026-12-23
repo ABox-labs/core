@@ -1,9 +1,10 @@
-namespace ABox.Serialization;
-
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-public interface IFormat {
+namespace ABox.Serialization;
+
+public interface IFormat
+{
     JsonSerializerOptions ReadOptions { get; }
 
     JsonSerializerOptions WriteOptions { get; }

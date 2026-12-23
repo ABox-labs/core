@@ -1,8 +1,9 @@
-namespace ABox.Serialization;
-
 using ABox.Messages.Contracts;
 
-public interface ISerializer {
+namespace ABox.Serialization;
+
+public interface ISerializer
+{
     Result<T> From<T, TFormat>(object? content, Func<Type, bool>? accepts = null) where TFormat : IFormat;
 
     object To<T, TFormat>(T value) where TFormat : IFormat;

@@ -1,3 +1,3 @@
 namespace ABox.Messages.Handlers;
 
-readonly record struct HandlerKey(Type Handler, Type Message);
+internal readonly record struct HandlerKey(Type Handler, Type Message);

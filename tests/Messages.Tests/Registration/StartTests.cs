@@ -1,27 +1,33 @@
-namespace Messages.Tests.Registration {
-    using Messages.Tests.Registration.Lonely;
-    using Microsoft.Extensions.DependencyInjection;
-    using ABox.Messages.Handlers;
+using ABox.Messages.Contracts;
+using ABox.Messages.Handlers;
+using Messages.Tests.Registration.Lonely;
+using Microsoft.Extensions.DependencyInjection;
 
-    public sealed class StartTests {
+namespace Messages.Tests.Registration
+{
+    public sealed class StartTests
+    {
         [Test]
-        public void A_message_with_no_handler_stops_the_start_when_its_check_level_is_error() {
-            var error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
+        public void A_message_with_no_handler_stops_the_start_when_its_check_level_is_error()
+        {
+            InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
                 [new LonelyModule()], services => services.AddSingleton(new MessageChecks { NoHandler = MessageCheckLevel.Error })));
 
             Assert.That(error!.Message, Does.StartWith("Messages.Tests.Registration.Lonely.LonelyQuestion has no handler"));
         }
 
         [Test]
-        public void A_filter_of_a_type_that_is_not_a_kind_fails() {
-            var error = Assert.Throws<ArgumentException>(() => new PipelineBuilder<LonelyQuestion>().Where<string>(typeof(object)));
+        public void A_filter_of_a_type_that_is_not_a_kind_fails()
+        {
+            ArgumentException? error = Assert.Throws<ArgumentException>(() => new PipelineBuilder<LonelyQuestion>().Where<string>(typeof(object)));
 
             Assert.That(error!.Message, Does.StartWith("System.String is not a kind of a pipeline filter."));
         }
 
         [Test]
-        public void G2_a_filter_type_that_is_not_of_the_filter_kind_fails() {
-            var error = Assert.Throws<ArgumentException>(
+        public void G2_a_filter_type_that_is_not_of_the_filter_kind_fails()
+        {
+            ArgumentException? error = Assert.Throws<ArgumentException>(
                 () => new PipelineBuilder<LonelyQuestion>().Where<IValidation>(typeof(string)));
 
             Assert.That(error!.Message, Is.EqualTo(
@@ -32,8 +38,9 @@ namespace Messages.Tests.Registration {
         }
 
         [Test]
-        public void A_pipeline_of_a_type_that_is_not_a_message_fails() {
-            var error = Assert.Throws<ArgumentException>(
+        public void A_pipeline_of_a_type_that_is_not_a_message_fails()
+        {
+            ArgumentException? error = Assert.Throws<ArgumentException>(
                 () => new ServiceCollection().AddPipeline(new PipelineBuilder<string>()));
 
             Assert.That(error!.Message, Does.StartWith("System.String is not a message, so it has no pipeline on the bus."));
@@ -41,11 +48,9 @@ namespace Messages.Tests.Registration {
     }
 }
 
-namespace Messages.Tests.Registration.Lonely {
-    using ABox.TypeScan;
-    using ABox.Messages.Contracts;
+namespace Messages.Tests.Registration.Lonely
+{
+    public sealed class LonelyModule: Module;
 
-    public sealed class LonelyModule : Module;
-
-    public sealed record LonelyQuestion : IMessage<int>;
+    public sealed record LonelyQuestion: IMessage<int>;
 }

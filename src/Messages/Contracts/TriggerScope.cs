@@ -1,6 +1,7 @@
 namespace ABox.Messages.Contracts;
 
-public enum TriggerScope {
+public enum TriggerScope
+{
     EachHandler,
     EachPipeline,
     EachPublish,

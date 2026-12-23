@@ -1,8 +1,9 @@
-namespace ABox.Messages.Handlers;
-
 using ABox.Messages.Contracts;
 
-sealed class PublishRun(Envelope envelope) {
+namespace ABox.Messages.Handlers;
+
+internal sealed class PublishRun(Envelope envelope)
+{
     internal Envelope Envelope => envelope;
 
     internal IMessageResult? Response { get; private set; }
@@ -11,10 +12,14 @@ sealed class PublishRun(Envelope envelope) {
 
     internal bool OfResponder { get; private set; }
 
-    internal void Responded(IMessageResult? response, bool ofResponder) {
+    internal void Responded(IMessageResult? response, bool ofResponder)
+    {
         Response = response;
         OfResponder = ofResponder;
     }
 
-    internal void Fail(Error error) => FirstError ??= error;
+    internal void Fail(Error error)
+    {
+        FirstError ??= error;
+    }
 }

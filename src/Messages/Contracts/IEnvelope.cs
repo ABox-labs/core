@@ -1,6 +1,7 @@
 namespace ABox.Messages.Contracts;
 
-public interface IEnvelope {
+public interface IEnvelope
+{
     long Id { get; }
     Envelope? Parent { get; }
     int Depth { get; }
@@ -15,7 +16,8 @@ public interface IEnvelope {
     void Reject(Error error);
 }
 
-public interface IEnvelope<out TMessage> : IEnvelope where TMessage : class {
+public interface IEnvelope<out TMessage>: IEnvelope where TMessage : class
+{
     TMessage Message { get; }
     TMessage Original { get; }
 }

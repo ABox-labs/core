@@ -1,21 +1,27 @@
-namespace ABox.Messages.Handlers;
-
 using System.Collections.Concurrent;
 using ABox.TypeScan;
 
-sealed class HandlerSource {
-    readonly Dictionary<Type, List<Type>> closed = [];
-    readonly List<Type> open;
-    readonly ConcurrentDictionary<Type, IReadOnlyList<RouteHandler>> matches = new();
+namespace ABox.Messages.Handlers;
 
-    internal HandlerSource(IEnumerable<Type> handlers) {
+internal sealed class HandlerSource
+{
+    private readonly Dictionary<Type, List<Type>> closed = [];
+    private readonly List<Type> open;
+    private readonly ConcurrentDictionary<Type, IReadOnlyList<RouteHandler>> matches = new();
+
+    internal HandlerSource(IEnumerable<Type> handlers)
+    {
         List<Type> all = [.. handlers.Distinct()];
-        foreach (var handler in all.Where(h => !h.IsGenericTypeDefinition)) {
-            foreach (var message in MessageTypes.OfHandler(handler)) {
-                if (!closed.TryGetValue(message, out var list)) {
+        foreach(Type? handler in all.Where(h => !h.IsGenericTypeDefinition))
+        {
+            foreach(Type message in MessageTypes.OfHandler(handler))
+            {
+                if(!closed.TryGetValue(message, out List<Type>? list))
+                {
                     closed[message] = list = [];
                 }
-                if (!list.Contains(handler)) {
+                if(!list.Contains(handler))
+                {
                     list.Add(handler);
                 }
             }
@@ -29,15 +35,22 @@ sealed class HandlerSource {
 
     internal IEnumerable<Type> Closed => closed.Values.SelectMany(h => h).Distinct();
 
-    internal IReadOnlyList<RouteHandler> For(Type message) => matches.GetOrAdd(message, Match);
+    internal IReadOnlyList<RouteHandler> For(Type message)
+    {
+        return matches.GetOrAdd(message, Match);
+    }
 
-    internal IReadOnlyList<string> CloseFailures(Type message) => [.. open
-        .SelectMany(o => MessageTypes.OfHandler(o)
-            .SelectMany(pattern => MessageTypes.CloseFailures(o, pattern, message)))
-        .Distinct()];
+    internal IReadOnlyList<string> CloseFailures(Type message)
+    {
+        return [.. open
+            .SelectMany(o => MessageTypes.OfHandler(o)
+                .SelectMany(pattern => MessageTypes.CloseFailures(o, pattern, message)))
+            .Distinct()];
+    }
 
-    internal static string? TieOf(IReadOnlyList<RouteHandler> responders, Type message) {
-        var nearest = MessageTypes.NearestResponders(responders);
+    internal static string? TieOf(IReadOnlyList<RouteHandler> responders, Type message)
+    {
+        List<RouteHandler> nearest = MessageTypes.NearestResponders(responders);
         return nearest.Count > 1
             ? $"{message.FullName} has two nearest responders: "
                 + $"{nearest[0].Handler.FullName} for {nearest[0].Message.Name} "
@@ -46,11 +59,14 @@ sealed class HandlerSource {
             : null;
     }
 
-    internal static IReadOnlyList<RouteHandler> Nearest(IReadOnlyList<RouteHandler> found, Type message) =>
-        TieOf(found, message) is { } tie ? throw new InvalidOperationException(tie) : MessageTypes.NearestResponders(found);
+    internal static IReadOnlyList<RouteHandler> Nearest(IReadOnlyList<RouteHandler> found, Type message)
+    {
+        return TieOf(found, message) is { } tie ? throw new InvalidOperationException(tie) : MessageTypes.NearestResponders(found);
+    }
 
-    IReadOnlyList<RouteHandler> Match(Type message) {
-        var found = closed
+    private IReadOnlyList<RouteHandler> Match(Type message)
+    {
+        IEnumerable<RouteHandler> found = closed
             .Where(entry => MessageTypes.Applies(entry.Key, message))
             .SelectMany(entry => entry.Value.Select(h => new RouteHandler(entry.Key, h)))
             .Concat(open

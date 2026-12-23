@@ -1,7 +1,11 @@
-namespace ABox.Messages.Handlers;
-
 using ABox.Messages.Contracts;
 
-public sealed class InlineRunner : IRunner {
-    public Task RunAsync(Envelope envelope, Func<Envelope, Task> run) => run(envelope);
+namespace ABox.Messages.Handlers;
+
+public sealed class InlineRunner: IRunner
+{
+    public Task RunAsync(Envelope envelope, Func<Envelope, Task> run)
+    {
+        return run(envelope);
+    }
 }

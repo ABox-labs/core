@@ -1,8 +1,9 @@
-namespace ABox.Serialization;
-
 using ABox.TypeScan;
 
-public sealed class SerializerContext(Type baseType, TypesOf types, IFormat format) {
+namespace ABox.Serialization;
+
+public sealed class SerializerContext(Type baseType, TypesOf types, IFormat format)
+{
     public Type Base { get; } = baseType;
 
     public TypesOf Types { get; } = types;

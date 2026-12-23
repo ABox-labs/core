@@ -1,161 +1,185 @@
-namespace Messages.Tests.Responders.R1 {
-    using ABox.TypeScan;
-    using ABox.Messages.Contracts;
+using ABox.Messages.Contracts;
+using Messages.Tests.Responders.R2PublishTie;
 
-    public sealed class R1Module : Module;
+namespace Messages.Tests.Responders.R1
+{
+    public sealed class R1Module: Module;
 
-    public record Answer : IMessage<int>;
+    public record Answer: IMessage<int>;
 
-    public interface ITextAnswer : IMessage<string>;
+    public interface ITextAnswer: IMessage<string>;
 
-    public sealed record TwoAnswers : Answer, ITextAnswer;
+    public sealed record TwoAnswers: Answer, ITextAnswer;
 }
 
-namespace Messages.Tests.Responders.R2Nearest {
-    using ABox.TypeScan;
-    using ABox.Messages.Contracts;
+namespace Messages.Tests.Responders.R2Nearest
+{
+    public sealed class R2NearestModule: Module;
 
-    public sealed class R2NearestModule : Module;
+    public record Root: IMessage<string>;
 
-    public record Root : IMessage<string>;
+    public record Middle: Root;
 
-    public record Middle : Root;
+    public sealed record Leaf: Middle;
 
-    public sealed record Leaf : Middle;
-
-    public sealed class RootResponder : Responder<Root, string> {
-        public override Task<Result<string>> HandleAsync(IEnvelope<Root> envelope) =>
-            Task.FromResult<Result<string>>(nameof(RootResponder));
+    public sealed class RootResponder: Responder<Root, string>
+    {
+        public override Task<Result<string>> HandleAsync(IEnvelope<Root> envelope)
+        {
+            return Task.FromResult<Result<string>>(nameof(RootResponder));
+        }
     }
 
-    public sealed class MiddleResponder : Responder<Middle, string> {
-        public override Task<Result<string>> HandleAsync(IEnvelope<Middle> envelope) =>
-            Task.FromResult<Result<string>>(nameof(MiddleResponder));
-    }
-}
-
-namespace Messages.Tests.Responders.R2Distance {
-    using ABox.TypeScan;
-    using ABox.Messages.Contracts;
-
-    public sealed class R2DistanceModule : Module;
-
-    public record First : IMessage<int>;
-
-    public record Second : First;
-
-    public interface IMarked : IMessage<int>;
-
-    public sealed record Third : Second, IMarked;
-
-    public sealed class FirstResponder : Responder<First, int> {
-        public override Task<Result<int>> HandleAsync(IEnvelope<First> envelope) => Task.FromResult<Result<int>>(1);
-    }
-
-    public sealed class MarkedResponder : Responder<IMarked, int> {
-        public override Task<Result<int>> HandleAsync(IEnvelope<IMarked> envelope) => Task.FromResult<Result<int>>(2);
+    public sealed class MiddleResponder: Responder<Middle, string>
+    {
+        public override Task<Result<string>> HandleAsync(IEnvelope<Middle> envelope)
+        {
+            return Task.FromResult<Result<string>>(nameof(MiddleResponder));
+        }
     }
 }
 
-namespace Messages.Tests.Responders.R2StartTie {
-    using ABox.TypeScan;
-    using ABox.Messages.Contracts;
+namespace Messages.Tests.Responders.R2Distance
+{
+    public sealed class R2DistanceModule: Module;
 
-    public sealed class R2StartTieModule : Module;
+    public record First: IMessage<int>;
 
-    public interface ILeftOrder : IMessage<int>;
+    public record Second: First;
 
-    public interface IRightOrder : IMessage<int>;
+    public interface IMarked: IMessage<int>;
 
-    public sealed record TiedOrder : ILeftOrder, IRightOrder;
+    public sealed record Third: Second, IMarked;
 
-    public sealed class LeftOrderResponder : Responder<ILeftOrder, int> {
-        public override Task<Result<int>> HandleAsync(IEnvelope<ILeftOrder> envelope) => Task.FromResult<Result<int>>(1);
+    public sealed class FirstResponder: Responder<First, int>
+    {
+        public override Task<Result<int>> HandleAsync(IEnvelope<First> envelope)
+        {
+            return Task.FromResult<Result<int>>(1);
+        }
     }
 
-    public sealed class RightOrderResponder : Responder<IRightOrder, int> {
-        public override Task<Result<int>> HandleAsync(IEnvelope<IRightOrder> envelope) => Task.FromResult<Result<int>>(2);
-    }
-}
-
-namespace Messages.Tests.Responders.R2PublishTie {
-    using ABox.TypeScan;
-    using ABox.Messages.Contracts;
-
-    public sealed class R2PublishTieModule : Module;
-
-    public interface ILeftCount : IMessage<int>;
-
-    public interface IRightCount : IMessage<int>;
-
-    public sealed class LeftCountResponder : Responder<ILeftCount, int> {
-        public override Task<Result<int>> HandleAsync(IEnvelope<ILeftCount> envelope) => Task.FromResult<Result<int>>(1);
-    }
-
-    public sealed class RightCountResponder : Responder<IRightCount, int> {
-        public override Task<Result<int>> HandleAsync(IEnvelope<IRightCount> envelope) => Task.FromResult<Result<int>>(2);
+    public sealed class MarkedResponder: Responder<IMarked, int>
+    {
+        public override Task<Result<int>> HandleAsync(IEnvelope<IMarked> envelope)
+        {
+            return Task.FromResult<Result<int>>(2);
+        }
     }
 }
 
-namespace Messages.Tests.R2Unseen {
-    using Messages.Tests.Responders.R2PublishTie;
+namespace Messages.Tests.Responders.R2StartTie
+{
+    public sealed class R2StartTieModule: Module;
 
-    public sealed record UnseenTie : ILeftCount, IRightCount;
+    public interface ILeftOrder: IMessage<int>;
+
+    public interface IRightOrder: IMessage<int>;
+
+    public sealed record TiedOrder: ILeftOrder, IRightOrder;
+
+    public sealed class LeftOrderResponder: Responder<ILeftOrder, int>
+    {
+        public override Task<Result<int>> HandleAsync(IEnvelope<ILeftOrder> envelope)
+        {
+            return Task.FromResult<Result<int>>(1);
+        }
+    }
+
+    public sealed class RightOrderResponder: Responder<IRightOrder, int>
+    {
+        public override Task<Result<int>> HandleAsync(IEnvelope<IRightOrder> envelope)
+        {
+            return Task.FromResult<Result<int>>(2);
+        }
+    }
 }
 
-namespace Messages.Tests.Responders.R3 {
-    using ABox.TypeScan;
-    using ABox.Messages.Contracts;
+namespace Messages.Tests.Responders.R2PublishTie
+{
+    public sealed class R2PublishTieModule: Module;
 
-    public sealed class R3Module : Module;
+    public interface ILeftCount: IMessage<int>;
 
-    public sealed record Rang : IMessage;
+    public interface IRightCount: IMessage<int>;
 
-    public sealed class FirstRangReaction(Lines lines) : Reaction<Rang> {
-        public override Task<Result> HandleAsync(IEnvelope<Rang> envelope) {
+    public sealed class LeftCountResponder: Responder<ILeftCount, int>
+    {
+        public override Task<Result<int>> HandleAsync(IEnvelope<ILeftCount> envelope)
+        {
+            return Task.FromResult<Result<int>>(1);
+        }
+    }
+
+    public sealed class RightCountResponder: Responder<IRightCount, int>
+    {
+        public override Task<Result<int>> HandleAsync(IEnvelope<IRightCount> envelope)
+        {
+            return Task.FromResult<Result<int>>(2);
+        }
+    }
+}
+
+namespace Messages.Tests.R2Unseen
+{
+    public sealed record UnseenTie: ILeftCount, IRightCount;
+}
+
+namespace Messages.Tests.Responders.R3
+{
+    public sealed class R3Module: Module;
+
+    public sealed record Rang: IMessage;
+
+    public sealed class FirstRangReaction(Lines lines): Reaction<Rang>
+    {
+        public override Task<Result> HandleAsync(IEnvelope<Rang> envelope)
+        {
             lines.Add(nameof(FirstRangReaction));
             return Task.FromResult(Result.Success);
         }
     }
 
-    public sealed class SecondRangReaction(Lines lines) : Reaction<Rang> {
-        public override Task<Result> HandleAsync(IEnvelope<Rang> envelope) {
+    public sealed class SecondRangReaction(Lines lines): Reaction<Rang>
+    {
+        public override Task<Result> HandleAsync(IEnvelope<Rang> envelope)
+        {
             lines.Add(nameof(SecondRangReaction));
             return Task.FromResult(Result.Success);
         }
     }
 
-    public sealed class ThirdRangReaction(Lines lines) : Reaction<Rang> {
-        public override Task<Result> HandleAsync(IEnvelope<Rang> envelope) {
+    public sealed class ThirdRangReaction(Lines lines): Reaction<Rang>
+    {
+        public override Task<Result> HandleAsync(IEnvelope<Rang> envelope)
+        {
             lines.Add(nameof(ThirdRangReaction));
             return Task.FromResult(Result.Success);
         }
     }
 }
 
-namespace Messages.Tests.Responders.R4 {
-    using ABox.TypeScan;
-    using ABox.Messages.Contracts;
+namespace Messages.Tests.Responders.R4
+{
+    public sealed class R4Module: Module;
 
-    public sealed class R4Module : Module;
+    public sealed record Asked: IMessage<int>;
 
-    public sealed record Asked : IMessage<int>;
-
-    public sealed class AskedReaction(Lines lines) : Reaction<Asked> {
-        public override Task<Result> HandleAsync(IEnvelope<Asked> envelope) {
+    public sealed class AskedReaction(Lines lines): Reaction<Asked>
+    {
+        public override Task<Result> HandleAsync(IEnvelope<Asked> envelope)
+        {
             lines.Add(nameof(AskedReaction));
             return Task.FromResult(Result.Success);
         }
     }
 }
 
-namespace Messages.Tests.Responders.R5 {
-    using ABox.TypeScan;
-    using ABox.Messages.Contracts;
+namespace Messages.Tests.Responders.R5
+{
+    public sealed class R5Module: Module;
 
-    public sealed class R5Module : Module;
+    public sealed record Ignored: IMessage;
 
-    public sealed record Ignored : IMessage;
-
-    public sealed record IgnoredQuestion : IMessage<int>;
+    public sealed record IgnoredQuestion: IMessage<int>;
 }

@@ -1,11 +1,13 @@
-namespace ABox.Messages.Handlers;
-
 using ABox.Messages.Contracts;
 
-static class CurrentEnvelope {
-    static readonly AsyncLocal<Envelope?> current = new();
+namespace ABox.Messages.Handlers;
 
-    internal static Envelope? Value {
+internal static class CurrentEnvelope
+{
+    private static readonly AsyncLocal<Envelope?> current = new();
+
+    internal static Envelope? Value
+    {
         get => current.Value;
         set => current.Value = value;
     }

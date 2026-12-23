@@ -1,6 +1,7 @@
 namespace ABox.Messages.Contracts;
 
-public enum EnvelopeState {
+public enum EnvelopeState
+{
     Listed,
     Running,
     Accepted,

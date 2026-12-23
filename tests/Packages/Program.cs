@@ -5,29 +5,33 @@ using ABox.TypeScan;
 using Microsoft.Extensions.DependencyInjection;
 using Shop;
 
-var scope = new TypeScope([typeof(Buy).Assembly], ["Shop"], []);
-var services = new ServiceCollection();
+TypeScope scope = new([typeof(Buy).Assembly], ["Shop"], []);
+ServiceCollection services = new();
 services.AddTypeScan(scope);
 services.AddSerializer(new TypesOf(scope));
 services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)));
 
-await using var provider = services.BuildServiceProvider();
-await using var request = provider.CreateAsyncScope();
+await using ServiceProvider provider = services.BuildServiceProvider();
+await using AsyncServiceScope request = provider.CreateAsyncScope();
 
-var command = request.ServiceProvider.GetRequiredService<ISerializer>()
+Result<ICommand> command = request.ServiceProvider.GetRequiredService<ISerializer>()
     .FromJson<ICommand>(new Serialized("shop/buy", """{ "count": 3 }"""));
-var receipt = await request.ServiceProvider.GetRequiredService<IBus>().Publish((Buy)command.Value);
+Result<Receipt> receipt = await request.ServiceProvider.GetRequiredService<IBus>().Publish((Buy)command.Value);
 
 Console.WriteLine(receipt.Value);
 return receipt is { IsSuccess: true, Value.Total: 30 } ? 0 : 1;
 
-namespace Shop {
-    public sealed record Receipt(int Total) : IResponse;
+namespace Shop
+{
+    public sealed record Receipt(int Total): IResponse;
 
-    public sealed record Buy(int Count) : ICommand<Receipt>;
+    public sealed record Buy(int Count): ICommand<Receipt>;
 
-    public sealed class BuyHandler : Handler<Buy, Receipt> {
-        public override Task<Result<Receipt>> HandleAsync(IEnvelope<Buy> envelope) =>
-            Task.FromResult<Result<Receipt>>(new Receipt(envelope.Message.Count * 10));
+    public sealed class BuyHandler: Handler<Buy, Receipt>
+    {
+        public override Task<Result<Receipt>> HandleAsync(IEnvelope<Buy> envelope)
+        {
+            return Task.FromResult<Result<Receipt>>(new Receipt(envelope.Message.Count * 10));
+        }
     }
 }
