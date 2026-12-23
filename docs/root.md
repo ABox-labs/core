@@ -40,9 +40,9 @@ Each file in the root folder has an entry in this document. A file with no entry
 
 ### `.editorconfig`
 
-- **Why:** The IDE and the build read the format and style rules only from this file. `root = true` stops a search above the repository.
-- **Tradeoff:** It is long, and one file holds all rules. The sections at its end hold the exceptions of a folder, so no subfolder needs its own file.
-- **Maintain:** This file is the base of the ABox repositories. Change a rule in its own PR. Give the reason of each `none` or severity change in the PR text.
+- **Why:** The IDE and the build read the format and style rules from this file. `root = true` stops a search above the repository.
+- **Tradeoff:** It is long, and one file holds all rules. The exceptions of a folder are in the `.editorconfig` of that folder, so they are harder to find.
+- **Maintain:** It is a base file: follow `docs/guidelines.md`. Change a rule in its own PR. Give the reason of each `none` or severity change in the PR text.
 
 ### `.gitignore`
 

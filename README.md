@@ -47,7 +47,7 @@ The full app, with the serializer, is `tests/Packages/Program.cs` in the [reposi
 
 ## Get the packages
 
-All packages have the same version. Each merge to `main` publishes a preview to [nuget.org](https://www.nuget.org/packages/ABox.Messages).
+All packages have the same version. A merge to `main` that can change a package publishes a preview to [nuget.org](https://www.nuget.org/packages/ABox.Messages).
 
 ## Build and test
 

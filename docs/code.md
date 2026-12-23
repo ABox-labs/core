@@ -2,6 +2,8 @@
 
 This document gives the C# rules that no analyzer enforces: language rules, handlers and methods, reuse and platform use. Read it before you write or change C# code. `.editorconfig` holds the format and style rules.
 
+This is a base file: it is the same in all ABox repositories. Change it only in `ABox-labs/core`.
+
 ## C#
 
 - No comments in C#. Put the information in a name.
@@ -12,7 +14,7 @@ This document gives the C# rules that no analyzer enforces: language rules, hand
 - One public type in each file. The file has the name of the type.
 - Types that have one name and different type parameters share a file, for example `Result` and `Result<T>`.
 - The types of one test case can share a file.
-- The namespace follows the folder. The sections at the end of `.editorconfig` give the exceptions.
+- The namespace follows the folder. An `.editorconfig` in a subfolder gives an exception.
 
 ## Handlers and methods
 

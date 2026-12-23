@@ -1,4 +1,5 @@
-# The native format and style rules of this repository. EnforceCodeStyleInBuild makes the build report them.
+# The format and style rules of all ABox repositories. EnforceCodeStyleInBuild makes the build report them.
+# A base file: change it only in ABox-labs/core (docs/guidelines.md there). Put an exception in the .editorconfig of a subfolder.
 root = true
 
 [*]
@@ -226,15 +227,3 @@ dotnet_naming_rule.private_fields.severity = warning
 dotnet_naming_rule.locals_and_parameters.symbols = locals_and_parameters
 dotnet_naming_rule.locals_and_parameters.style = camel
 dotnet_naming_rule.locals_and_parameters.severity = warning
-
-# The public namespace of the bus is ABox.Messages.Handlers for all its folders. A change breaks each consumer.
-[src/Messages/Handlers/**.cs]
-dotnet_diagnostic.IDE0130.severity = none
-
-# A test case has its own namespace, because the type scan selects the types by namespace.
-[tests/Messages.Tests/**.cs]
-dotnet_diagnostic.IDE0130.severity = none
-
-# The tests use these types only through reflection.
-[{tests/Serialization.Tests/SerializerTests.cs,tests/TypeScan.Tests/OpenGenericNameTests.cs}]
-dotnet_diagnostic.CA1812.severity = none

@@ -1,0 +1,3 @@
+# The tests use some types only through reflection.
+[OpenGenericNameTests.cs]
+dotnet_diagnostic.CA1812.severity = none

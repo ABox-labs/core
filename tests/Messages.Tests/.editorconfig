@@ -1,0 +1,3 @@
+# A test case has its own namespace, because the type scan selects the types by namespace.
+[*.cs]
+dotnet_diagnostic.IDE0130.severity = none
