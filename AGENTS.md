@@ -1,27 +1,37 @@
-# ABox core libraries
+# AGENTS.md
 
-Read `README.md` for the packages, the build and the tests.
+This repository holds the ABox core libraries: small, generic .NET libraries that AppHost, VSA and Umpire use. It is also the home of the base guidelines for the code of all ABox repositories.
 
-## Rules
+## This file
 
-- Do not reference AppHost, VSA or an app from a library. They use these libraries.
-- Keep the dependency direction: `Serialization` → `Messages` → `TypeScan`.
-- Keep `netstandard2.0` as the only target of a library. Unity needs it.
-- Do not increase the versions of the `netstandard2.0` group in `Directory.Packages.props` above 8.0. Unity 6 ships 8.0.
-- Put types that `netstandard2.0` does not have in `src/Polyfills/`, as `internal`.
-- Put a test fixture that has open handlers or hooks in its own project in `tests/Fixtures/`. The scan of each test reads the full test assembly.
+Each section is one subject. It says what you can look for and which document has it. To add a section or a line, read [docs/agents.md](docs/agents.md).
 
-## Layout
+## Packages
 
-| Path | Content |
-|---|---|
-| `src/<Name>/` | One library, project `ABox.<Name>.csproj` |
-| `src/Directory.Build.props` | Target, version and package data of all libraries |
-| `tests/<Name>.Tests/` | NUnit tests of one library |
-| `tests/Fixtures/` | Assemblies that the scan tests read |
-| `tests/Packages/` | An app that uses only the packages |
-| `.github/workflows/` | `ci.yml` for pull requests, `publish.yml` for `main` and version tags |
+If you look for what each package does, or how to use, build and test it, read [README.md](README.md).
+If you look for how a version is published, read [docs/release.md](docs/release.md).
 
-## Version
+## Root folder
 
-`Version` in `src/Directory.Build.props` is the base of the previews (`<Version>-preview.<n>`). To publish a version by hand, push a tag `v<version>`.
+If you look for why a root file exists, or how to add, change or remove one, read [docs/root.md](docs/root.md).
+
+## Architecture
+
+If you look for the folders, the reference rules, the target framework or the limits of the package versions, read [docs/architecture.md](docs/architecture.md).
+
+## Code
+
+If you look for the format and style rules, read [.editorconfig](.editorconfig).
+If you look for the C# rules, how to reuse code, or how to use the platform, read [docs/code.md](docs/code.md).
+
+## Tests
+
+If you look for where tests go, the test rules, or when to run the tests, read [docs/testing.md](docs/testing.md).
+
+## Vocabulary
+
+If you look for the term of a concept, or the name to give a type, project or folder, read [docs/vocabulary.md](docs/vocabulary.md).
+
+## Docs
+
+If you look for how to change this file, or how to add or change a document, read [docs/agents.md](docs/agents.md).
