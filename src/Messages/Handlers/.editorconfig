@@ -1,0 +1,3 @@
+# The public namespace of the bus is ABox.Messages.Handlers for all its folders. A change breaks each consumer.
+[*.cs]
+dotnet_diagnostic.IDE0130.severity = none
