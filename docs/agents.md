@@ -27,5 +27,5 @@ This is a base file: it is the same in all ABox repositories. Change it only in 
 
 ## Changes
 
-- Change `AGENTS.md` or a document in its own PR.
+- Change a document in the PR of its subject.
 - Do not change these rules during a run of work. Change them between runs.

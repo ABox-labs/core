@@ -1,6 +1,6 @@
 # Guidelines of all repositories
 
-This document says which rules all ABox repositories share, and how to change them. Read it before you change a base file, or when the job `guidelines` fails in a repository.
+This document says which rules all ABox repositories share, and how to change them. Read it before you change a base file.
 
 ## Base files
 
@@ -16,11 +16,11 @@ A base file is the same in each repository. This repository is its home, and the
 
 ## Change a rule
 
-1. Change the base file here, in its own PR, and merge it.
-2. In each other repository, copy the base files: `../core/scripts/guidelines.sh copy .`
-3. Correct the code that breaks the rule, and open a PR.
+1. Change the base file here.
+2. In each other repository, copy the base files in its next normal PR: `../core/scripts/guidelines.sh copy .`
+3. In the same PR, correct the code that breaks the rule.
 
-The job `guidelines` in the CI of each repository compares its copies with `main` of this repository. After step 1, it fails in each repository until step 3.
+Do not open a PR only to copy the base files. The copies can differ until then. To see the difference, run `scripts/guidelines.sh check <folder>`.
 
 ## Exceptions
 
