@@ -16,7 +16,7 @@ Each file in the root folder has an entry in this document. A file with no entry
 
 ### `README.md`
 
-- **Why:** GitHub shows it on the repository page. The packages also contain it. It tells a person what each package does and how to use it.
+- **Why:** GitHub shows it on the repository page. A package with no README of its own contains it. It tells a person what each package does and how to use it.
 - **Tradeoff:** It can repeat `AGENTS.md`. Keep it to the packages, the build and a pointer to `AGENTS.md`.
 - **Maintain:** Change it when a package or its use changes.
 

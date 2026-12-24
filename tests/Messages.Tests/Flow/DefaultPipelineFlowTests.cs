@@ -1,19 +1,25 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 
 namespace Messages.Tests.Flow.DefaultPipeline;
 
 public sealed class DefaultPipelineFlowTests
 {
     [Test]
-    public async Task G5_the_EachPipeline_and_EachPublish_hooks_run_after_the_EachHandler_hooks_for_a_message_that_reaches_only_the_default_pipeline()
+    public async Task G5_the_EachPipeline_and_EachMessage_hooks_run_after_the_EachHandler_hooks_for_a_message_that_reaches_only_the_default_pipeline()
     {
         await using TestBus bus = TestBus.Start(new DefaultModule());
 
-        Result<int> result = await bus.Publish(new Lone());
+        Result<int> result = await bus.Send(new Lone());
 
         Assert.That(result.Value, Is.EqualTo(3));
-        Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "before", "lone:respond", "after", "pipeline:after", "publish:after" }));
+        Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "before", "lone:respond", "after", "pipeline:after", "send:after" }));
     }
 
     [Test]
@@ -21,7 +27,7 @@ public sealed class DefaultPipelineFlowTests
     {
         await using TestBus bus = TestBus.Start(new DefaultModule(), new PipelineBuilder<Pair>().Where<IHandler, IReact>());
 
-        Result<int> result = await bus.Publish(new Pair());
+        Result<int> result = await bus.Send(new Pair());
 
         Assert.That(result.Value, Is.EqualTo(6));
         Assert.That(bus.Lines, Is.EqualTo(new[] {
@@ -30,7 +36,7 @@ public sealed class DefaultPipelineFlowTests
             "pipeline:after",
             "validate", "before", "pair:respond", "after",
             "pipeline:after",
-            "publish:after",
+            "send:after",
         }));
     }
 
@@ -39,7 +45,7 @@ public sealed class DefaultPipelineFlowTests
     {
         await using TestBus bus = TestBus.Start(new DefaultModule(), new PipelineBuilder<Fare>().Where<IHandler, IFareSeen>().SetPriority(-1));
 
-        Result<int> result = await bus.Publish(new Fare());
+        Result<int> result = await bus.Send(new Fare());
 
         Assert.That(result.Value, Is.EqualTo(9));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "fare:seen", "fare:respond" }));
@@ -54,9 +60,9 @@ public interface IFareSeen;
 
 public interface IDefaultCase: IMessage;
 
-public sealed record Lone: IDefaultCase, IMessage<int>;
+public sealed record Lone: Message<int>, IDefaultCase;
 
-public sealed record Pair: IDefaultCase, IMessage<int>;
+public sealed record Pair: Message<int>, IDefaultCase;
 
 public sealed class AfterEachHandler(Lines lines): AfterHook<IDefaultCase>
 {
@@ -78,13 +84,13 @@ public sealed class AfterEachPipeline(Lines lines): AfterHook<IDefaultCase>
     }
 }
 
-public sealed class AfterPublish(Lines lines): AfterHook<IDefaultCase>
+public sealed class AfterSend(Lines lines): AfterHook<IDefaultCase>
 {
-    public override TriggerScope? Scope => TriggerScope.EachPublish;
+    public override TriggerScope? Scope => TriggerScope.EachMessage;
 
     public override Task AfterAsync(IEnvelope<IDefaultCase> envelope, IMessageResult outcome)
     {
-        lines.Add("publish:after");
+        lines.Add("send:after");
         return Task.CompletedTask;
     }
 }
@@ -145,7 +151,7 @@ public sealed class RespondLone(Lines lines): Responder<Lone, int>
     }
 }
 
-public sealed record Fare: IMessage<int>;
+public sealed record Fare: Message<int>;
 
 public sealed class FareResponder(Lines lines): Responder<Fare, int>
 {

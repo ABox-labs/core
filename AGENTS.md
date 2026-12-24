@@ -22,7 +22,7 @@ If you look for the folders, the reference rules, the target framework or the li
 ## Code
 
 If you look for the format and style rules, read [.editorconfig](.editorconfig).
-If you look for the C# rules, how to reuse code, or how to use the platform, read [docs/code.md](docs/code.md).
+If you look for the C# rules, the folders of a library, how to reuse code, or how to use the platform, read [docs/code.md](docs/code.md).
 If you look for how the ABox repositories share these rules, read [docs/guidelines.md](docs/guidelines.md).
 
 ## Tests

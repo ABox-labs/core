@@ -5,7 +5,7 @@ Small, generic .NET libraries for apps that find their types with a scan and sen
 | Package | Contains | Uses |
 |---|---|---|
 | `ABox.TypeScan` | Type scope, type scan, close of open generics | DI abstractions |
-| `ABox.Messages` | Message contracts, `Result`, `Error`, and the bus with pipelines | `ABox.TypeScan` |
+| `ABox.Messages` | Messages, `Result`, `Error`, the bus with pipelines, and the message catalog | `ABox.TypeScan` |
 | `ABox.Serialization` | Finds a type by its key and binds its values from JSON | `ABox.Messages`, `ABox.TypeScan` |
 
 ## Use
@@ -13,9 +13,9 @@ Small, generic .NET libraries for apps that find their types with a scan and sen
 A message and its handler need only `ABox.Messages`:
 
 ```csharp
-public sealed record Receipt(int Total): IResponse;
+public sealed record Receipt(int Total);
 
-public sealed record Buy(int Count): ICommand<Receipt>;
+public sealed record Buy(int Count): Command<Receipt>;
 
 public sealed class BuyHandler: Handler<Buy, Receipt>
 {
@@ -26,22 +26,22 @@ public sealed class BuyHandler: Handler<Buy, Receipt>
 }
 ```
 
-`Handler` gives `Scope` and `Priority` their defaults. If a message has several handlers, override `Priority` to set their order. A class that has another base class can implement `IHandler` itself.
-
 The app gives the scan its assemblies and namespaces, and adds a pipeline:
 
 ```csharp
 services.AddTypeScan(new TypeScope([typeof(Buy).Assembly], ["Shop"], []));
 services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)));
 
-Result<Receipt> receipt = await bus.Publish(new Buy(3));
+Result<Receipt> receipt = await bus.Send(new Buy(3));
 ```
 
-A handler returns a value or an `Error`. The conversion to `Result<T>` makes an `Error` a failed result, also when `T` is `object`.
+The [README of `ABox.Messages`](https://github.com/ABox-labs/core/blob/main/src/Messages/README.md) shows how it works, its folders and its features.
 
-The bus checks the messages at the first publish. To change the level of a check, register a `MessageChecks` instance as a service.
+### Serializer
 
-The serializer finds a type by its key, `group/name` or `name`. The group is the static `Group` property of the type. If the type has none, the group is the last part of the nearest scope namespace, or else of the namespace of the type.
+The serializer finds a type by its key, `group/name` or `name`. For a message, it uses the key of the catalog. It finds only messages that have a handler.
+
+For each other type, the group is the static `Group` property. If the type has none, the group is the last part of the nearest scope namespace, or else of the namespace of the type.
 
 The full app, with the serializer, is `tests/Packages/Program.cs` in the [repository](https://github.com/ABox-labs/core).
 

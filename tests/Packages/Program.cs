@@ -1,5 +1,10 @@
-using ABox.Messages.Contracts;
+using ABox.Messages;
+using ABox.Messages.Bus;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using ABox.Serialization;
 using ABox.TypeScan;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,16 +21,16 @@ await using AsyncServiceScope request = provider.CreateAsyncScope();
 
 Result<ICommand> command = request.ServiceProvider.GetRequiredService<ISerializer>()
     .FromJson<ICommand>(new Serialized("shop/buy", """{ "count": 3 }"""));
-Result<Receipt> receipt = await request.ServiceProvider.GetRequiredService<IBus>().Publish((Buy)command.Value);
+Result<Receipt> receipt = await request.ServiceProvider.GetRequiredService<IBus>().Send((Buy)command.Value);
 
 Console.WriteLine(receipt.Value);
 return receipt is { IsSuccess: true, Value.Total: 30 } ? 0 : 1;
 
 namespace Shop
 {
-    public sealed record Receipt(int Total): IResponse;
+    public sealed record Receipt(int Total);
 
-    public sealed record Buy(int Count): ICommand<Receipt>;
+    public sealed record Buy(int Count): Command<Receipt>;
 
     public sealed class BuyHandler: Handler<Buy, Receipt>
     {

@@ -1,5 +1,8 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Bus.Diagnostics;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using Messages.Tests.Registration.Lonely;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,7 +14,7 @@ namespace Messages.Tests.Registration
         public void A_message_with_no_handler_stops_the_start_when_its_check_level_is_error()
         {
             InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
-                [new LonelyModule()], services => services.AddSingleton(new MessageChecks { NoHandler = MessageCheckLevel.Error })));
+                [new LonelyModule()], services => services.AddSingleton(new DiagnosticSettings { NoHandler = DiagnosticLevel.Error })));
 
             Assert.That(error!.Message, Does.StartWith("Messages.Tests.Registration.Lonely.LonelyQuestion has no handler"));
         }
@@ -28,12 +31,12 @@ namespace Messages.Tests.Registration
         public void G2_a_filter_type_that_is_not_of_the_filter_kind_fails()
         {
             ArgumentException? error = Assert.Throws<ArgumentException>(
-                () => new PipelineBuilder<LonelyQuestion>().Where<IValidation>(typeof(string)));
+                () => new PipelineBuilder<LonelyQuestion>().Where<IValidator>(typeof(string)));
 
             Assert.That(error!.Message, Is.EqualTo(
-                "System.String is not a filter type of the kind IValidation. "
-                + "Use a type that implements IValidation, a marker interface, a base class, "
-                + "or an open generic base of IValidation with the message as its first type parameter, "
+                "System.String is not a filter type of the kind IValidator. "
+                + "Use a type that implements IValidator, a marker interface, a base class, "
+                + "or an open generic base of IValidator with the message as its first type parameter, "
                 + "and no other type parameter. (Parameter 'type')"));
         }
 
@@ -52,5 +55,5 @@ namespace Messages.Tests.Registration.Lonely
 {
     public sealed class LonelyModule: Module;
 
-    public sealed record LonelyQuestion: IMessage<int>;
+    public sealed record LonelyQuestion: Message<int>;
 }

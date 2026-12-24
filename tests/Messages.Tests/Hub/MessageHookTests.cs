@@ -1,5 +1,10 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Bus;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using MessageHooks;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -8,7 +13,7 @@ namespace Messages.Tests.Hub;
 public sealed class MessageHookTests
 {
     [Test]
-    public async Task M7_an_each_publish_hook_of_IMessage_records_each_publish_of_S1_one_time_with_its_outcome_across_two_pipelines()
+    public async Task M7_an_each_send_hook_of_IMessage_records_each_send_of_S1_one_time_with_its_outcome_across_two_pipelines()
     {
         MessageLog log = new MessageLog();
         await using TestBus bus = TestBus.Start(
@@ -17,8 +22,8 @@ public sealed class MessageHookTests
             new PipelineBuilder(typeof(ICommand<>)).Where<IHandler, IBuy>(),
             new PipelineBuilder<BuyCrate>().Where<IHandler, IAudit>());
 
-        Result<Crate> bought = await bus.Publish(new BuyCrate(2));
-        Result<Crate> refused = await bus.Publish(new BuyCrate(0));
+        Result<Crate> bought = await bus.Send(new BuyCrate(2));
+        Result<Crate> refused = await bus.Send(new BuyCrate(0));
 
         Assert.That(bought.Value, Is.EqualTo(new Crate(2)));
         Assert.That(refused.Error, Is.EqualTo(new Error("crate.count", "Buy one crate or more.")));
@@ -29,15 +34,15 @@ public sealed class MessageHookTests
 
 public sealed class HubModule: Module;
 
-public sealed record Crate(int Count): IResponse;
+public sealed record Crate(int Count);
 
 public interface IBuy;
 
 public interface IAudit;
 
-public sealed record BuyCrate(int Count): ICommand<Crate>;
+public sealed record BuyCrate(int Count): Command<Crate>;
 
-public sealed record CrateSpent(int Gold): IMessage;
+public sealed record CrateSpent(int Gold): Message;
 
 public sealed class CrateSpentReaction(Lines lines): Reaction<CrateSpent>
 {
@@ -70,7 +75,7 @@ public sealed class BuyCrateResponder(Lines lines, IBus bus): Responder<BuyCrate
     public override async Task<Result<Crate>> HandleAsync(IEnvelope<BuyCrate> envelope)
     {
         lines.Add($"buy:{envelope.Message.Count}");
-        await bus.Publish(new CrateSpent(envelope.Message.Count * 10));
+        await bus.Send(new CrateSpent(envelope.Message.Count * 10));
         return new Crate(envelope.Message.Count);
     }
 }

@@ -1,5 +1,8 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
 
 namespace Messages.Tests.Scopes.Order.Lyre
 {
@@ -9,11 +12,11 @@ namespace Messages.Tests.Scopes.Order.Lyre
 
     public interface ILyre: IMessage;
 
-    public sealed record Lyre: ILyre;
+    public sealed record Lyre: Message, ILyre;
 
     public sealed class LyreWide(Lines lines): AfterHook<ILyre>, IWideMark
     {
-        public override TriggerScope? Scope => TriggerScope.EachPublish;
+        public override TriggerScope? Scope => TriggerScope.EachMessage;
 
         public override Task AfterAsync(IEnvelope<ILyre> envelope, IMessageResult outcome)
         {
@@ -24,7 +27,7 @@ namespace Messages.Tests.Scopes.Order.Lyre
 
     public sealed class LyreNear(Lines lines): AfterHook<Lyre>
     {
-        public override TriggerScope? Scope => TriggerScope.EachPublish;
+        public override TriggerScope? Scope => TriggerScope.EachMessage;
 
         public override Task AfterAsync(IEnvelope<Lyre> envelope, IMessageResult outcome)
         {
@@ -56,17 +59,17 @@ namespace Messages.Tests.Scopes.Order.Hum
 {
     public sealed class HumModule: Module;
 
-    public sealed record Hum: ICommand<Hummed>;
+    public sealed record Hum: Command<Hummed>;
 
-    public sealed record Hummed(int Value): IResponse;
+    public sealed record Hummed(int Value);
 
-    public sealed class HumPublish(Lines lines): AfterHook<Hum, Hummed>
+    public sealed class HumSend(Lines lines): AfterHook<Hum, Hummed>
     {
-        public override TriggerScope? Scope => TriggerScope.EachPublish;
+        public override TriggerScope? Scope => TriggerScope.EachMessage;
 
         public override Task AfterAsync(IEnvelope<Hum> envelope, Result<Hummed> outcome)
         {
-            lines.Add($"publish:{(outcome.IsSuccess ? "Success" : outcome.Error!.Code)}");
+            lines.Add($"send:{(outcome.IsSuccess ? "Success" : outcome.Error!.Code)}");
             return Task.CompletedTask;
         }
     }
@@ -127,7 +130,7 @@ namespace Messages.Tests.Scopes.Order.Bow
 {
     public sealed class BowModule: Module;
 
-    public sealed record Bow: IMessage;
+    public sealed record Bow: Message;
 
     public sealed class BowOk(Lines lines): Reaction<Bow>
     {
@@ -149,15 +152,15 @@ namespace Messages.Tests.Scopes.Order.Bow
         }
     }
 
-    public sealed class BowPublish(Lines lines): BeforeHook<Bow>
+    public sealed class BowSend(Lines lines): BeforeHook<Bow>
     {
-        public override TriggerScope? Scope => TriggerScope.EachPublish;
+        public override TriggerScope? Scope => TriggerScope.EachMessage;
 
         public override int Priority => 5;
 
         public override Task<Bow> BeforeAsync(IEnvelope<Bow> envelope)
         {
-            lines.Add("publish:5");
+            lines.Add("send:5");
             return Task.FromResult(envelope.Message);
         }
     }

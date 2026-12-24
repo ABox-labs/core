@@ -9,7 +9,7 @@ public static class SerializerServiceCollectionExtensions
     public static IServiceCollection AddSerializer(this IServiceCollection services, TypesOf types)
     {
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IFormat, JsonFormat>());
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<Converter, CommandConverter>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<Converter, MessageConverter>());
         foreach(Type type in types.Declared)
         {
             if(type.IsSubclassOf(typeof(Converter)))

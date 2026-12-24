@@ -1,5 +1,10 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Messages.Tests.Scopes.Triggers;
@@ -18,7 +23,7 @@ public interface IHit: IMessage;
 
 public interface IFirst;
 
-public sealed record Hit: IHit;
+public sealed record Hit: Message, IHit;
 
 public sealed class HitC(Lines lines): Reaction<IHit>
 {
@@ -56,7 +61,7 @@ public sealed class HitAfter(Lines lines, HitScope scope): AfterHook<IHit>
     }
 }
 
-public sealed record Strike: IMessage;
+public sealed record Strike: Message;
 
 public sealed class StrikeB(Lines lines): Reaction<Strike>
 {
@@ -103,7 +108,7 @@ public sealed class StrikeAfter(Lines lines): AfterHook<Strike>
 
 public interface IZap: IMessage;
 
-public sealed record Zap: IZap;
+public sealed record Zap: Message, IZap;
 
 public sealed class ZapWide(Lines lines): Reaction<IZap>
 {
@@ -125,7 +130,7 @@ public sealed class ZapHandler(Lines lines): IHandler<Zap>
     }
 }
 
-public sealed record Mark: IMessage;
+public sealed record Mark: Message;
 
 public sealed class MarkB(Lines lines): IHandler<Mark>
 {
@@ -176,7 +181,7 @@ public sealed class MarkOfEachHandler(Lines lines): AfterHook<Mark>
     }
 }
 
-public sealed record Gate: IMessage;
+public sealed record Gate: Message;
 
 public sealed class GateB(Lines lines): Reaction<Gate>
 {
@@ -216,15 +221,15 @@ public sealed class GateOfPipeline(Lines lines): BeforeHook<Gate>
     }
 }
 
-public sealed class GateOfPublish(Lines lines): BeforeHook<Gate>
+public sealed class GateOfSend(Lines lines): BeforeHook<Gate>
 {
-    public override TriggerScope? Scope => TriggerScope.EachPublish;
+    public override TriggerScope? Scope => TriggerScope.EachMessage;
 
     public override int Priority => 10;
 
     public override Task<Gate> BeforeAsync(IEnvelope<Gate> envelope)
     {
-        return Log.Same(lines, "before:publish", envelope);
+        return Log.Same(lines, "before:send", envelope);
     }
 }
 
@@ -239,24 +244,24 @@ public sealed class GatePipelineCheck(Lines lines): Validator<Gate>
     }
 }
 
-public sealed class GatePublishCheck(Lines lines): Validator<Gate>
+public sealed class GateSendCheck(Lines lines): Validator<Gate>
 {
-    public override TriggerScope? Scope => TriggerScope.EachPublish;
+    public override TriggerScope? Scope => TriggerScope.EachMessage;
 
     public override Error? Validate(IEnvelope<Gate> envelope)
     {
-        lines.Add("validate:publish");
+        lines.Add("validate:send");
         return null;
     }
 }
 
 public interface ITick: IMessage;
 
-public sealed record Tick: ITick;
+public sealed record Tick: Message, ITick;
 
 public sealed class TickWide(Lines lines): BeforeHook<ITick>
 {
-    public override TriggerScope? Scope => TriggerScope.EachPublish;
+    public override TriggerScope? Scope => TriggerScope.EachMessage;
 
     public override Task<ITick> BeforeAsync(IEnvelope<ITick> envelope)
     {
@@ -266,7 +271,7 @@ public sealed class TickWide(Lines lines): BeforeHook<ITick>
 
 public sealed class TickNear(Lines lines): BeforeHook<Tick>
 {
-    public override TriggerScope? Scope => TriggerScope.EachPublish;
+    public override TriggerScope? Scope => TriggerScope.EachMessage;
 
     public override Task<Tick> BeforeAsync(IEnvelope<Tick> envelope)
     {
@@ -276,7 +281,7 @@ public sealed class TickNear(Lines lines): BeforeHook<Tick>
 
 public sealed class TickFirst(Lines lines): BeforeHook<ITick>
 {
-    public override TriggerScope? Scope => TriggerScope.EachPublish;
+    public override TriggerScope? Scope => TriggerScope.EachMessage;
 
     public override int Priority => 5;
 
@@ -320,7 +325,7 @@ public sealed class TickHigh(Lines lines): Reaction<Tick>
     }
 }
 
-public sealed record Bolt: IMessage;
+public sealed record Bolt: Message;
 
 public sealed class BoltOk(Lines lines): Reaction<Bolt>
 {
@@ -363,7 +368,7 @@ public interface IAsk: IMessage<int>;
 
 public interface IAudit;
 
-public sealed record Ask: IAsk;
+public sealed record Ask: Message<int>, IAsk;
 
 public sealed class AskResponder: Responder<IAsk, int>
 {
@@ -391,13 +396,13 @@ public sealed class AskOfPipeline(Lines lines): AfterHook<Ask>
     }
 }
 
-public sealed class AskOfPublish(Lines lines): AfterHook<Ask>
+public sealed class AskOfSend(Lines lines): AfterHook<Ask>
 {
-    public override TriggerScope? Scope => TriggerScope.EachPublish;
+    public override TriggerScope? Scope => TriggerScope.EachMessage;
 
     public override Task AfterAsync(IEnvelope<Ask> envelope, IMessageResult outcome)
     {
-        return Log.Done(lines, $"publish:{outcome.Error?.Code ?? outcome.Value}");
+        return Log.Done(lines, $"send:{outcome.Error?.Code ?? outcome.Value}");
     }
 }
 

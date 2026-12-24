@@ -1,11 +1,14 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
 
 namespace Messages.Tests.Registration.G5Hooks
 {
     public sealed class G5HooksModule: Module;
 
-    public sealed record Hooked: IMessage;
+    public sealed record Hooked: Message;
 
     public sealed class HookedReaction(Lines lines): Reaction<Hooked>
     {
@@ -48,9 +51,9 @@ namespace Messages.Tests.Registration.G5Own
 {
     public sealed class G5OwnModule: Module;
 
-    public sealed record Owned: IMessage;
+    public sealed record Owned: Message;
 
-    public sealed record Lone: IMessage;
+    public sealed record Lone: Message;
 
     public sealed class OwnedReaction(Lines lines): Reaction<Owned>
     {
@@ -84,7 +87,7 @@ namespace Messages.Tests.Registration.G5Without
 {
     public sealed class G5WithoutModule: Module;
 
-    public sealed record Piped: IMessage;
+    public sealed record Piped: Message;
 
     public sealed class PipedReaction(Lines lines): Reaction<Piped>
     {
@@ -98,7 +101,7 @@ namespace Messages.Tests.Registration.G5Without
 
 namespace Messages.Tests.G5Unseen
 {
-    public sealed record Unpiped: IMessage;
+    public sealed record Unpiped: Message;
 
     public sealed class UnpipedReaction(Lines lines): Reaction<Unpiped>
     {
@@ -114,7 +117,7 @@ namespace Messages.Tests.Registration.G6Handler
 {
     public sealed class G6HandlerModule: Module;
 
-    public sealed record Stray: IMessage;
+    public sealed record Stray: Message;
 
     public sealed class StrayReaction: Reaction<Stray>
     {
@@ -129,7 +132,7 @@ namespace Messages.Tests.Registration.G6Hook
 {
     public sealed class G6HookModule: Module;
 
-    public sealed record Watched: IMessage;
+    public sealed record Watched: Message;
 
     public sealed class WatchedReaction: Reaction<Watched>
     {

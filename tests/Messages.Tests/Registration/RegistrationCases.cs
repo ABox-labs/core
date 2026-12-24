@@ -1,19 +1,22 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
 
 namespace Messages.Tests.Registration.G1
 {
     public sealed class G1Module: Module;
 
-    public sealed record Sorted: IMessage;
+    public sealed record Sorted: Message;
 
     public interface IRouted: IMessage;
 
     public interface IReplayable;
 
-    public sealed record Kept: IRouted, IReplayable;
+    public sealed record Kept: Message, IRouted, IReplayable;
 
-    public sealed record Skipped: IRouted;
+    public sealed record Skipped: Message, IRouted;
 
     public sealed class PlainReaction(Lines lines): Reaction<Sorted>
     {
@@ -47,7 +50,7 @@ namespace Messages.Tests.Registration.G2
 {
     public sealed class G2Module: Module;
 
-    public sealed record Checked: IMessage;
+    public sealed record Checked: Message;
 
     public sealed class FailingCheck: Validator<Checked>
     {
@@ -71,7 +74,7 @@ namespace Messages.Tests.Registration.G2Hooks
 {
     public sealed class G2HooksModule: Module;
 
-    public sealed record Noticed: IMessage;
+    public sealed record Noticed: Message;
 
     public sealed class NoticedReaction(Lines lines): Reaction<Noticed>
     {
@@ -105,13 +108,13 @@ namespace Messages.Tests.Registration.G3
 {
     public sealed class G3Module: Module;
 
-    public record Moved: IMessage;
+    public record Moved: Message;
 
     public sealed record Jumped: Moved;
 
     public interface IMarked: IMessage;
 
-    public record Plain: IMessage;
+    public record Plain: Message;
 
     public sealed record Dual: Plain, IMarked;
 
@@ -142,7 +145,7 @@ namespace Messages.Tests.Registration.G3Tie
 
     public interface IRight: IMessage;
 
-    public sealed record Split: ILeft, IRight;
+    public sealed record Split: Message, ILeft, IRight;
 
     public sealed class SplitReaction: Reaction<Split>
     {
@@ -157,7 +160,7 @@ namespace Messages.Tests.Registration.G3ClassWins
 {
     public sealed class G3ClassWinsModule: Module;
 
-    public record First: IMessage;
+    public record First: Message;
 
     public record Second: First;
 
@@ -185,7 +188,7 @@ namespace Messages.Tests.Registration.G3Distance
 
     public interface INear: IMessage;
 
-    public sealed record Spread: IMiddle, INear;
+    public sealed record Spread: Message, IMiddle, INear;
 
     public sealed class SpreadReaction: Reaction<Spread>
     {
@@ -200,7 +203,7 @@ namespace Messages.Tests.Registration.G5
 {
     public sealed class G5Module: Module;
 
-    public sealed record Ticked: IMessage;
+    public sealed record Ticked: Message;
 
     public sealed class TickedReaction(Lines lines): Reaction<Ticked>
     {

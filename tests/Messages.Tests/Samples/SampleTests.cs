@@ -1,16 +1,22 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Bus;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 
 namespace Messages.Tests.Samples;
 
 public sealed class SampleTests
 {
     [Test]
-    public async Task S1_a_command_runs_its_validator_its_responder_and_a_hook_of_the_publish()
+    public async Task S1_a_command_runs_its_validator_its_responder_and_a_hook_of_the_send()
     {
         await using TestBus bus = TestBus.Start(new SampleModule(), new PipelineBuilder(typeof(ICommand<>)));
 
-        Result<Receipt> result = await bus.Publish(new BuyPack(3));
+        Result<Receipt> result = await bus.Send(new BuyPack(3));
 
         Assert.That(result.Value, Is.EqualTo(new Receipt(3)));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "buy", "after:Success", "record:BuyPack" }));
@@ -21,7 +27,7 @@ public sealed class SampleTests
     {
         await using TestBus bus = TestBus.Start(new SampleModule(), Events(), Views());
 
-        Result result = await bus.Publish(new GoldChanged(5));
+        Result result = await bus.Send(new GoldChanged(5));
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] {
@@ -33,29 +39,29 @@ public sealed class SampleTests
     {
         await using TestBus bus = TestBus.Start(new SampleModule(), new PipelineBuilder(typeof(ICommand<>)));
 
-        Result<DamageResponse> result = await bus.Publish(new FireballHit(9));
+        Result<DamageResponse> result = await bus.Send(new FireballHit(9));
 
         Assert.That(result.Value, Is.EqualTo(new DamageResponse(18)));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "fireball", "log", "summary" }));
     }
 
     [Test]
-    public async Task S4_a_validator_reject_ends_the_publish_and_the_after_hooks_still_run()
+    public async Task S4_a_validator_reject_ends_the_send_and_the_after_hooks_still_run()
     {
         await using TestBus bus = TestBus.Start(new SampleModule(), new PipelineBuilder(typeof(ICommand<>)));
 
-        Result<Receipt> result = await bus.Publish(new BuyPack(0));
+        Result<Receipt> result = await bus.Send(new BuyPack(0));
 
         Assert.That(result.Error, Is.EqualTo(new Error("pack.count", "A pack count is above 0.")));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "after:pack.count", "record:BuyPack" }));
     }
 
     [Test]
-    public async Task S6_a_handler_that_publishes_runs_the_inner_publish_with_its_pipelines_inside_its_own_run()
+    public async Task S6_a_handler_that_sends_runs_the_inner_send_with_its_pipelines_inside_its_own_run()
     {
         await using TestBus bus = TestBus.Start(new SampleModule(), new PipelineBuilder(typeof(ICommand<>)), Events(), Views());
 
-        Result<Receipt> result = await bus.Publish(new BuyChest(30));
+        Result<Receipt> result = await bus.Send(new BuyChest(30));
 
         Assert.That(result.Value, Is.EqualTo(new Receipt(1)));
         Assert.That(bus.Lines, Is.EqualTo(new[] {
@@ -81,7 +87,7 @@ public interface ISample;
 
 public sealed class RecordEvents(Lines lines): AfterHook<ISample>
 {
-    public override TriggerScope? Scope => TriggerScope.EachPublish;
+    public override TriggerScope? Scope => TriggerScope.EachMessage;
 
     public override Task AfterAsync(IEnvelope<ISample> envelope, IMessageResult outcome)
     {
@@ -89,9 +95,9 @@ public sealed class RecordEvents(Lines lines): AfterHook<ISample>
     }
 }
 
-public sealed record Receipt(int Count): IResponse;
+public sealed record Receipt(int Count);
 
-public sealed record BuyPack(int Count): ICommand<Receipt>, ISample;
+public sealed record BuyPack(int Count): Command<Receipt>, ISample;
 
 public sealed class BuyPackValidator(Lines lines): Validator<BuyPack>
 {
@@ -123,7 +129,7 @@ public interface IGoldChange: IMessage;
 
 public interface IView;
 
-public sealed record GoldChanged(int Amount): IGoldChange, ISample;
+public sealed record GoldChanged(int Amount): Message, IGoldChange, ISample;
 
 public sealed class WalletView(Lines lines): Reaction<GoldChanged>, IView
 {
@@ -169,13 +175,13 @@ public sealed class GoldSummary(Lines lines): AfterHook<IGoldChange>
     }
 }
 
-public sealed record DamageResponse(int Amount): IResponse;
+public sealed record DamageResponse(int Amount);
 
 public interface IDamage;
 
 public interface ICritical: IMessage;
 
-public record DamageDealt(int Amount): ICommand<DamageResponse>, IDamage;
+public record DamageDealt(int Amount): Command<DamageResponse>, IDamage;
 
 public sealed record FireballHit(int Amount): DamageDealt(Amount), ICritical;
 
@@ -223,7 +229,7 @@ public sealed class DamageSummary(Lines lines): AfterHook<IDamage>
     }
 }
 
-public sealed record BuyChest(int Price): ICommand<Receipt>, ISample;
+public sealed record BuyChest(int Price): Command<Receipt>, ISample;
 
 public sealed class BuyChestValidator(Lines lines): Validator<BuyChest>
 {
@@ -248,7 +254,7 @@ public sealed class BuyChestHandler(Lines lines, IBus bus): Responder<BuyChest, 
     public override async Task<Result<Receipt>> HandleAsync(IEnvelope<BuyChest> envelope)
     {
         lines.Add("buy");
-        await bus.Publish(new GoldChanged(-envelope.Message.Price));
+        await bus.Send(new GoldChanged(-envelope.Message.Price));
         return new Receipt(1);
     }
 }

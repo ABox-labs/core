@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
-using ABox.Messages.Contracts;
+using ABox.Messages.Envelopes.Results;
 using ABox.TypeScan;
 
 namespace ABox.Serialization;

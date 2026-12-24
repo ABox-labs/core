@@ -1,5 +1,8 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
 
 namespace Messages.Tests.Flow.ThrowStops;
 
@@ -13,9 +16,9 @@ public interface IBroken;
 
 public interface IBlast: IMessage;
 
-public sealed record Blast: IBlast, IMessage<int>;
+public sealed record Blast: Message<int>, IBlast;
 
-public sealed record Crack: IBlast, IMessage<int>;
+public sealed record Crack: Message<int>, IBlast;
 
 public sealed class AnswerBlast(Lines lines): Responder<Blast, int>, ISecond
 {
@@ -95,7 +98,7 @@ public sealed class CrackOutcome(Lines lines): AfterHook<Crack, int>, IBroken
     }
 }
 
-public sealed record Quake: IMessage;
+public sealed record Quake: Message;
 
 public sealed class AfterQuake(Lines lines): Reaction<Quake>
 {
@@ -116,7 +119,7 @@ public sealed class BreakQuake: Reaction<Quake>
     }
 }
 
-public sealed record Rumble: IMessage;
+public sealed record Rumble: Message;
 
 public sealed class AfterRumble(Lines lines): Reaction<Rumble>
 {

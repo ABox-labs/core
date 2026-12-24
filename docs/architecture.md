@@ -18,6 +18,7 @@ This document says how the projects reference each other, what each library can 
 | Path | Content |
 |---|---|
 | `src/<Name>/` | One library, project `ABox.<Name>.csproj` |
+| `src/<Name>/README.md` | How the library works, its folders and its features. The package contains it |
 | `src/Directory.Build.props` | Target, version and package data of all libraries |
 | `src/Polyfills/` | Types that `netstandard2.0` does not have |
 | `tests/<Name>.Tests/` | The tests of one library |
@@ -25,6 +26,20 @@ This document says how the projects reference each other, what each library can 
 | `tests/Packages/` | An app that uses only the packages |
 | `scripts/` | `guidelines.sh`: compares and copies the base files |
 | `docs/` | The guides |
+
+## Concepts of `ABox.Messages`
+
+Each folder of `src/Messages/` is one concept. It uses only the concepts in the second column.
+
+| Folder | Uses |
+|---|---|
+| `Messages/` | None |
+| `Envelopes/` | `Messages` |
+| `Behaviours/` | `Messages`, `Envelopes` |
+| `Handlers/` | `Messages`, `Envelopes`, `Behaviours` |
+| `Pipelines/` | `Messages`, `Envelopes`, `Behaviours`, `Handlers` |
+| `Catalog/` | `Messages`, `Envelopes`, `Handlers` |
+| `Bus/` | All others |
 
 ## Build output
 

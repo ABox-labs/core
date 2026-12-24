@@ -1,17 +1,22 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
 
 namespace OpenProbes;
 
 public interface IInspected;
 
-public sealed record Inspected: IMessage<string>, IInspected;
+public sealed record Inspected: Message<string>, IInspected;
 
-public sealed record Examined: IMessage<string>, IInspected;
+public sealed record Examined: Message<string>, IInspected;
 
 public sealed class ExaminedResponder: IHandler<Examined, string>
 {
-    public TriggerScope? Scope => TriggerScope.EachPublish;
+    public TriggerScope? Scope => TriggerScope.EachMessage;
 
     public int Priority => 0;
 
@@ -23,7 +28,7 @@ public sealed class ExaminedResponder: IHandler<Examined, string>
 
 public sealed class InspectedResponder: IHandler<Inspected, string>
 {
-    public TriggerScope? Scope => TriggerScope.EachPublish;
+    public TriggerScope? Scope => TriggerScope.EachMessage;
 
     public int Priority => 0;
 

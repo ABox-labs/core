@@ -1,9 +1,10 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
 using Messages.Tests.R2Unseen;
 using Messages.Tests.Responders.R1;
 using Messages.Tests.Responders.R2Distance;
 using Messages.Tests.Responders.R2Nearest;
-using Messages.Tests.Responders.R2PublishTie;
+using Messages.Tests.Responders.R2SendTie;
 using Messages.Tests.Responders.R2StartTie;
 using Messages.Tests.Responders.R3;
 using Messages.Tests.Responders.R4;
@@ -32,8 +33,8 @@ public sealed class ResponderTests
     {
         await using TestBus bus = TestBus.Start(new R2NearestModule());
 
-        Result<string> leaf = await bus.Publish(new Leaf());
-        Result<string> root = await bus.Publish(new Root());
+        Result<string> leaf = await bus.Send(new Leaf());
+        Result<string> root = await bus.Send(new Root());
 
         Assert.That(leaf.Value, Is.EqualTo("MiddleResponder"));
         Assert.That(root.Value, Is.EqualTo("RootResponder"));
@@ -58,11 +59,11 @@ public sealed class ResponderTests
     }
 
     [Test]
-    public async Task R2_a_publish_of_a_type_that_the_start_did_not_see_throws_for_two_nearest_responders()
+    public async Task R2_a_send_of_a_type_that_the_start_did_not_see_throws_for_two_nearest_responders()
     {
-        await using TestBus bus = TestBus.Start(new R2PublishTieModule());
+        await using TestBus bus = TestBus.Start(new R2SendTieModule());
 
-        InvalidOperationException? error = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Publish(new UnseenTie()));
+        InvalidOperationException? error = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Send(new UnseenTie()));
 
         Assert.That(error!.Message, Does.StartWith("Messages.Tests.R2Unseen.UnseenTie has two nearest responders:"));
     }
@@ -72,7 +73,7 @@ public sealed class ResponderTests
     {
         await using TestBus bus = TestBus.Start(new R3Module());
 
-        Result result = await bus.Publish(new Rang());
+        Result result = await bus.Send(new Rang());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EquivalentTo(new[] { "FirstRangReaction", "SecondRangReaction", "ThirdRangReaction" }));
@@ -83,7 +84,7 @@ public sealed class ResponderTests
     {
         await using TestBus bus = TestBus.Start(new R4Module());
 
-        Result<int> result = await bus.Publish(new Asked());
+        Result<int> result = await bus.Send(new Asked());
 
         Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
         Assert.That(bus.Lines, Is.Empty);
@@ -94,7 +95,7 @@ public sealed class ResponderTests
     {
         await using TestBus bus = TestBus.Start(new R5Module());
 
-        Result result = await bus.Publish(message);
+        Result result = await bus.Send(message);
 
         Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
     }

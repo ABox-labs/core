@@ -1,5 +1,12 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Bus;
+using ABox.Messages.Bus.Scopes;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using ABox.TypeScan;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,7 +33,7 @@ public sealed class AcrossScopesTests
         using IDisposable joinedB = Join(b, "b");
         using IDisposable joinedC = Join(c, "c");
 
-        Result result = await a.ServiceProvider.GetRequiredService<IBus>().Publish(new Tock());
+        Result result = await a.ServiceProvider.GetRequiredService<IBus>().Send(new Tock());
         await services.GetRequiredService<HookCount>().Reached.WaitAsync(wait);
 
         IReadOnlyList<string> lines = services.GetRequiredService<Lines>().All;
@@ -67,7 +74,7 @@ public sealed class HookCount(int expected)
     }
 }
 
-public sealed record Tock: IMessage;
+public sealed record Tock: Message;
 
 public sealed class TockReaction(Lines lines, ScopeName scope): Reaction<Tock>
 {
