@@ -67,24 +67,18 @@ public sealed class CompositionRoot
         ContainerBridge container = bridge
             ?? throw new InvalidOperationException("The root has no container. Select one with UseContainer, for example new MicrosoftBridge().");
         ServiceCollection services = new ServiceCollection();
-        InstallContext context = InstallInto(services);
+        InstallTo(services);
         services.AddTransient(provider => new Scope(container, provider));
-        return new OwnedScope(container, container.Build(services, context.ContainerRules));
+        IServiceProvider provider = container.Build(services);
+        return new OwnedScope(container, provider, provider);
     }
 
     public void InstallTo(IServiceCollection services)
     {
-        InstallContext context = InstallInto(services ?? throw new ArgumentNullException(nameof(services)));
-        if(context.ContainerRules.Count > 0)
+        if(services is null)
         {
-            throw new InvalidOperationException(
-                $"An installer configures the container builder {context.ContainerRules[0].Builder.FullName}, "
-                + "but InstallTo has no container. Use UseContainer and Build.");
+            throw new ArgumentNullException(nameof(services));
         }
-    }
-
-    private InstallContext InstallInto(IServiceCollection services)
-    {
         InstallPlan plan = new InstallPlan(apps, selected, [.. excluded]);
         InstallContext context = new InstallContext(services, plan);
         services.AddTypeScan(plan.Scope());
@@ -96,6 +90,5 @@ public sealed class CompositionRoot
         {
             step(context);
         }
-        return context;
     }
 }

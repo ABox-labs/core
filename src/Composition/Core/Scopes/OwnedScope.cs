@@ -4,20 +4,23 @@ namespace ABox.Composition.Scopes;
 
 public sealed class OwnedScope: Scope, IDisposable, IAsyncDisposable
 {
-    internal OwnedScope(ContainerBridge bridge, IServiceProvider services): base(bridge, services)
+    private readonly object owner;
+
+    internal OwnedScope(ContainerBridge bridge, IServiceProvider services, object owner): base(bridge, services)
     {
+        this.owner = owner;
     }
 
     public void Dispose()
     {
-        (Services as IDisposable)?.Dispose();
+        (owner as IDisposable)?.Dispose();
     }
 
     public async ValueTask DisposeAsync()
     {
-        if(Services is IAsyncDisposable services)
+        if(owner is IAsyncDisposable asyncOwner)
         {
-            await services.DisposeAsync().ConfigureAwait(false);
+            await asyncOwner.DisposeAsync().ConfigureAwait(false);
             return;
         }
         Dispose();

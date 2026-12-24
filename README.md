@@ -48,23 +48,7 @@ The serializer finds a type by its key, `group/name` or `name`. The group is the
 
 ### Compose an app
 
-A module, a package or an app has an installer. It registers its services with short methods:
-
-```csharp
-public sealed class ShopInstaller: Installer
-{
-    protected override void Install(InstallContext context)
-    {
-        context.Single<Clock>();
-        context.Factory<string, Card>();
-        context.Services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)));
-    }
-}
-```
-
-`Factory<string, Card>()` registers a `Func<string, Card>`. `Services` is the way out for each .NET method that takes an `IServiceCollection`.
-
-The app detects the installers and selects the container:
+A module, a package or an app registers its services in an installer. The app detects the installers and selects the container:
 
 ```csharp
 await using OwnedScope root = new CompositionRoot()
@@ -73,21 +57,7 @@ await using OwnedScope root = new CompositionRoot()
     .Build();
 ```
 
-- `Detect()` finds the installers of the app and of each reference. A generator in the package writes the list at build time. If the app is not the entry assembly, use `Detect(typeof(App).Assembly)`.
-- A library installs before the libraries that use it, and the app is last. In one assembly, `Order` comes first, then the name. The last registration wins.
-- Each installer installs one time. `context.Install<T>()` installs another one first, and `Without<T>()` leaves one out.
-- `Install<T>()` on the root adds an installer with no detection.
-- The root registers the type scan, so do not call `AddTypeScan`.
-- `InstallTo(services)` fills the `IServiceCollection` of a host that has its own container.
-- `context.ConfigureContainer<ContainerBuilder>(...)` uses a function of one container. If the app uses a different container, the build of the root stops.
-
-A child scope replaces services only for itself. A service can take a `Scope` in its constructor to make one:
-
-```csharp
-await using OwnedScope child = scope.CreateChild(services => services.Scoped<Clock, FakeClock>());
-```
-
-The Microsoft container cannot share an open generic singleton with a child scope. `CreateChild` then stops with an error, except for the types of `Microsoft.Extensions`, which the child gets again. Autofac has no such limit.
+The README of each package has the features and the folders: [ABox.Composition](https://github.com/ABox-labs/core/blob/main/src/Composition/Core/README.md), [ABox.Composition.Microsoft](https://github.com/ABox-labs/core/blob/main/src/Composition/Bridges/Microsoft/README.md) and [ABox.Composition.Autofac](https://github.com/ABox-labs/core/blob/main/src/Composition/Bridges/Autofac/README.md).
 
 The full app, with the serializer, is `tests/Packages/Program.cs` in the [repository](https://github.com/ABox-labs/core).
 

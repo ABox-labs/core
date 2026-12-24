@@ -5,13 +5,22 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Composition.Autofac;
 
-public sealed class AutofacBridge(): ContainerBridge<ContainerBuilder>(new AutofacServiceProviderFactory())
+public sealed class AutofacBridge(Action<ContainerBuilder> configure): ContainerBridge
 {
-    protected override IServiceProvider CreateChild(IServiceProvider parent, IServiceCollection registrations)
+    public AutofacBridge(): this(_ => { })
+    {
+    }
+
+    protected override IServiceProvider Build(IServiceCollection services)
+    {
+        AutofacServiceProviderFactory factory = new AutofacServiceProviderFactory(configure);
+        return factory.CreateServiceProvider(factory.CreateBuilder(services));
+    }
+
+    protected override IServiceProvider CreateChild(IServiceProvider parent, IServiceCollection replacements)
     {
         object tag = new object();
-        ILifetimeScope child = parent.GetRequiredService<ILifetimeScope>()
-            .BeginLifetimeScope(tag, builder => builder.Populate(registrations, tag));
-        return new AutofacServiceProvider(child);
+        return new AutofacServiceProvider(parent.GetRequiredService<ILifetimeScope>()
+            .BeginLifetimeScope(tag, builder => builder.Populate(replacements, tag)));
     }
 }

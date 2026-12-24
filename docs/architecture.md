@@ -19,8 +19,9 @@ This document says how the projects reference each other, what each library can 
 
 1. Make the project `src/Composition/Bridges/<Container>/`. Its target must be `netstandard2.0`, so select a version of the container that has it.
 2. Reference `Core` with `PrivateAssets="none"`. If not, an app with only the bridge does not get the generator.
-3. Derive from `ContainerBridge<TBuilder>` and write `CreateChild`. A child shares the singletons of its parent, and disposes only its own services.
-4. Add the bridge to the fixtures of `ContainerTests`, so all container tests run on it.
+3. Derive from `ContainerBridge`. A bridge only calls the container: do not write container logic in it. If the container can replace services in a child scope, also override `CreateChild`.
+4. Add the bridge to the fixtures of `ContainerTests`, so all container tests run on it. If it overrides `CreateChild`, add tests for it to `ReplacementTests`.
+5. Write the `README.md` of the project.
 
 ## Folders
 

@@ -16,10 +16,17 @@ public class Scope
 
     public IServiceProvider Services { get; }
 
-    public OwnedScope CreateChild(Action<Registrations>? replace = null)
+    public OwnedScope CreateChild()
     {
-        ServiceCollection services = new ServiceCollection();
-        replace?.Invoke(new Registrations(services));
-        return new OwnedScope(bridge, bridge.CreateChild(Services, services));
+        IServiceScope child = Services.CreateScope();
+        return new OwnedScope(bridge, child.ServiceProvider, child);
+    }
+
+    public OwnedScope CreateChild(Action<Registrations> replace)
+    {
+        ServiceCollection replacements = new ServiceCollection();
+        (replace ?? throw new ArgumentNullException(nameof(replace)))(new Registrations(replacements));
+        IServiceProvider child = bridge.CreateChild(Services, replacements);
+        return new OwnedScope(bridge, child, child);
     }
 }
