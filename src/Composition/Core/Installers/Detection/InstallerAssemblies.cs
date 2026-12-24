@@ -23,9 +23,24 @@ internal static class InstallerAssemblies
         }
         foreach(string name in ReferencesOf(assembly).OrderBy(name => name, StringComparer.Ordinal))
         {
-            Visit(Assembly.Load(new AssemblyName(name)), visited, dependenciesFirst);
+            if(LoadIfInOutput(name) is { } reference)
+            {
+                Visit(reference, visited, dependenciesFirst);
+            }
         }
         dependenciesFirst.Add(assembly);
+    }
+
+    private static Assembly? LoadIfInOutput(string name)
+    {
+        try
+        {
+            return Assembly.Load(new AssemblyName(name));
+        }
+        catch(FileNotFoundException)
+        {
+            return null;
+        }
     }
 
     private static IReadOnlyList<string> ReferencesOf(Assembly assembly)
