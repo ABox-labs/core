@@ -22,10 +22,10 @@ These rules are for a library, not for an app. A concept is a term of `docs/voca
 
 ```text
 src/<Library>/
-  Add<Library>.cs      entry points and library setup
+  <Library>Installer.cs  entry point and library setup
   <Concept>/
-    <Base>.cs          base types of the concept
-    <Detail>/          implementations, variants, generics
+    <Base>.cs            base types of the concept
+    <Detail>/            implementations, variants, generics
 ```
 
 - The root folder holds only the entry points and the setup of the full library.

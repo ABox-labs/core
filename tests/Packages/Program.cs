@@ -2,13 +2,11 @@ using ABox.Composition;
 using ABox.Composition.Installers;
 using ABox.Composition.Microsoft;
 using ABox.Composition.Scopes;
-using ABox.Messages;
 using ABox.Messages.Bus;
 using ABox.Messages.Envelopes;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
 using ABox.Messages.Messages;
-using ABox.Messages.Pipelines;
 using ABox.Serialization;
 using ABox.TypeScan;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,7 +29,6 @@ namespace Shop
         protected override void Install(InstallContext context)
         {
             context.Services.AddSerializer(new TypesOf(new TypeScope([typeof(Buy).Assembly], ["Shop"], [])));
-            context.Services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)));
         }
     }
 

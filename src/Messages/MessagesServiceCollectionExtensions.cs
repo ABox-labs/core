@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ABox.Messages;
 
-public static class PipelineServiceCollectionExtensions
+public static class MessagesServiceCollectionExtensions
 {
     public static IServiceCollection AddPipeline(this IServiceCollection services, PipelineBuilder builder)
     {

@@ -4,8 +4,9 @@ This document says how the projects reference each other, what each library can 
 
 ## References
 
-- `Serialization` references `Messages`, and `Messages` references `TypeScan`. A reference never goes in the other direction.
+- `Serialization` references `Messages`, and `Messages` references `Composition` and `TypeScan`. A reference never goes in the other direction.
 - `Composition` references `TypeScan`, and the root registers the type scan. So `TypeScan` has no installer.
+- A library with services has one installer in its root folder, so `Detect()` finds it. Its reference to `Composition` has `PrivateAssets="none"`, so each app gets the generator.
 - `Composition` references no container. Each container has its own bridge project in `src/Composition/Bridges/`.
 - A library never references AppHost, VSA, Umpire or an app. They use the libraries.
 
