@@ -1,5 +1,7 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Pipelines;
 
 namespace Messages.Tests.Scopes.Triggers;
 
@@ -8,7 +10,7 @@ public sealed class TriggerScopeTests
     private static readonly object[] hookScopes = [
         new object[] { TriggerScope.EachHandler, new[] { "a", "hook", "b", "hook", "c", "hook" } },
         new object[] { TriggerScope.EachPipeline, new[] { "a", "b", "hook", "c", "hook" } },
-        new object[] { TriggerScope.EachPublish, new[] { "a", "b", "c", "hook" } },
+        new object[] { TriggerScope.EachMessage, new[] { "a", "b", "c", "hook" } },
     ];
 
     [TestCaseSource(nameof(hookScopes))]
@@ -18,7 +20,7 @@ public sealed class TriggerScopeTests
             new PipelineBuilder<IHit>(),
             new PipelineBuilder<Hit>().Where<IHandler, IFirst>());
 
-        Result result = await bus.Publish(new Hit());
+        Result result = await bus.Send(new Hit());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(expected));
@@ -29,7 +31,7 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<Strike>());
 
-        Result result = await bus.Publish(new Strike());
+        Result result = await bus.Send(new Strike());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "before", "a", "after", "validate", "before", "b", "after" }));
@@ -40,7 +42,7 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<IZap>(), new PipelineBuilder<Zap>());
 
-        Result result = await bus.Publish(new Zap());
+        Result result = await bus.Send(new Zap());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "zap", "wide" }));
@@ -51,7 +53,7 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<Mark>().Scope(TriggerScope.EachPipeline));
 
-        Result result = await bus.Publish(new Mark());
+        Result result = await bus.Send(new Mark());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "a", "each", "b", "each", "pipeline" }));
@@ -62,11 +64,11 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<Gate>());
 
-        Result result = await bus.Publish(new Gate());
+        Result result = await bus.Send(new Gate());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] {
-            "validate:publish", "before:publish", "validate:pipeline", "before:pipeline",
+            "validate:send", "before:send", "validate:pipeline", "before:pipeline",
             "before:handler", "a", "before:handler", "b" }));
     }
 
@@ -75,7 +77,7 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<Tick>());
 
-        Result result = await bus.Publish(new Tick());
+        Result result = await bus.Send(new Tick());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] {
@@ -87,7 +89,7 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<Bolt>());
 
-        Result result = await bus.Publish(new Bolt());
+        Result result = await bus.Send(new Bolt());
 
         Assert.That(result.Error, Is.EqualTo(new Error("bolt.failed", "The bolt failed.")));
         Assert.That(bus.Lines, Is.EqualTo(new[] {
@@ -95,15 +97,15 @@ public sealed class TriggerScopeTests
     }
 
     [Test]
-    public async Task T7_an_after_hook_of_each_pipeline_gets_its_local_outcome_and_of_each_publish_the_result_of_the_publish()
+    public async Task T7_an_after_hook_of_each_pipeline_gets_its_local_outcome_and_of_each_send_the_result_of_the_send()
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(),
             new PipelineBuilder<IAsk>().SetPriority(1),
             new PipelineBuilder<Ask>().Where<IHandler, IAudit>());
 
-        Result<int> result = await bus.Publish(new Ask());
+        Result<int> result = await bus.Send(new Ask());
 
         Assert.That(result.Value, Is.EqualTo(4));
-        Assert.That(bus.Lines, Is.EqualTo(new[] { "pipeline:4", "pipeline:audit.down", "publish:4" }));
+        Assert.That(bus.Lines, Is.EqualTo(new[] { "pipeline:4", "pipeline:audit.down", "send:4" }));
     }
 }

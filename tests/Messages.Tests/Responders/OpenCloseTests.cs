@@ -1,5 +1,6 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using Microsoft.Extensions.DependencyInjection;
 using OpenProbes;
 
@@ -13,8 +14,8 @@ public sealed class OpenCloseTests
         ProbeLog log = new ProbeLog();
         await using TestBus bus = Start(log);
 
-        Result<int> count = await bus.Publish(new CountProbe());
-        Result<string> name = await bus.Publish(new NameProbe());
+        Result<int> count = await bus.Send(new CountProbe());
+        Result<string> name = await bus.Send(new NameProbe());
 
         Assert.That(count.IsSuccess, Is.True);
         Assert.That(name.IsSuccess, Is.True);
@@ -24,24 +25,24 @@ public sealed class OpenCloseTests
     }
 
     [Test]
-    public async Task The_message_closes_an_open_validator_and_an_open_hook_at_the_publish()
+    public async Task The_message_closes_an_open_validator_and_an_open_hook_at_the_send()
     {
         ProbeLog log = new ProbeLog();
         await using TestBus bus = Start(log);
 
-        Result<string> result = await bus.Publish(new Examined());
+        Result<string> result = await bus.Send(new Examined());
 
         Assert.That(result.Value, Is.EqualTo("ExaminedResponder"));
         Assert.That(log.All, Is.EqualTo(new[] { "OpenCheck Examined", "OpenAfterHook Examined" }));
     }
 
     [Test]
-    public async Task The_scan_close_and_the_publish_close_of_an_open_validator_and_hook_give_one_run()
+    public async Task The_scan_close_and_the_send_close_of_an_open_validator_and_hook_give_one_run()
     {
         ProbeLog log = new ProbeLog();
         await using TestBus bus = Start(log);
 
-        Result<string> result = await bus.Publish(new Inspected());
+        Result<string> result = await bus.Send(new Inspected());
 
         Assert.That(result.Value, Is.EqualTo("InspectedResponder"));
         Assert.That(log.All, Is.EqualTo(new[] { "OpenCheck Inspected", "OpenAfterHook Inspected" }));

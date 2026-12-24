@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The bridge from ABox.Composition to the Microsoft container.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- With "none", an app that references only this package also gets the generator of ABox.Composition. -->
+    <ProjectReference Include="../../Core/ABox.Composition.csproj" PrivateAssets="none" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+</Project>

@@ -1,4 +1,5 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
 
 namespace ABox.Serialization;
 

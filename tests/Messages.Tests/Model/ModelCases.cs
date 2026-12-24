@@ -1,5 +1,10 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 
 namespace Messages.Tests.Model.M1
 {
@@ -7,7 +12,7 @@ namespace Messages.Tests.Model.M1
 
     public interface IWideRouted: IMessage;
 
-    public sealed record Routed: IWideRouted, IMessage<string>;
+    public sealed record Routed: Message<string>, IWideRouted;
 
     public sealed class RoutedResponder(Lines lines): Responder<Routed, string>
     {
@@ -50,9 +55,9 @@ namespace Messages.Tests.Model.M2
 {
     public sealed class M2Module: Module;
 
-    public sealed record Doubled(int Value): IMessage<int>;
+    public sealed record Doubled(int Value): Message<int>;
 
-    public sealed record Noted(string Text): IMessage;
+    public sealed record Noted(string Text): Message;
 
     public sealed class DoubledResponder: Responder<Doubled, int>
     {
@@ -76,11 +81,11 @@ namespace Messages.Tests.Model.M3
 {
     public sealed class M3Module: Module;
 
-    public sealed record Rang: IEvent;
+    public sealed record Rang: Message;
 
-    public sealed record Asked(string Text): ICommand<Answer>;
+    public sealed record Asked(string Text): Command<Answer>;
 
-    public sealed record Answer(string Text): IResponse;
+    public sealed record Answer(string Text);
 
     public sealed class AskedResponder: Responder<Asked, Answer>
     {
@@ -101,7 +106,7 @@ namespace Messages.Tests.Model.M3
 
 namespace Messages.Tests.Model.M4
 {
-    public sealed record Kind: IMessage;
+    public sealed record Kind: Message;
 
     public sealed class KindValidator: Validator<Kind>
     {
@@ -132,7 +137,7 @@ namespace Messages.Tests.Model.M5
 {
     public sealed class M5Module: Module;
 
-    public sealed record Counted(int Value): IMessage<int>;
+    public sealed record Counted(int Value): Message<int>;
 
     public sealed class CountedResponder(Lines lines): Responder<Counted, int>
     {
@@ -161,7 +166,7 @@ namespace Messages.Tests.Model.M6
 
     public interface ISecondSide: IMessage;
 
-    public sealed record BothSides: IFirstSide, ISecondSide;
+    public sealed record BothSides: Message, IFirstSide, ISecondSide;
 
     public sealed class FirstSideReaction(Lines lines): Reaction<IFirstSide>
     {
@@ -199,9 +204,9 @@ namespace Messages.Tests.Model.M7
 
     public interface IAudited: IMessage;
 
-    public sealed record Paid: IAudited;
+    public sealed record Paid: Message, IAudited;
 
-    public sealed record Shipped: IAudited;
+    public sealed record Shipped: Message, IAudited;
 
     public sealed class PaidReaction(Lines lines): Reaction<Paid>
     {
@@ -232,7 +237,7 @@ namespace Messages.Tests.Model.M7
 
     public sealed class AuditHook(Lines lines): AfterHook<IAudited>
     {
-        public override TriggerScope? Scope => TriggerScope.EachPublish;
+        public override TriggerScope? Scope => TriggerScope.EachMessage;
 
         public override Task AfterAsync(IEnvelope<IAudited> envelope, IMessageResult outcome)
         {

@@ -1,11 +1,14 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
 
 namespace Messages.Tests.Registration.G6Validator
 {
     public sealed class G6ValidatorModule: Module;
 
-    public sealed record Coined: IMessage;
+    public sealed record Coined: Message;
 
     public sealed class CoinedReaction: Reaction<Coined>
     {
@@ -32,7 +35,7 @@ namespace Messages.Tests.Registration.G6Derived
 
     public interface IPassing: IMessage;
 
-    public sealed record Passed: IPassing;
+    public sealed record Passed: Message, IPassing;
 
     public sealed class PassedReaction(Lines lines): Reaction<Passed>
     {
@@ -61,9 +64,9 @@ namespace Messages.Tests.Registration.G6Dual
 
     public interface IDual: IMessage;
 
-    public sealed record Dual: IDual;
+    public sealed record Dual: Message, IDual;
 
-    public sealed class DualHook(Lines lines): AfterHook<IDual>, IBeforeCall
+    public sealed class DualHook(Lines lines): AfterHook<IDual>, IBeforeHook
     {
         public Task<object> CallAsync(Envelope envelope)
         {
@@ -95,9 +98,9 @@ namespace Messages.Tests.Registration.G6Empty
 
 namespace Messages.Tests.OrphanUnseen
 {
-    public sealed record Taxed: IMessage<int>;
+    public sealed record Taxed: Message<int>;
 
-    public sealed record Loaned: IMessage<int>;
+    public sealed record Loaned: Message<int>;
 
     public sealed class TaxedReaction(Lines lines): Reaction<Taxed>
     {

@@ -1,5 +1,12 @@
-using ABox.Messages.Contracts;
+using ABox.Messages;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Bus;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using Messages.Tests.Flow.HookAndHandler.Both;
 using Messages.Tests.Flow.HookAndHandler.Fare;
 using Messages.Tests.Flow.HookAndHandler.Listed;
@@ -18,7 +25,7 @@ namespace Messages.Tests.Flow
                 services => services.AddDefaultPipeline(new PipelineBuilder<IMessage>().SetPriority(5)),
                 new PipelineBuilder<Fared>().Where<IHandler, IFareSeen>());
 
-            Result<int> result = await bus.Publish(new Fared());
+            Result<int> result = await bus.Send(new Fared());
 
             Assert.That(result.Value, Is.EqualTo(3));
             Assert.That(bus.Lines, Is.EqualTo(new[] { "FaredSeen", "FaredResponder" }));
@@ -29,7 +36,7 @@ namespace Messages.Tests.Flow
         {
             await using TestBus bus = TestBus.Start(new SilentModule());
 
-            Result<int> result = await bus.Publish(new Unanswered());
+            Result<int> result = await bus.Send(new Unanswered());
 
             Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
             Assert.That(bus.Lines, Is.Empty);
@@ -40,7 +47,7 @@ namespace Messages.Tests.Flow
         {
             await using TestBus bus = TestBus.Start(new BothModule(), new PipelineBuilder<Chimed>());
 
-            await bus.Publish(new Chimed());
+            await bus.Send(new Chimed());
 
             Assert.That(bus.Lines, Is.EqualTo(new[] { "hook:Chimed", "handle:Chimed" }));
         }
@@ -68,7 +75,7 @@ namespace Messages.Tests.Flow
                 .BuildServiceProvider();
             await using AsyncServiceScope scope = provider.CreateAsyncScope();
 
-            Result result = await scope.ServiceProvider.GetRequiredService<IBus>().Publish(new Twice());
+            Result result = await scope.ServiceProvider.GetRequiredService<IBus>().Send(new Twice());
 
             Assert.That(result.IsSuccess, Is.True);
             Assert.That(lines.All, Is.EqualTo(new[] { "first" }));
@@ -82,7 +89,7 @@ namespace Messages.Tests.Flow.HookAndHandler.Fare
 
     public interface IFareSeen;
 
-    public sealed record Fared: IMessage<int>;
+    public sealed record Fared: Message<int>;
 
     public sealed class FaredResponder(Lines lines): Responder<Fared, int>
     {
@@ -107,7 +114,7 @@ namespace Messages.Tests.Flow.HookAndHandler.Silent
 {
     public sealed class SilentModule: Module;
 
-    public sealed record Unanswered: IMessage<int>;
+    public sealed record Unanswered: Message<int>;
 
     public sealed class UnansweredBefore(Lines lines): BeforeHook<Unanswered>
     {
@@ -120,7 +127,7 @@ namespace Messages.Tests.Flow.HookAndHandler.Silent
 
     public sealed class UnansweredAfter(Lines lines): AfterHook<Unanswered>
     {
-        public override TriggerScope? Scope => TriggerScope.EachPublish;
+        public override TriggerScope? Scope => TriggerScope.EachMessage;
 
         public override Task AfterAsync(IEnvelope<Unanswered> envelope, IMessageResult outcome)
         {
@@ -134,7 +141,7 @@ namespace Messages.Tests.Flow.HookAndHandler.Both
 {
     public sealed class BothModule: Module;
 
-    public sealed record Chimed: IMessage;
+    public sealed record Chimed: Message;
 
     public sealed class ChimedHookAndHandler(Lines lines): BeforeHook<Chimed>, IHandler<Chimed>
     {
@@ -156,7 +163,7 @@ namespace Messages.Tests.Flow.HookAndHandler.Listed
 {
     public sealed class ListedModule: Module;
 
-    public sealed record Twice: IMessage;
+    public sealed record Twice: Message;
 
     public sealed class SecondTwice(Lines lines): Reaction<Twice>
     {

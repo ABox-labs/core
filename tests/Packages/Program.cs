@@ -1,31 +1,40 @@
-using ABox.Messages.Contracts;
+using ABox.Composition;
+using ABox.Composition.Installers;
+using ABox.Composition.Microsoft;
+using ABox.Composition.Scopes;
+using ABox.Messages.Bus;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
 using ABox.Serialization;
 using ABox.TypeScan;
 using Microsoft.Extensions.DependencyInjection;
 using Shop;
 
-TypeScope scope = new([typeof(Buy).Assembly], ["Shop"], []);
-ServiceCollection services = new();
-services.AddTypeScan(scope);
-services.AddSerializer(new TypesOf(scope));
-services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)));
-
-await using ServiceProvider provider = services.BuildServiceProvider();
-await using AsyncServiceScope request = provider.CreateAsyncScope();
+await using OwnedScope root = new CompositionRoot().Detect().UseContainer(new MicrosoftBridge()).Build();
+await using AsyncServiceScope request = root.Services.CreateAsyncScope();
 
 Result<ICommand> command = request.ServiceProvider.GetRequiredService<ISerializer>()
     .FromJson<ICommand>(new Serialized("shop/buy", """{ "count": 3 }"""));
-Result<Receipt> receipt = await request.ServiceProvider.GetRequiredService<IBus>().Publish((Buy)command.Value);
+Result<Receipt> receipt = await request.ServiceProvider.GetRequiredService<IBus>().Send((Buy)command.Value);
 
 Console.WriteLine(receipt.Value);
 return receipt is { IsSuccess: true, Value.Total: 30 } ? 0 : 1;
 
 namespace Shop
 {
-    public sealed record Receipt(int Total): IResponse;
+    public sealed class ShopInstaller: Installer
+    {
+        protected override void Install(InstallContext context)
+        {
+            context.Services.AddSerializer(new TypesOf(new TypeScope([typeof(Buy).Assembly], ["Shop"], [])));
+        }
+    }
 
-    public sealed record Buy(int Count): ICommand<Receipt>;
+    public sealed record Receipt(int Total);
+
+    public sealed record Buy(int Count): Command<Receipt>;
 
     public sealed class BuyHandler: Handler<Buy, Receipt>
     {
