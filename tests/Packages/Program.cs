@@ -1,3 +1,7 @@
+using ABox.Composition;
+using ABox.Composition.Installers;
+using ABox.Composition.Microsoft;
+using ABox.Composition.Scopes;
 using ABox.Messages;
 using ABox.Messages.Bus;
 using ABox.Messages.Envelopes;
@@ -10,14 +14,8 @@ using ABox.TypeScan;
 using Microsoft.Extensions.DependencyInjection;
 using Shop;
 
-TypeScope scope = new([typeof(Buy).Assembly], ["Shop"], []);
-ServiceCollection services = new();
-services.AddTypeScan(scope);
-services.AddSerializer(new TypesOf(scope));
-services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)));
-
-await using ServiceProvider provider = services.BuildServiceProvider();
-await using AsyncServiceScope request = provider.CreateAsyncScope();
+await using OwnedScope root = new CompositionRoot().Detect().UseContainer(new MicrosoftBridge()).Build();
+await using AsyncServiceScope request = root.Services.CreateAsyncScope();
 
 Result<ICommand> command = request.ServiceProvider.GetRequiredService<ISerializer>()
     .FromJson<ICommand>(new Serialized("shop/buy", """{ "count": 3 }"""));
@@ -28,6 +26,15 @@ return receipt is { IsSuccess: true, Value.Total: 30 } ? 0 : 1;
 
 namespace Shop
 {
+    public sealed class ShopInstaller: Installer
+    {
+        protected override void Install(InstallContext context)
+        {
+            context.Services.AddSerializer(new TypesOf(new TypeScope([typeof(Buy).Assembly], ["Shop"], [])));
+            context.Services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)));
+        }
+    }
+
     public sealed record Receipt(int Total);
 
     public sealed record Buy(int Count): Command<Receipt>;

@@ -5,6 +5,7 @@ This document says how to write a test and how to run the tests. Read it before 
 ## Where tests go
 
 - Each project of `src/` has one test project: `tests/<Project>.Tests/`, for example `Messages.Tests`.
+- `Composition.Tests` also has the tests of the bridges and of the generator, because the same tests run on each container.
 - A test helper stays in its test project. If a second test project needs it, ask the owner.
 - If a test fixture has open handlers or hooks, put it in its own project in `tests/Fixtures/`. The scan of each test reads the full test assembly.
 

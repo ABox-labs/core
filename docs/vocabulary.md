@@ -16,6 +16,15 @@ This document gives the one term for each concept of the core libraries. Read it
 | Type scan | The search of a type scope for the implementations of a base type |
 | Close argument | A type that the scan puts in an open generic type |
 
+## Composition
+
+| Term | Meaning |
+|---|---|
+| Installer | The entry of a module, a package or an app: it registers the services |
+| Composition root | The place where an app detects its installers, selects its container and builds it |
+| Bridge | The connection from the composition root to one container |
+| Child scope | A scope below the root or another scope, with its own scoped services |
+
 ## Messages
 
 | Term | Meaning |
