@@ -7,6 +7,8 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
   <ItemGroup>
+    <!-- With "none", an app that references only this package also gets the generator of ABox.Composition. -->
+    <ProjectReference Include="../Composition/Core/ABox.Composition.csproj" PrivateAssets="none" />
     <ProjectReference Include="../TypeScan/ABox.TypeScan.csproj" />
   </ItemGroup>
 </Project>

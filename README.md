@@ -5,7 +5,7 @@ Small, generic .NET libraries for apps that find their types with a scan and sen
 | Package | Contains | Uses |
 |---|---|---|
 | `ABox.TypeScan` | Type scope, type scan, close of open generics | DI abstractions |
-| `ABox.Messages` | Messages, `Result`, `Error`, the bus with pipelines, and the message catalog | `ABox.TypeScan` |
+| `ABox.Messages` | Messages, `Result`, `Error`, the bus with pipelines, and the message catalog | `ABox.Composition`, `ABox.TypeScan` |
 | `ABox.Composition` | Installers, the composition root that detects them, factories and child scopes | `ABox.TypeScan` |
 | `ABox.Composition.Microsoft` | The bridge to the Microsoft container | `ABox.Composition` |
 | `ABox.Composition.Autofac` | The bridge to Autofac | `ABox.Composition` |
@@ -29,12 +29,9 @@ public sealed class BuyHandler: Handler<Buy, Receipt>
 }
 ```
 
-The app gives the scan its assemblies and namespaces, and adds a pipeline:
+The app builds a composition root, as "Compose an app" shows. The root detects the installer of `ABox.Messages`, which adds the bus:
 
 ```csharp
-services.AddTypeScan(new TypeScope([typeof(Buy).Assembly], ["Shop"], []));
-services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)));
-
 Result<Receipt> receipt = await bus.Send(new Buy(3));
 ```
 
