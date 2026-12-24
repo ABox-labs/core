@@ -7,7 +7,9 @@ using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
 using ABox.Messages.Messages;
 using ABox.Serialization;
-using ABox.TypeScan;
+using ABox.Serialization.Converters;
+using ABox.Types;
+using ABox.Types.Scan;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Serialization.Tests;

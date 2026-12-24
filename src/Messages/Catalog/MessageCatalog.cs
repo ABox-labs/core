@@ -1,7 +1,7 @@
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers.Lookup;
 using ABox.Messages.Messages;
-using ABox.TypeScan;
+using ABox.Types.Scan;
 
 namespace ABox.Messages.Catalog;
 

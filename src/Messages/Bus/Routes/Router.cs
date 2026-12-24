@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using ABox.Messages.Handlers.Lookup;
 using ABox.Messages.Pipelines;
-using ABox.TypeScan;
+using ABox.Types.Scan;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Messages.Bus.Routes;
@@ -28,8 +28,6 @@ internal sealed class Router
     internal IReadOnlyList<Pipeline> Pipelines { get; }
 
     internal Pipeline Fallback { get; }
-
-    internal IEnumerable<Type> ClosedHandlers => handlers.Closed;
 
     internal Route RouteOf(Type message)
     {

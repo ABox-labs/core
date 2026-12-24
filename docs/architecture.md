@@ -4,9 +4,9 @@ This document says how the projects reference each other, what each library can 
 
 ## References
 
-- `Serialization` references `Messages`, and `Messages` references `Composition` and `TypeScan`. A reference never goes in the other direction.
-- `Composition` references `TypeScan`, and the root registers the type scan. So `TypeScan` has no installer.
-- A library with services has one installer in its root folder, so `Detect()` finds it. Its reference to `Composition` has `PrivateAssets="none"`, so each app gets the generator.
+- `Serialization` references `Messages`, `Composition` and `Types`. `Messages` references `Composition` and `Types`. A reference never goes in the other direction.
+- `Composition` references `Types`, and the root registers the type scan. So `Types` has no installer.
+- A library that needs setup has one installer in its root folder, so `Detect()` finds it. Its reference to `Composition` has `PrivateAssets="none"`, so each app gets the generator.
 - `Composition` references no container. Each container has its own bridge project in `src/Composition/Bridges/`.
 - A library never references AppHost, VSA, Umpire or an app. They use the libraries.
 
@@ -40,20 +40,6 @@ This document says how the projects reference each other, what each library can 
 | `tests/Packages/` | An app that uses only the packages |
 | `scripts/` | `guidelines.sh`: compares and copies the base files |
 | `docs/` | The guides |
-
-## Concepts of `ABox.Messages`
-
-Each folder of `src/Messages/` is one concept. It uses only the concepts in the second column.
-
-| Folder | Uses |
-|---|---|
-| `Messages/` | None |
-| `Envelopes/` | `Messages` |
-| `Behaviours/` | `Messages`, `Envelopes` |
-| `Handlers/` | `Messages`, `Envelopes`, `Behaviours` |
-| `Pipelines/` | `Messages`, `Envelopes`, `Behaviours`, `Handlers` |
-| `Catalog/` | `Messages`, `Envelopes`, `Handlers` |
-| `Bus/` | All others |
 
 ## Build output
 

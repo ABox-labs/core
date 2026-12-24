@@ -1,5 +1,4 @@
 using ABox.Composition;
-using ABox.Composition.Installers;
 using ABox.Composition.Microsoft;
 using ABox.Composition.Scopes;
 using ABox.Messages.Bus;
@@ -8,7 +7,7 @@ using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
 using ABox.Messages.Messages;
 using ABox.Serialization;
-using ABox.TypeScan;
+using ABox.Serialization.Converters;
 using Microsoft.Extensions.DependencyInjection;
 using Shop;
 
@@ -24,14 +23,6 @@ return receipt is { IsSuccess: true, Value.Total: 30 } ? 0 : 1;
 
 namespace Shop
 {
-    public sealed class ShopInstaller: Installer
-    {
-        protected override void Install(InstallContext context)
-        {
-            context.Services.AddSerializer(new TypesOf(new TypeScope([typeof(Buy).Assembly], ["Shop"], [])));
-        }
-    }
-
     public sealed record Receipt(int Total);
 
     public sealed record Buy(int Count): Command<Receipt>;

@@ -12,23 +12,18 @@ serializer.FromJson<IShape>(new Serialized("shop/square", content))
   → the caller gets a Result<IShape>
 ```
 
-- The type scan (`ABox.TypeScan`) gives the types that a key can select.
+- The type scan (`ABox.Types`) gives the types that a key can select.
 - If the requested type is not abstract, it needs no key.
 - A converter controls the steps for one type and all types below it. The most specific converter wins.
 
 ## Folders
 
-All files are in the root folder. They make five parts:
-
-| Part | Files | Purpose |
+| Folder | Contains | Subfolders |
 |---|---|---|
-| Entry | `ISerializer`, `Serializer`, `SerializerFormats`, `SerializerServiceCollectionExtensions` | The calls of an app |
-| Input | `Serialized`, `SerializerContext` | The key, content and format of one call |
-| Keys | `TypeKeys` | Makes the key of a type that is not a message |
-| Converters | `Converter`, `MessageConverter`, `ConverterBridge` | Find the type and bind the values |
-| Formats | `IFormat`, `JsonFormat`, `SerializerJson` | Read and write the content |
+| `Converters/` | `ISerializer`, the converters, and the input of one call | `Json/`: the JSON format |
+| `Keys/` | The keys of types that are not messages, and the errors | None |
 
-`SerializerErrors` makes the errors of all parts.
+The root folder has `SerializationInstaller`, the setup method `AddSerializer`, and the short methods `FromJson` and `ToJson`.
 
 ## Start
 
@@ -39,6 +34,8 @@ public interface IShape;
 
 public sealed record Square(int Side): IShape;
 ```
+
+An app that uses `ABox.Composition` needs no setup. `Detect()` finds `SerializationInstaller`, which adds the serializer. Without `ABox.Composition`, add it to the services:
 
 ```csharp
 TypeScope scope = new([typeof(IShape).Assembly], ["Shop"], []);
@@ -52,8 +49,6 @@ Result<IShape> shape = serializer.FromJson<IShape>(new Serialized("shop/square",
 ```
 
 `AddBus` comes from `ABox.Messages`. The serializer needs its message catalog.
-
-If the app uses `ABox.Composition`, call only `AddSerializer`, in an installer. The composition root adds the type scan and the bus.
 
 ## Features
 
@@ -204,7 +199,7 @@ serializer.From<Order, QueryFormat>("count=2&size=large"); // Order { Count = 2,
 serializer.To<Order, QueryFormat>(new Order(2, Size.Large)); // "count=2&size=Large"
 ```
 
-To change the JSON options, register your own `JsonFormat` before `AddSerializer`:
+To change the JSON options, register your own `JsonFormat`. The last registration wins:
 
 ```csharp
 services.AddSingleton<IFormat>(new JsonFormat(readOptions: options));

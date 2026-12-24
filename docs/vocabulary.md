@@ -14,6 +14,7 @@ This document gives the one term for each concept of the core libraries. Read it
 |---|---|
 | Type scope | The assemblies and namespaces of an app, and the types that close open generics |
 | Type scan | The search of a type scope for the implementations of a base type |
+| Generics | The generic types: to read them, and to close them with arguments |
 | Close argument | A type that the scan puts in an open generic type |
 
 ## Composition
@@ -46,7 +47,6 @@ This document gives the one term for each concept of the core libraries. Read it
 | Validator | Code that can reject a message before the hooks |
 | Hook | Code that runs before or after the handlers |
 | Behaviour | A handler, a validator or a hook |
-| Diagnostic | A check of the message setup at the start of the app |
 
 ## Serialization
 

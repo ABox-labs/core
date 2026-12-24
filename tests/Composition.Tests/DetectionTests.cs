@@ -1,6 +1,6 @@
 using ABox.Composition;
 using ABox.Composition.Microsoft;
-using ABox.TypeScan;
+using ABox.Types.Scan;
 using Microsoft.Extensions.DependencyInjection;
 using Shop.App;
 using Shop.Billing;

@@ -57,25 +57,31 @@ public sealed class MessageCatalogTests
     }
 
     [Test]
-    public void Two_messages_with_one_key_stop_the_start()
+    public async Task Two_messages_with_one_key_throw()
     {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(new SameKeyModule()));
+        await using TestBus bus = TestBus.Start(new SameKeyModule());
+
+        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => CatalogOf(bus));
 
         Assert.That(error!.Message, Does.StartWith("Two messages have the key 'same-key/ring'"));
     }
 
     [Test]
-    public void A_key_that_depends_on_the_data_stops_the_start()
+    public async Task A_key_that_depends_on_the_data_throws()
     {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(new StoredKeyModule()));
+        await using TestBus bus = TestBus.Start(new StoredKeyModule());
+
+        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => CatalogOf(bus));
 
         Assert.That(error!.Message, Does.StartWith($"The Key of {typeof(Named).FullName} depends on the data of the message"));
     }
 
     [Test]
-    public void An_effect_that_the_message_stores_stops_the_start()
+    public async Task An_effect_that_the_message_stores_throws()
     {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(new StoredEffectModule()));
+        await using TestBus bus = TestBus.Start(new StoredEffectModule());
+
+        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => CatalogOf(bus));
 
         Assert.That(error!.Message, Does.StartWith($"The Effect of {typeof(Erased).FullName} depends on the data of the message"));
     }

@@ -4,12 +4,12 @@ Small, generic .NET libraries for apps that find their types with a scan and sen
 
 | Package | Contains | Uses |
 |---|---|---|
-| `ABox.TypeScan` | Type scope, type scan, close of open generics | DI abstractions |
-| `ABox.Messages` | Messages, `Result`, `Error`, the bus with pipelines, and the message catalog | `ABox.Composition`, `ABox.TypeScan` |
-| `ABox.Composition` | Installers, the composition root that detects them, factories and child scopes | `ABox.TypeScan` |
+| `ABox.Types` | Utilities for types: the type scan, and the close of open generics | DI abstractions |
+| `ABox.Messages` | Messages, `Result`, `Error`, the bus with pipelines, and the message catalog | `ABox.Composition`, `ABox.Types` |
+| `ABox.Composition` | Installers, the composition root that detects them, factories and child scopes | `ABox.Types` |
 | `ABox.Composition.Microsoft` | The bridge to the Microsoft container | `ABox.Composition` |
 | `ABox.Composition.Autofac` | The bridge to Autofac | `ABox.Composition` |
-| `ABox.Serialization` | Finds a type by its key and binds its values from JSON | `ABox.Messages`, `ABox.TypeScan` |
+| `ABox.Serialization` | Finds a type by its key and binds its values from JSON | `ABox.Messages`, `ABox.Composition`, `ABox.Types` |
 
 ## Use
 
@@ -29,7 +29,7 @@ public sealed class BuyHandler: Handler<Buy, Receipt>
 }
 ```
 
-The app builds a composition root, as "Compose an app" shows. The root detects the installer of `ABox.Messages`, which adds the bus:
+The app builds a composition root, as "Compose an app" shows. The root detects the installers of the ABox libraries. The one of `ABox.Messages` adds the bus:
 
 ```csharp
 Result<Receipt> receipt = await bus.Send(new Buy(3));

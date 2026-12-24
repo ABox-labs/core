@@ -1,5 +1,4 @@
 using ABox.Messages;
-using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Envelopes;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
@@ -9,8 +8,6 @@ using Messages.Tests.G5Unseen;
 using Messages.Tests.Registration.G5Hooks;
 using Messages.Tests.Registration.G5Own;
 using Messages.Tests.Registration.G5Without;
-using Messages.Tests.Registration.G6Handler;
-using Messages.Tests.Registration.G6Hook;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Messages.Tests.Registration;
@@ -66,7 +63,7 @@ public sealed class DefaultPipelineTests
     }
 
     [Test]
-    public async Task G5_without_the_default_pipeline_a_send_of_a_type_that_the_start_did_not_see_names_the_missing_pipeline()
+    public async Task G5_without_the_default_pipeline_a_send_of_a_type_that_the_type_scan_did_not_see_names_the_missing_pipeline()
     {
         await using TestBus bus = TestBus.Start(
             [new G5WithoutModule()], services => services.WithoutDefaultPipeline(), new PipelineBuilder<Piped>());
@@ -78,40 +75,6 @@ public sealed class DefaultPipelineTests
             "Messages.Tests.G5Unseen.Unpiped has the handlers UnpipedReaction, but no pipeline takes them, "
             + "and the bus has no default pipeline. Add new PipelineBuilder<Unpiped>(), or remove services.WithoutDefaultPipeline()."));
         Assert.That(bus.Lines, Is.Empty);
-    }
-
-    [Test]
-    public void G6_a_handler_that_no_pipeline_takes_with_no_default_pipeline_stops_the_start_and_names_each_fix()
-    {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
-            [new G6HandlerModule()], services => services.WithoutDefaultPipeline()));
-
-        Assert.That(error!.Message, Is.EqualTo(
-            "Messages.Tests.Registration.G6Handler.StrayReaction is a handler of Stray, and no pipeline takes it, "
-            + "and the bus has no default pipeline, so it never runs." + Environment.NewLine
-            + "Do one of these:" + Environment.NewLine
-            + "- To give Stray its own pipeline: add new PipelineBuilder<Stray>()." + Environment.NewLine
-            + "- To keep the default pipeline: remove services.WithoutDefaultPipeline()."));
-    }
-
-    [Test]
-    public void G6_a_hook_that_no_pipeline_accepts_with_no_default_pipeline_stops_the_start_and_names_each_fix()
-    {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
-            [new G6HookModule()],
-            services => services.WithoutDefaultPipeline(),
-            new PipelineBuilder<Watched>().Filter<IAfterHook>(_ => false)));
-
-        Assert.That(error!.Message, Is.EqualTo(
-            "Messages.Tests.Registration.G6Hook.WatchedAfterHook is an after hook of Watched, and no pipeline accepts it, "
-            + "and the bus has no default pipeline, so it never runs." + Environment.NewLine
-            + "Do one of these:" + Environment.NewLine
-            + "- To give Watched its own pipeline: add new PipelineBuilder<Watched>(), and handle the message with a handler."
-            + Environment.NewLine
-            + "- To run it in a pipeline that refuses it: make the Where or Filter of that pipeline accept WatchedAfterHook."
-            + Environment.NewLine
-            + "- To run it in a pipeline of a wider type: make it an after hook of that wider type." + Environment.NewLine
-            + "- To keep the default pipeline: remove services.WithoutDefaultPipeline()."));
     }
 }
 

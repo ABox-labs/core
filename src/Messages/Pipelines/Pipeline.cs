@@ -7,7 +7,9 @@ using ABox.Messages.Handlers.Lookup;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines.Filters;
 using ABox.Messages.Pipelines.Stages;
-using ABox.TypeScan;
+using ABox.Types.Generics;
+using ABox.Types.Scan;
+using ABox.Types.Scan.Implementations;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Messages.Pipelines;

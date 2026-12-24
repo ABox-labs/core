@@ -1,16 +1,11 @@
-using ABox.Messages.Behaviours;
-using ABox.Messages.Behaviours.Hooks;
-using ABox.Messages.Behaviours.Validators;
 using ABox.Messages.Messages;
-using ABox.TypeScan;
+using ABox.Types.Generics;
+using ABox.Types.Scan;
 
 namespace ABox.Messages.Handlers.Lookup;
 
 internal static class MessageTypes
 {
-    private static readonly Type[] stageContracts =
-        [typeof(IHandler<>), typeof(IHandler<,>), typeof(Validator<>), typeof(BeforeHook<>), typeof(AfterHook<>)];
-
     internal static bool IsHandler(Type type)
     {
         return HandlerContracts(type).Length > 0;
@@ -154,25 +149,6 @@ internal static class MessageTypes
     internal static bool ClosesFromMessage(Type open, IEnumerable<Type> patterns)
     {
         return patterns.Any(pattern => OpenGenerics.UsesEachParameter(open, pattern));
-    }
-
-    internal static IEnumerable<string> UnclosedErrors(TypesOf types)
-    {
-        List<Type> found = [.. types.Of(typeof(IBehaviour)).Select(f => f.Implementation)];
-        HashSet<Type> closed = new HashSet<Type>(found.Where(t => t.IsConstructedGenericType).Select(t => t.GetGenericTypeDefinition()));
-        return found
-            .Where(t => t.IsGenericTypeDefinition && !closed.Contains(t) && !ClosesFromMessage(t, MessagePatternsOf(t)))
-            .Distinct()
-            .Select(open => $"{OpenGenerics.NameOf(open)} has no type argument. "
-                + $"Mark a type that meets the constraints of {string.Join(", ", open.GetGenericArguments().Select(p => p.Name))} "
-                + "with [AutoClose], or remove the AddTypesOf call of its base.");
-    }
-
-    private static IEnumerable<Type> MessagePatternsOf(Type open)
-    {
-        return OpenGenerics.Implemented(open)
-            .Where(c => c.IsGenericType && stageContracts.Contains(c.GetGenericTypeDefinition()))
-            .Select(c => c.GetGenericArguments()[0]);
     }
 
     internal static void CheckOpenHandler(Type open)

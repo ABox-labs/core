@@ -1,14 +1,14 @@
 using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Behaviours.Validators;
 using ABox.Messages.Bus;
-using ABox.Messages.Bus.Diagnostics;
 using ABox.Messages.Bus.Routes;
 using ABox.Messages.Bus.Scopes;
 using ABox.Messages.Catalog;
 using ABox.Messages.Handlers.Lookup;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
-using ABox.TypeScan;
+using ABox.Types;
+using ABox.Types.Scan;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -101,7 +101,6 @@ public static class MessagesServiceCollectionExtensions
         services.TryAddSingleton(provider => new MessageSender(
             provider.GetRequiredService<Router>(), provider.GetRequiredService<ScopeRouter>()));
         services.TryAddSingleton(provider => new MessageCatalog(provider.GetService<TypesOf>()));
-        services.TryAddSingleton(provider => new SetupDiagnostics(provider, provider.GetRequiredService<Router>()));
         services.TryAddScoped<ScopeContext>();
         services.TryAddScoped(provider => new MessageBus(
             provider,

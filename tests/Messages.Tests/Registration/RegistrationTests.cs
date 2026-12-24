@@ -127,10 +127,12 @@ public sealed class RegistrationTests
     }
 
     [Test]
-    public void G3_a_handler_that_two_interface_pipelines_take_stops_the_start()
+    public async Task G3_a_send_throws_for_a_handler_that_two_interface_pipelines_take()
     {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
-            new G3TieModule(), new PipelineBuilder<ILeft>(), new PipelineBuilder<IRight>()));
+        await using TestBus bus = TestBus.Start(
+            new G3TieModule(), new PipelineBuilder<ILeft>(), new PipelineBuilder<IRight>());
+
+        InvalidOperationException? error = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Send(new Split()));
 
         Assert.That(error!.Message, Does.StartWith(
             "Messages.Tests.Registration.G3Tie.SplitReaction matches 2 pipelines: pipeline 1 of ILeft (no filter); "
@@ -151,10 +153,12 @@ public sealed class RegistrationTests
     }
 
     [Test]
-    public void G3_nearest_means_no_narrower_pipeline_type_so_two_unrelated_interfaces_at_different_distances_tie()
+    public async Task G3_nearest_means_no_narrower_pipeline_type_so_two_unrelated_interfaces_at_different_distances_tie()
     {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
-            new G3DistanceModule(), new PipelineBuilder<IFar>(), new PipelineBuilder<INear>()));
+        await using TestBus bus = TestBus.Start(
+            new G3DistanceModule(), new PipelineBuilder<IFar>(), new PipelineBuilder<INear>());
+
+        InvalidOperationException? error = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Send(new Spread()));
 
         Assert.That(error!.Message, Does.StartWith(
             "Messages.Tests.Registration.G3Distance.SpreadReaction matches 2 pipelines: pipeline 1 of IFar (no filter); "
