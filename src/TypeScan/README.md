@@ -48,7 +48,7 @@ services.AddTypesOf<IRule>();
 IEnumerable<IRule> rules = provider.GetServices<IRule>(); // MaxCount, NoGifts
 ```
 
-Call `AddTypeScan` one time, before `AddTypesOf`. If not, the call throws an error.
+Call `AddTypeScan` one time, before `AddTypesOf`. If not, the call throws an error. If the app uses `ABox.Composition`, the composition root calls `AddTypeScan`.
 
 ## Features
 

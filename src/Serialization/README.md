@@ -24,8 +24,8 @@ All files are in the root folder. They make five parts:
 |---|---|---|
 | Entry | `ISerializer`, `Serializer`, `SerializerFormats`, `SerializerServiceCollectionExtensions` | The calls of an app |
 | Input | `Serialized`, `SerializerContext` | The key, content and format of one call |
-| Keys | `TypeKeys`, `KebabCase` | Make the key of a type |
-| Converters | `Converter`, `CommandConverter`, `ConverterBridge` | Find the type and bind the values |
+| Keys | `TypeKeys` | Makes the key of a type that is not a message |
+| Converters | `Converter`, `MessageConverter`, `ConverterBridge` | Find the type and bind the values |
 | Formats | `IFormat`, `JsonFormat`, `SerializerJson` | Read and write the content |
 
 `SerializerErrors` makes the errors of all parts.
@@ -51,7 +51,9 @@ services.AddSerializer(new TypesOf(scope));
 Result<IShape> shape = serializer.FromJson<IShape>(new Serialized("shop/square", """{ "side": 2 }"""));
 ```
 
-`AddBus` comes from `ABox.Messages`. The serializer needs it to know which commands have a handler.
+`AddBus` comes from `ABox.Messages`. The serializer needs its message catalog.
+
+If the app uses `ABox.Composition`, call only `AddSerializer`, in an installer. The composition root adds the type scan and the bus.
 
 ## Features
 
@@ -75,7 +77,7 @@ A constructor parameter with no default value is required.
 
 ### Keys
 
-A type has two keys: `group/name` and `name`. The case of a key has no effect.
+A type has two keys: `group/name` and `name`. The case of a key has no effect. These rules are for a type that is not a message:
 
 | Part | Default | Override |
 |---|---|---|
@@ -98,9 +100,11 @@ serializer.FromJson<IShape>(new Serialized("geometry/round", """{ "radius": 2 }"
 // Circle { Radius = 2 }
 ```
 
-### Commands
+### Messages
 
-For `ICommand`, a key finds only the commands that have a handler.
+A message uses the key of the message catalog, and the last part of that key. To change it, override `Key` in the message. The static `Group` and `Name` have no effect. The [README of ABox.Messages](https://github.com/ABox-labs/core/blob/main/src/Messages/README.md) gives the key rules.
+
+A key finds only the messages that have a handler.
 
 ```csharp
 Result<ICommand> command = serializer.FromJson<ICommand>(new Serialized("shop/buy", """{ "count": 3 }"""));
@@ -158,6 +162,7 @@ serializer.FromJson<Money>("12.50 EUR"); // Money { Amount = 12.50, Currency = E
 |---|---|
 | `GetType` | Selects the type |
 | `Candidates` | Lists the types that a key can select |
+| `KeysOf` | Gives the keys of one type |
 | `GetValues` | Reads the content into JSON values |
 | `Bind` | Makes the object from the values |
 
