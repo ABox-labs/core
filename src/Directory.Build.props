@@ -17,7 +17,9 @@
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)../README.md" Pack="true" PackagePath="" Visible="false" />
+    <!-- A package contains the README of its project, or else the README of the repository. -->
+    <None Include="$(MSBuildThisFileDirectory)../README.md" Pack="true" PackagePath="" Visible="false" Condition="!Exists('$(MSBuildProjectDirectory)/README.md')" />
+    <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="" Visible="false" Condition="Exists('$(MSBuildProjectDirectory)/README.md')" />
     <!-- Types that the compiler needs and netstandard2.0 does not have. -->
     <Compile Include="$(MSBuildThisFileDirectory)Polyfills/*.cs" LinkBase="Polyfills" />
   </ItemGroup>

@@ -31,21 +31,27 @@ This document gives the one term for each concept of the core libraries. Read it
 |---|---|
 | Message | The typed input of a handler |
 | Command | A message that a caller outside the app can send |
+| Key | The text name of a message or another type: `group/name` |
+| Effect | What a message does to the data: read, write or delete |
+| Catalog | The list of all messages of an app, with their keys and effects |
 | Handler | A class that does the work of a message |
 | Responder | A handler that returns the response of the message |
 | Reaction | A handler that returns no response |
 | Envelope | One message on its way: its state, stage, services and result |
-| Bus | Finds the pipelines of a message and runs them |
+| Send | To give a message to the bus. Do not use "publish" for a message |
+| Bus | Sends a message on its route |
+| Route | The pipelines of one message, in their order. Each pipeline is one step |
 | Pipeline | The handlers, validators and hooks that run for one message type |
+| Stage | A part of a pipeline run: validate, before hooks, handle, after hooks |
 | Validator | Code that can reject a message before the hooks |
 | Hook | Code that runs before or after the handlers |
 | Behaviour | A handler, a validator or a hook |
+| Diagnostic | A check of the message setup at the start of the app |
 
 ## Serialization
 
 | Term | Meaning |
 |---|---|
-| Key | The text name of a type: `group/name` or `name` |
 | Converter | Finds a type by its key and binds its values |
 | Format | Reads and writes the content, for example JSON |
 | Base file | A file with rules that is the same in all ABox repositories. This repository is its home |

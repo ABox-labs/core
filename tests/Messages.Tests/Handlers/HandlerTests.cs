@@ -1,5 +1,7 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
 
 namespace Messages.Tests.Handlers;
 
@@ -10,7 +12,7 @@ public sealed class HandlerTests
     {
         await using TestBus bus = TestBus.Start(new HandlerModule());
 
-        Result<int> result = await bus.Publish(new Double(4));
+        Result<int> result = await bus.Send(new Double(4));
 
         Assert.That(result.Value, Is.EqualTo(8));
     }
@@ -20,7 +22,7 @@ public sealed class HandlerTests
     {
         await using TestBus bus = TestBus.Start(new HandlerModule());
 
-        await bus.Publish(new Opened());
+        await bus.Send(new Opened());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { nameof(Second), nameof(First) }));
     }
@@ -28,7 +30,7 @@ public sealed class HandlerTests
 
 public sealed class HandlerModule: Module;
 
-public sealed record Double(int Value): IMessage<int>;
+public sealed record Double(int Value): Message<int>;
 
 public sealed class DoubleHandler: Handler<Double, int>
 {
@@ -38,7 +40,7 @@ public sealed class DoubleHandler: Handler<Double, int>
     }
 }
 
-public sealed record Opened: IMessage;
+public sealed record Opened: Message;
 
 public sealed class First(Lines lines): Handler<Opened>
 {

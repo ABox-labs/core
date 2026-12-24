@@ -1,11 +1,13 @@
-using ABox.Messages.Contracts;
-using Messages.Tests.Responders.R2PublishTie;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
+using Messages.Tests.Responders.R2SendTie;
 
 namespace Messages.Tests.Responders.R1
 {
     public sealed class R1Module: Module;
 
-    public record Answer: IMessage<int>;
+    public record Answer: Message<int>;
 
     public interface ITextAnswer: IMessage<string>;
 
@@ -16,7 +18,7 @@ namespace Messages.Tests.Responders.R2Nearest
 {
     public sealed class R2NearestModule: Module;
 
-    public record Root: IMessage<string>;
+    public record Root: Message<string>;
 
     public record Middle: Root;
 
@@ -43,7 +45,7 @@ namespace Messages.Tests.Responders.R2Distance
 {
     public sealed class R2DistanceModule: Module;
 
-    public record First: IMessage<int>;
+    public record First: Message<int>;
 
     public record Second: First;
 
@@ -76,7 +78,7 @@ namespace Messages.Tests.Responders.R2StartTie
 
     public interface IRightOrder: IMessage<int>;
 
-    public sealed record TiedOrder: ILeftOrder, IRightOrder;
+    public sealed record TiedOrder: Message<int>, ILeftOrder, IRightOrder;
 
     public sealed class LeftOrderResponder: Responder<ILeftOrder, int>
     {
@@ -95,9 +97,9 @@ namespace Messages.Tests.Responders.R2StartTie
     }
 }
 
-namespace Messages.Tests.Responders.R2PublishTie
+namespace Messages.Tests.Responders.R2SendTie
 {
-    public sealed class R2PublishTieModule: Module;
+    public sealed class R2SendTieModule: Module;
 
     public interface ILeftCount: IMessage<int>;
 
@@ -122,14 +124,14 @@ namespace Messages.Tests.Responders.R2PublishTie
 
 namespace Messages.Tests.R2Unseen
 {
-    public sealed record UnseenTie: ILeftCount, IRightCount;
+    public sealed record UnseenTie: Message<int>, ILeftCount, IRightCount;
 }
 
 namespace Messages.Tests.Responders.R3
 {
     public sealed class R3Module: Module;
 
-    public sealed record Rang: IMessage;
+    public sealed record Rang: Message;
 
     public sealed class FirstRangReaction(Lines lines): Reaction<Rang>
     {
@@ -163,7 +165,7 @@ namespace Messages.Tests.Responders.R4
 {
     public sealed class R4Module: Module;
 
-    public sealed record Asked: IMessage<int>;
+    public sealed record Asked: Message<int>;
 
     public sealed class AskedReaction(Lines lines): Reaction<Asked>
     {
@@ -179,7 +181,7 @@ namespace Messages.Tests.Responders.R5
 {
     public sealed class R5Module: Module;
 
-    public sealed record Ignored: IMessage;
+    public sealed record Ignored: Message;
 
-    public sealed record IgnoredQuestion: IMessage<int>;
+    public sealed record IgnoredQuestion: Message<int>;
 }

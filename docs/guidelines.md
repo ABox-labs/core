@@ -9,7 +9,7 @@ A base file is the same in each repository. This repository is its home, and the
 | File | Content |
 |---|---|
 | `.editorconfig` | The format and style rules |
-| `docs/code.md` | The C# rules, the reuse and the platform use |
+| `docs/code.md` | The C# rules, the library folders, the reuse and the platform use |
 | `docs/agents.md` | How to write `AGENTS.md` and the documents |
 
 `scripts/guidelines.sh` holds the list. Each other document describes only its own repository.

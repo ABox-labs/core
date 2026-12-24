@@ -1,4 +1,7 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
 
 namespace ABox.Messages.Handlers;
 

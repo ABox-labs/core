@@ -1,5 +1,10 @@
-using ABox.Messages.Contracts;
+using ABox.Messages;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using Messages.Tests.G5Unseen;
 using Messages.Tests.Registration.G5Hooks;
 using Messages.Tests.Registration.G5Own;
@@ -17,7 +22,7 @@ public sealed class DefaultPipelineTests
     {
         await using TestBus bus = TestBus.Start(new G5HooksModule());
 
-        Result result = await bus.Publish(new Hooked());
+        Result result = await bus.Send(new Hooked());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "HookedCheck", "HookedBeforeHook", "HookedReaction", "HookedAfterHook" }));
@@ -31,8 +36,8 @@ public sealed class DefaultPipelineTests
             services => services.AddDefaultPipeline(new PipelineBuilder<IMessage>().Runner<OwnDefaultRunner>()),
             new PipelineBuilder<Owned>().Filter<IHandler>(type => type == typeof(OwnedReaction)));
 
-        await bus.Publish(new Owned());
-        await bus.Publish(new Lone());
+        await bus.Send(new Owned());
+        await bus.Send(new Lone());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "OwnedReaction", "OwnDefaultRunner", "LoneReaction" }));
     }
@@ -54,19 +59,19 @@ public sealed class DefaultPipelineTests
         await using TestBus bus = TestBus.Start(
             [new G5WithoutModule()], services => services.WithoutDefaultPipeline(), new PipelineBuilder<Piped>());
 
-        Result result = await bus.Publish(new Piped());
+        Result result = await bus.Send(new Piped());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "PipedReaction" }));
     }
 
     [Test]
-    public async Task G5_without_the_default_pipeline_a_publish_of_a_type_that_the_start_did_not_see_names_the_missing_pipeline()
+    public async Task G5_without_the_default_pipeline_a_send_of_a_type_that_the_start_did_not_see_names_the_missing_pipeline()
     {
         await using TestBus bus = TestBus.Start(
             [new G5WithoutModule()], services => services.WithoutDefaultPipeline(), new PipelineBuilder<Piped>());
 
-        Result result = await bus.Publish(new Unpiped());
+        Result result = await bus.Send(new Unpiped());
 
         Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
         Assert.That(result.Error?.Message, Is.EqualTo(
@@ -95,7 +100,7 @@ public sealed class DefaultPipelineTests
         InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
             [new G6HookModule()],
             services => services.WithoutDefaultPipeline(),
-            new PipelineBuilder<Watched>().Filter<IAfterCall>(_ => false)));
+            new PipelineBuilder<Watched>().Filter<IAfterHook>(_ => false)));
 
         Assert.That(error!.Message, Is.EqualTo(
             "Messages.Tests.Registration.G6Hook.WatchedAfterHook is an after hook of Watched, and no pipeline accepts it, "

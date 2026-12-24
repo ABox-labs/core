@@ -1,7 +1,11 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using ABox.Messages.Contracts;
+using ABox.Messages;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
 using ABox.Serialization;
 using ABox.TypeScan;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,25 +28,43 @@ public sealed class SerializerTests
     [TestCase("buy")]
     public void A_key_finds_the_type_of_a_base(string key)
     {
+        Result<ITicket> ticket = Serializer().FromJson<ITicket>(new Serialized(key, """{"count": 3}"""));
+
+        Assert.That(ticket.Value, Is.EqualTo(new BuyTicket(3)));
+    }
+
+    [Test]
+    public void An_unknown_key_is_not_found()
+    {
+        Result<ITicket> ticket = Serializer().FromJson<ITicket>(new Serialized("shop/sell", null));
+
+        Assert.That(ticket.Error?.Code, Is.EqualTo("ticket.not_found"));
+    }
+
+    [Test]
+    public void Two_types_with_one_key_are_ambiguous()
+    {
+        Result<ITicket> ticket = Serializer().FromJson<ITicket>(new Serialized("pay", null));
+
+        Assert.That(ticket.Error?.Code, Is.EqualTo("ticket.ambiguous"));
+    }
+
+    [TestCase("tests/buy")]
+    [TestCase("buy")]
+    public void The_catalog_key_finds_a_message(string key)
+    {
         Result<IMessage> message = Serializer().FromJson<IMessage>(new Serialized(key, """{"count": 3}"""));
 
         Assert.That(message.Value, Is.EqualTo(new BuyMessage(3)));
     }
 
     [Test]
-    public void An_unknown_key_is_not_found()
+    public void The_key_that_a_message_overrides_replaces_its_default_key()
     {
-        Result<IMessage> message = Serializer().FromJson<IMessage>(new Serialized("shop/sell", null));
+        ISerializer serializer = Serializer();
 
-        Assert.That(message.Error?.Code, Is.EqualTo("message.not_found"));
-    }
-
-    [Test]
-    public void Two_types_with_one_key_are_ambiguous()
-    {
-        Result<IMessage> message = Serializer().FromJson<IMessage>(new Serialized("pay", null));
-
-        Assert.That(message.Error?.Code, Is.EqualTo("message.ambiguous"));
+        Assert.That(serializer.Find<IMessage>("till/pay").Value, Is.EqualTo(typeof(PayMessage)));
+        Assert.That(serializer.Find<IMessage>("tests/pay").Error?.Code, Is.EqualTo("message.not_found"));
     }
 
     [TestCase("""{"loud": true}""")]
@@ -100,23 +122,38 @@ public sealed class SerializerTests
         Large,
     }
 
-    public interface IMessage;
+    public interface ITicket;
 
     public sealed record Order(int Count, bool Loud = false, Size Size = Size.Small);
 
-    public sealed record BuyMessage(int Count): IMessage
+    public sealed record BuyTicket(int Count): ITicket
     {
         public static string Group => "shop";
     }
 
-    public sealed record PayMessage: IMessage
+    public sealed record PayTicket: ITicket
     {
         public static string Group => "shop";
     }
 
-    public sealed record OtherPayMessage: IMessage
+    public sealed record OtherPayTicket: ITicket
     {
         public static string Name => "pay";
+    }
+
+    public sealed record BuyMessage(int Count): Message;
+
+    public sealed record PayMessage: Message
+    {
+        public override string Key => "till/pay";
+    }
+
+    public sealed class AnyMessageHandler: Handler<IMessage>
+    {
+        public override Task<Result> HandleAsync(IEnvelope<IMessage> envelope)
+        {
+            return Task.FromResult(Result.Success);
+        }
     }
 
     public sealed record Money(decimal Amount, string Currency);
@@ -131,11 +168,11 @@ public sealed class SerializerTests
 
     public sealed record Buy(Guid Item, Colors Colors = Colors.None);
 
-    public abstract record ShapeCommand: ICommand<ShapeResponse>;
+    public abstract record ShapeCommand: Command<ShapeResponse>;
 
     public sealed record CircleCommand(int Radius): ShapeCommand;
 
-    public sealed record ShapeResponse: IResponse;
+    public sealed record ShapeResponse;
 
     public sealed class ShapeHandler: IHandler<ShapeCommand, ShapeResponse>
     {

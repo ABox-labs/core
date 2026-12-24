@@ -1,5 +1,10 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using Messages.Tests.Model.M1;
 using Messages.Tests.Model.M2;
 using Messages.Tests.Model.M3;
@@ -13,42 +18,42 @@ namespace Messages.Tests.Model;
 public sealed class ModelTests
 {
     private static readonly TestCaseData[] kindBases = [
-        new TestCaseData(new KindValidator(), typeof(IValidation)).SetArgDisplayNames("Validator"),
-        new TestCaseData(new KindBeforeHook(), typeof(IBeforeCall)).SetArgDisplayNames("BeforeHook"),
-        new TestCaseData(new KindAfterHook(), typeof(IAfterCall)).SetArgDisplayNames("AfterHook"),
+        new TestCaseData(new KindValidator(), typeof(IValidator)).SetArgDisplayNames("Validator"),
+        new TestCaseData(new KindBeforeHook(), typeof(IBeforeHook)).SetArgDisplayNames("BeforeHook"),
+        new TestCaseData(new KindAfterHook(), typeof(IAfterHook)).SetArgDisplayNames("AfterHook"),
     ];
 
     [Test]
-    public async Task M1_the_bus_routes_one_publish_to_each_reached_pipeline_and_gives_one_result()
+    public async Task M1_the_bus_routes_one_send_to_each_reached_pipeline_and_gives_one_result()
     {
         await using TestBus bus = TestBus.Start(
             new M1Module(),
             new PipelineBuilder<IWideRouted>().Runner<WideRunner>(),
             new PipelineBuilder<Routed>().Runner<NarrowRunner>());
 
-        Result<string> result = await bus.Publish(new Routed());
+        Result<string> result = await bus.Send(new Routed());
 
         Assert.That(result.Value, Is.EqualTo("RoutedResponder"));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "NarrowRunner", "RoutedResponder", "WideRunner", "WideRoutedReaction" }));
     }
 
     [Test]
-    public async Task M2_a_publish_of_a_message_with_a_response_returns_the_value_of_its_responder()
+    public async Task M2_a_send_of_a_message_with_a_response_returns_the_value_of_its_responder()
     {
         await using TestBus bus = TestBus.Start(new M2Module());
 
-        Result<int> result = await bus.Publish(new Doubled(4));
+        Result<int> result = await bus.Send(new Doubled(4));
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(result.Value, Is.EqualTo(8));
     }
 
     [Test]
-    public async Task M2_a_publish_of_a_message_with_no_response_returns_a_result_with_no_value()
+    public async Task M2_a_send_of_a_message_with_no_response_returns_a_result_with_no_value()
     {
         await using TestBus bus = TestBus.Start(new M2Module());
 
-        Result result = await bus.Publish(new Noted("one"));
+        Result result = await bus.Send(new Noted("one"));
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(((IMessageResult)result).Value, Is.Null);
@@ -60,8 +65,8 @@ public sealed class ModelTests
     {
         await using TestBus bus = TestBus.Start(new M3Module());
 
-        Result<Answer> asked = await bus.Publish(new Asked("two"));
-        Result rang = await bus.Publish(new Rang());
+        Result<Answer> asked = await bus.Send(new Asked("two"));
+        Result rang = await bus.Send(new Rang());
 
         Assert.That(typeof(IMessage<Answer>).IsAssignableFrom(typeof(Asked)), Is.True);
         Assert.That(asked.Value, Is.EqualTo(new Answer("two")));
@@ -71,9 +76,9 @@ public sealed class ModelTests
     }
 
     [TestCase(typeof(IHandler))]
-    [TestCase(typeof(IValidation))]
-    [TestCase(typeof(IBeforeCall))]
-    [TestCase(typeof(IAfterCall))]
+    [TestCase(typeof(IValidator))]
+    [TestCase(typeof(IBeforeHook))]
+    [TestCase(typeof(IAfterHook))]
     public void M4_each_kind_of_behaviour_is_a_behaviour(Type kind)
     {
         Assert.That(typeof(IBehaviour).IsAssignableFrom(kind), Is.True);
@@ -92,7 +97,7 @@ public sealed class ModelTests
     {
         await using TestBus bus = TestBus.Start(new M5Module());
 
-        Result<int> result = await bus.Publish(new Counted(5));
+        Result<int> result = await bus.Send(new Counted(5));
 
         Assert.That(result.Value, Is.EqualTo(6));
         Assert.That(bus.Lines, Is.EquivalentTo(new[] { "CountedResponder 5", "CountedReaction 5" }));
@@ -104,18 +109,18 @@ public sealed class ModelTests
         await using TestBus bus = TestBus.Start(
             new M6Module(), new PipelineBuilder<IFirstSide>(), new PipelineBuilder<ISecondSide>());
 
-        await bus.Publish(new BothSides());
+        await bus.Send(new BothSides());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "SidesHook", "FirstSideReaction", "SidesHook", "SecondSideReaction" }));
     }
 
     [Test]
-    public async Task M7_a_hook_of_a_wide_type_runs_one_time_after_all_handlers_of_each_publish_of_that_type()
+    public async Task M7_a_hook_of_a_wide_type_runs_one_time_after_all_handlers_of_each_send_of_that_type()
     {
         await using TestBus bus = TestBus.Start(new M7Module(), new PipelineBuilder<IAudited>());
 
-        await bus.Publish(new Paid());
-        await bus.Publish(new Shipped());
+        await bus.Send(new Paid());
+        await bus.Send(new Shipped());
 
         Assert.That(bus.Lines.Take(2), Is.EquivalentTo(new[] { "PaidReaction", "SecondPaidReaction" }));
         Assert.That(bus.Lines.Skip(2), Is.EqualTo(new[] { "AuditHook Paid", "ShippedReaction", "AuditHook Shipped" }));

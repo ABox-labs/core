@@ -1,6 +1,12 @@
 using System.Collections.Concurrent;
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Bus;
+using ABox.Messages.Bus.Scopes;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using ABox.TypeScan;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,7 +19,7 @@ public sealed class RunTests
     {
         await using TestBus bus = TestBus.Start(new RunModule(), new PipelineBuilder<Forge>().Runner<CatchRunner>());
 
-        Result<int> result = await bus.Publish(new Forge());
+        Result<int> result = await bus.Send(new Forge());
 
         Assert.That(result.Error, Is.EqualTo(new Error("Fault", "The forge failed.")));
         Assert.That(result.Envelope!.State, Is.EqualTo(EnvelopeState.Faulted));
@@ -24,7 +30,7 @@ public sealed class RunTests
     {
         await using TestBus bus = TestBus.Start(new RunModule(), new PipelineBuilder<Smelt>());
 
-        Assert.That(() => bus.Publish(new Smelt()),
+        Assert.That(() => bus.Send(new Smelt()),
             Throws.InvalidOperationException.With.Message.EqualTo("The smelter failed."));
     }
 
@@ -33,7 +39,7 @@ public sealed class RunTests
     {
         await using TestBus bus = TestBus.Start(new RunModule(), new PipelineBuilder<Crack>());
 
-        Assert.That(() => bus.Publish(new Crack()),
+        Assert.That(() => bus.Send(new Crack()),
             Throws.InvalidOperationException.With.Message.EqualTo("The hook failed."));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "first", "after" }));
     }
@@ -48,7 +54,7 @@ public sealed class RunTests
     }
 
     [Test]
-    public async Task Run_a_publish_from_another_thread_runs_on_the_context_of_its_scope()
+    public async Task Run_a_send_from_another_thread_runs_on_the_context_of_its_scope()
     {
         using ServiceProvider services = Services();
         using IServiceScope scope = services.CreateScope();
@@ -56,32 +62,32 @@ public sealed class RunTests
         scope.ServiceProvider.GetRequiredService<ScopeContext>().Context = context;
         IBus bus = scope.ServiceProvider.GetRequiredService<IBus>();
 
-        Result result = await Task.Run(() => bus.Publish(new Probe()));
+        Result result = await Task.Run(() => bus.Send(new Probe()));
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(services.GetRequiredService<SeenContext>().Context, Is.SameAs(context));
     }
 
     [Test]
-    public async Task Run_the_bus_publishes_in_a_scope_of_a_provider_that_validates_scopes()
+    public async Task Run_the_bus_sends_in_a_scope_of_a_provider_that_validates_scopes()
     {
         using ServiceProvider services = Services(validateScopes: true);
         using IServiceScope scope = services.CreateScope();
 
-        Result result = await scope.ServiceProvider.GetRequiredService<IBus>().Publish(new Probe());
+        Result result = await scope.ServiceProvider.GetRequiredService<IBus>().Send(new Probe());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(services.GetRequiredService<Lines>().All, Is.EqualTo(new[] { "probe:scoped" }));
     }
 
     [Test]
-    public async Task Run_a_cancelled_publish_stops_the_next_handlers()
+    public async Task Run_a_cancelled_send_stops_the_next_handlers()
     {
         await using TestBus bus = TestBus.Start(new RunModule(), new PipelineBuilder<Halt>());
         using CancellationTokenSource cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        Assert.That(() => bus.Bus.Publish(new Halt(), cancelled.Token), Throws.InstanceOf<OperationCanceledException>());
+        Assert.That(() => bus.Bus.Send(new Halt(), cancelled.Token), Throws.InstanceOf<OperationCanceledException>());
         Assert.That(bus.Lines, Is.EqualTo(new[] { "first" }));
     }
 
@@ -90,7 +96,7 @@ public sealed class RunTests
     {
         await using TestBus bus = TestBus.Start(new RunModule(), new PipelineBuilder<Spill>());
 
-        Result result = await bus.Publish(new Spill());
+        Result result = await bus.Send(new Spill());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "throwing", "counting" }));
         Assert.That(result.Error, Is.EqualTo(new Error("Fault", "ThrowingSpill failed: broken")));
@@ -145,7 +151,7 @@ public sealed class RunTests
 
 public sealed class RunModule: Module;
 
-public sealed record Forge: IMessage<int>;
+public sealed record Forge: Message<int>;
 
 public sealed class ForgeResponder: Responder<Forge, int>
 {
@@ -170,7 +176,7 @@ public sealed class CatchRunner: IRunner
     }
 }
 
-public sealed record Smelt: IMessage<int>;
+public sealed record Smelt: Message<int>;
 
 public sealed class SmeltResponder: Responder<Smelt, int>
 {
@@ -180,7 +186,7 @@ public sealed class SmeltResponder: Responder<Smelt, int>
     }
 }
 
-public sealed record Crack: IMessage;
+public sealed record Crack: Message;
 
 public sealed class CrackLater(Lines lines): Reaction<Crack>
 {
@@ -211,7 +217,7 @@ public sealed class CrackAfter(Lines lines): AfterHook<Crack>
     }
 }
 
-public sealed record Lonely: IMessage;
+public sealed record Lonely: Message;
 
 public sealed class LonelyReaction: Reaction<Lonely>
 {
@@ -243,7 +249,7 @@ public sealed class ScopedProbe
     public string Name => "scoped";
 }
 
-public sealed record Probe: IMessage;
+public sealed record Probe: Message;
 
 public sealed class ProbeReaction(Lines lines, SeenContext seen, ScopedProbe scoped): Reaction<Probe>
 {
@@ -255,7 +261,7 @@ public sealed class ProbeReaction(Lines lines, SeenContext seen, ScopedProbe sco
     }
 }
 
-public sealed record Halt: IMessage;
+public sealed record Halt: Message;
 
 public sealed class HaltLater(Lines lines): Reaction<Halt>
 {
@@ -277,7 +283,7 @@ public sealed class HaltFirst(Lines lines): Reaction<Halt>
     }
 }
 
-public sealed record Spill: IMessage;
+public sealed record Spill: Message;
 
 public sealed class CountingSpill(Lines lines): Reaction<Spill>
 {

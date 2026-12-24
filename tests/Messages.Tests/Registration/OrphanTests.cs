@@ -1,5 +1,9 @@
-using ABox.Messages.Contracts;
+using ABox.Messages;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Pipelines;
 using Messages.Tests.OrphanUnseen;
 using Messages.Tests.Registration.G6Derived;
 using Messages.Tests.Registration.G6Dual;
@@ -16,7 +20,7 @@ public sealed class OrphanTests
         InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
             [new G6ValidatorModule()],
             services => services.WithoutDefaultPipeline(),
-            new PipelineBuilder<Coined>().Filter<IValidation>(_ => false)));
+            new PipelineBuilder<Coined>().Filter<IValidator>(_ => false)));
 
         Assert.That(error!.Message, Is.EqualTo(
             "Messages.Tests.Registration.G6Validator.CoinedCheck is a validator of Coined, and no pipeline accepts it, "
@@ -36,9 +40,9 @@ public sealed class OrphanTests
         await using TestBus bus = TestBus.Start(
             [new G6DerivedModule()],
             services => services.WithoutDefaultPipeline(),
-            new PipelineBuilder<IPassing>().Where<IValidation>(typeof(GateValidator<>)));
+            new PipelineBuilder<IPassing>().Where<IValidator>(typeof(GateValidator<>)));
 
-        Result result = await bus.Publish(new Passed());
+        Result result = await bus.Send(new Passed());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "PassedCheck", "PassedReaction" }));
@@ -50,9 +54,9 @@ public sealed class OrphanTests
         await using TestBus bus = TestBus.Start(
             [new G6DualModule()],
             services => services.WithoutDefaultPipeline(),
-            new PipelineBuilder<IDual>().Where<IBeforeCall, IDualMark>());
+            new PipelineBuilder<IDual>().Where<IBeforeHook, IDualMark>());
 
-        await bus.Publish(new Dual());
+        await bus.Send(new Dual());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "DualReaction", "DualHook after" }));
     }
@@ -62,7 +66,7 @@ public sealed class OrphanTests
     {
         await using TestBus bus = TestBus.Start([new G6EmptyModule()], services => services.WithoutDefaultPipeline());
 
-        Result<int> result = await bus.Publish(new Taxed());
+        Result<int> result = await bus.Send(new Taxed());
 
         Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
         Assert.That(result.Error?.Message, Is.EqualTo(
@@ -79,7 +83,7 @@ public sealed class OrphanTests
             services => services.WithoutDefaultPipeline(),
             new PipelineBuilder<Loaned>().Where<IHandler, LoanedReaction>());
 
-        Result<int> result = await bus.Publish(new Loaned());
+        Result<int> result = await bus.Send(new Loaned());
 
         Assert.That(result.Error?.Message, Is.EqualTo(
             "Messages.Tests.OrphanUnseen.Loaned has the handlers LoanedResponder, but no pipeline takes them, "

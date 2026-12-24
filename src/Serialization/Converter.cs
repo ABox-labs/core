@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using ABox.Messages.Contracts;
+using ABox.Messages.Envelopes.Results;
 
 namespace ABox.Serialization;
 
@@ -93,9 +93,14 @@ public class Converter<TBase>: Converter
         return context.Types.Declared.Where(context.Base.IsAssignableFrom);
     }
 
+    protected virtual IEnumerable<string> KeysOf(Type type, SerializerContext context)
+    {
+        return TypeKeys.Of(type, context.Base, context.Types);
+    }
+
     private Result<Type> Find(SerializerContext context)
     {
-        IReadOnlyList<KeyedType> all = keyed.GetOrAdd(context.Base, _ => KeysOf(context));
+        IReadOnlyList<KeyedType> all = keyed.GetOrAdd(context.Base, _ => KeyedTypesOf(context));
         IReadOnlyList<KeyedType> accepted = context.Accepts is { } accepts ? [.. all.Where(k => accepts(k.Type))] : all;
         List<Type> types = accepted.Select(k => k.Type).Distinct().ToList();
         if(context.Key is null && types.Count == 1)
@@ -114,9 +119,9 @@ public class Converter<TBase>: Converter
         };
     }
 
-    private IReadOnlyList<KeyedType> KeysOf(SerializerContext context)
+    private IReadOnlyList<KeyedType> KeyedTypesOf(SerializerContext context)
     {
-        return [.. Candidates(context).SelectMany(type => TypeKeys.Of(type, context.Base, context.Types)
+        return [.. Candidates(context).SelectMany(type => KeysOf(type, context)
             .Distinct()
             .Select(key => new KeyedType(key, type)))];
     }

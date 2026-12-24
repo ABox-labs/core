@@ -1,31 +1,36 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 
 namespace Messages.Tests.Flow.StageThrows;
 
 public sealed class StageThrowTests
 {
-    [TestCase("validator", ThrowStop.LocalRun)]
-    [TestCase("before", ThrowStop.LocalRun)]
-    [TestCase("validator", ThrowStop.Publish)]
-    [TestCase("before", ThrowStop.Publish)]
+    [TestCase("validator", ThrowStop.Pipeline)]
+    [TestCase("before", ThrowStop.Pipeline)]
+    [TestCase("validator", ThrowStop.Message)]
+    [TestCase("before", ThrowStop.Message)]
     public async Task F5_a_throw_of_a_validator_or_a_before_hook_goes_to_the_caller_in_each_setting(string throws, ThrowStop stop)
     {
         await using TestBus bus = Start(stop);
 
-        InvalidOperationException? thrown = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Publish(new Rattle(throws)));
+        InvalidOperationException? thrown = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Send(new Rattle(throws)));
 
         Assert.That(thrown!.Message, Is.EqualTo(throws));
         Assert.That(bus.Lines, Is.Empty);
     }
 
-    [TestCase(ThrowStop.LocalRun)]
-    [TestCase(ThrowStop.Publish)]
+    [TestCase(ThrowStop.Pipeline)]
+    [TestCase(ThrowStop.Message)]
     public async Task F5_a_throw_of_an_after_hook_ends_the_run_and_goes_to_the_caller_in_each_setting(ThrowStop stop)
     {
         await using TestBus bus = Start(stop);
 
-        InvalidOperationException? thrown = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Publish(new Rattle("after")));
+        InvalidOperationException? thrown = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Send(new Rattle("after")));
 
         Assert.That(thrown!.Message, Is.EqualTo("after"));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "rattle:near" }));
@@ -46,7 +51,7 @@ public interface IWideOnly;
 
 public interface IRattle: IMessage;
 
-public sealed record Rattle(string Throws): IRattle;
+public sealed record Rattle(string Throws): Message, IRattle;
 
 public sealed class RattleWide(Lines lines): Reaction<IRattle>, IWideOnly
 {

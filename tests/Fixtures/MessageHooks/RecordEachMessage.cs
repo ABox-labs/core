@@ -1,11 +1,14 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
 
 namespace MessageHooks;
 
 public sealed class RecordEachMessage(MessageLog log): AfterHook<IMessage>
 {
-    public override TriggerScope? Scope => TriggerScope.EachPublish;
+    public override TriggerScope? Scope => TriggerScope.EachMessage;
 
     public override Task AfterAsync(IEnvelope<IMessage> envelope, IMessageResult outcome)
     {

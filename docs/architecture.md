@@ -28,6 +28,7 @@ This document says how the projects reference each other, what each library can 
 | Path | Content |
 |---|---|
 | `src/<Name>/` | One library, project `ABox.<Name>.csproj` |
+| `src/<Name>/README.md` | How the library works, its folders and its features. The package contains it |
 | `src/Composition/Core/` | The library `ABox.Composition`, with one folder for each concept |
 | `src/Composition/Bridges/<Container>/` | The bridge from `ABox.Composition` to one container |
 | `src/Composition/Generators/` | The generator that lists the references with installers. It ships in `ABox.Composition` |
@@ -38,6 +39,20 @@ This document says how the projects reference each other, what each library can 
 | `tests/Packages/` | An app that uses only the packages |
 | `scripts/` | `guidelines.sh`: compares and copies the base files |
 | `docs/` | The guides |
+
+## Concepts of `ABox.Messages`
+
+Each folder of `src/Messages/` is one concept. It uses only the concepts in the second column.
+
+| Folder | Uses |
+|---|---|
+| `Messages/` | None |
+| `Envelopes/` | `Messages` |
+| `Behaviours/` | `Messages`, `Envelopes` |
+| `Handlers/` | `Messages`, `Envelopes`, `Behaviours` |
+| `Pipelines/` | `Messages`, `Envelopes`, `Behaviours`, `Handlers` |
+| `Catalog/` | `Messages`, `Envelopes`, `Handlers` |
+| `Bus/` | All others |
 
 ## Build output
 

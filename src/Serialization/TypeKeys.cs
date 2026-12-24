@@ -1,9 +1,10 @@
 using System.Reflection;
+using ABox.Messages.Messages;
 using ABox.TypeScan;
 
 namespace ABox.Serialization;
 
-public static class TypeKeys
+internal static class TypeKeys
 {
     private const string GroupMember = "Group";
     private const string NameMember = "Name";
