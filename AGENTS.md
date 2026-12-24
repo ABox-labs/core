@@ -8,7 +8,7 @@ Each section is one subject. It says what you can look for and which document ha
 
 ## Packages
 
-If you look for what each package does, or how to use, build and test it, read [README.md](README.md).
+If you look for what the packages do, or how to use, build and test them, read [README.md](README.md). For one package, read the `README.md` in its folder of `src/`.
 If you look for how a version is published, read [docs/release.md](docs/release.md).
 
 ## Root folder
