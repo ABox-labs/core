@@ -18,6 +18,7 @@ This document says how the projects reference each other, what each library can 
 | Path | Content |
 |---|---|
 | `src/<Name>/` | One library, project `ABox.<Name>.csproj` |
+| `src/<Name>/README.md` | How the library works, its folders and its features. The package contains it |
 | `src/Directory.Build.props` | Target, version and package data of all libraries |
 | `src/Polyfills/` | Types that `netstandard2.0` does not have |
 | `tests/<Name>.Tests/` | The tests of one library |

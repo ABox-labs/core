@@ -1,0 +1,187 @@
+# ABox.Messages
+
+`ABox.Messages` sends a typed message to its handlers in one process. Validators and hooks run around the handlers, and the sender gets a `Result`. The library also has a catalog of all messages of the app.
+
+## How it works
+
+```text
+bus.Send(message)
+  → the message goes into an envelope
+  → the router finds the handlers and their pipelines
+  → each pipeline runs: validators → before hooks → handlers → after hooks
+  → the sender gets a Result
+```
+
+- The type scan (`ABox.TypeScan`) finds the handlers, validators and hooks. You do not register them.
+- A message with a response has one responder. All other handlers of the message are reactions.
+- If no pipeline of the app takes a handler, the default pipeline runs it.
+
+## Folders
+
+Each folder is one concept. The base types are in the folder, and the details are in its subfolders. The [architecture document](https://github.com/ABox-labs/core/blob/main/docs/architecture.md) says which folder can use which.
+
+| Folder | Contains | Subfolders |
+|---|---|---|
+| `Messages/` | The kinds of message, their key and effect | None |
+| `Envelopes/` | One message on its way: state, stage, services | `Results/`: `Result`, `Error` |
+| `Behaviours/` | The base of the code in a pipeline | `Hooks/`, `Validators/` |
+| `Handlers/` | The code that does the work | `Lookup/`: finds the handlers of a message |
+| `Pipelines/` | Runs the behaviours for one message type | `Filters/`, `Stages/` |
+| `Bus/` | Sends a message on its route | `Routes/`, `Scopes/`, `Diagnostics/` |
+| `Catalog/` | The list of all messages | None |
+
+The root folder has the setup methods for `IServiceCollection`.
+
+## Start
+
+```csharp
+public sealed record Receipt(int Total);
+
+public sealed record Buy(int Count): Command<Receipt>;
+
+public sealed class BuyHandler: Handler<Buy, Receipt>
+{
+    public override Task<Result<Receipt>> HandleAsync(IEnvelope<Buy> envelope)
+    {
+        return Task.FromResult<Result<Receipt>>(new Receipt(envelope.Message.Count * 10));
+    }
+}
+```
+
+```csharp
+services.AddTypeScan(new TypeScope([typeof(Buy).Assembly], ["Shop"], []));
+services.AddBus();
+```
+
+```csharp
+Result<Receipt> receipt = await bus.Send(new Buy(3));
+```
+
+Get `IBus` from a dependency injection scope.
+
+## Features
+
+### Two kinds of message
+
+A caller outside the app can send a `Command`. A `Message` stays in the app, and its response is optional.
+
+```csharp
+public sealed record StockChanged(int Count): Message;
+
+public sealed record CountStock: Message<int>;
+```
+
+A type that cannot use these base records implements `IMessage` or `ICommand`.
+
+### Key and effect
+
+Hosts and mappers use the key and the effect. Override them if the defaults are not correct.
+
+```csharp
+public sealed record ListStock: Command<int>
+{
+    public override string Key => "stock/list";
+
+    public override Effect Effect => Effect.Read;
+}
+```
+
+- The default key is `group/name`, for example `shop/buy` for `Shop.Buy`. The group is the last part of the namespace. The name has no `Command` or `Message` at its end.
+- The default effect is `Write`.
+- Both must be fixed values. If one depends on the data of the message, the catalog throws an error.
+- A message cannot have its own data with the name `Key` or `Effect`. The JSON of a message contains the two values.
+
+### Message catalog
+
+`MessageCatalog` is a service. Each entry has the key, the effect, the message type, the response type and `HasHandler`.
+
+```csharp
+IEnumerable<MessageEntry> commands = catalog.Of<ICommand>();
+Result<MessageEntry> entry = catalog.Find("shop/buy");
+```
+
+If two messages have the same key, the catalog throws an error.
+
+### Results and errors
+
+A handler returns a value or an `Error`. The conversion to `Result` is automatic.
+
+```csharp
+public sealed class CountStockHandler: Handler<CountStock, int>
+{
+    public override Task<Result<int>> HandleAsync(IEnvelope<CountStock> envelope)
+    {
+        return Task.FromResult<Result<int>>(new Error("stock.closed", "The stock is closed."));
+    }
+}
+```
+
+### Validators and hooks
+
+A validator can reject the message. A before hook can also change it, and an after hook reads the result.
+
+```csharp
+public sealed class CountCheck: Validator<Buy>
+{
+    public override Error? Validate(IEnvelope<Buy> envelope)
+    {
+        return envelope.Message.Count > 0 ? null : new Error("buy.count", "Buy one or more.");
+    }
+}
+
+public sealed class LimitCount: BeforeHook<Buy>
+{
+    public override Task<Buy> BeforeAsync(IEnvelope<Buy> envelope)
+    {
+        return Task.FromResult(envelope.Message with { Count = Math.Min(envelope.Message.Count, 5) });
+    }
+}
+
+public sealed class LogEachMessage: AfterHook<IMessage>
+{
+    public override TriggerScope? Scope => TriggerScope.EachMessage;
+
+    public override Task AfterAsync(IEnvelope<IMessage> envelope, IMessageResult outcome)
+    {
+        Console.WriteLine($"{envelope.Message.Key}: {outcome.IsSuccess}");
+        return Task.CompletedTask;
+    }
+}
+```
+
+- The type parameter selects the messages. `IMessage` selects all of them.
+- `Scope` says how frequently the code runs: for each handler, each pipeline or each message. The default is each handler.
+- `Priority` sets the order. The highest runs first.
+
+### Pipelines
+
+Add a pipeline to give one type of message its own rules.
+
+```csharp
+services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)).StopOnThrow(ThrowStop.Message));
+```
+
+| Method | Effect |
+|---|---|
+| `Where`, `Filter` | Select the behaviours or messages of the pipeline |
+| `Handlers` | Lists the handlers that the pipeline takes |
+| `Scope` | Sets the default `Scope` of the validators and hooks |
+| `StopOnThrow` | Sets what an exception in a handler stops |
+| `SetPriority` | Sets the order between pipelines |
+| `Runner` | Replaces the code that starts the run |
+| `FromOriginal` | Starts from the message before the hooks |
+| `AcrossScopes` | Also runs in each scope that called `JoinRouter()` |
+
+`AddDefaultPipeline` replaces the default pipeline, and `WithoutDefaultPipeline` removes it.
+
+### Setup diagnostics
+
+`Check()` finds setup errors at the start: two responders, two messages with one key, or a handler with no pipeline. A message with no handler gives a warning in the log. `DiagnosticSettings` changes that level.
+
+```csharp
+services.AddSingleton(new DiagnosticSettings { NoHandler = DiagnosticLevel.Error });
+```
+
+```csharp
+provider.GetRequiredService<SetupDiagnostics>().Check();
+```
