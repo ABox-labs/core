@@ -15,6 +15,7 @@
     <Project Path="tests/Fixtures/Shop/App/Shop.App.csproj" />
     <Project Path="tests/Fixtures/Shop/Billing/Shop.Billing.csproj" />
     <Project Path="tests/Fixtures/Shop/Orders/Shop.Orders.csproj" />
+    <Project Path="tests/Fixtures/Shop/Tools/Shop.Tools.csproj" />
     <Project Path="tests/Messages.Tests/Messages.Tests.csproj" />
     <Project Path="tests/Serialization.Tests/Serialization.Tests.csproj" />
     <Project Path="tests/TypeScan.Tests/TypeScan.Tests.csproj" />

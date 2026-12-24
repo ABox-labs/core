@@ -79,6 +79,8 @@ The compiler drops a reference that the code does not use, so a search at run ti
 [assembly: InstallerReferences("Shop.Billing", "Shop.Orders")]
 ```
 
+Detection leaves out a library that is not in the output of the app, for example a reference with `ExcludeAssets="runtime"`.
+
 A library installs before the libraries that use it, and the app is last. In one assembly, `Order` comes first, then the name.
 
 ### Select the installers
