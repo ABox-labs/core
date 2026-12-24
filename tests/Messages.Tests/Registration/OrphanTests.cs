@@ -8,32 +8,11 @@ using Messages.Tests.OrphanUnseen;
 using Messages.Tests.Registration.G6Derived;
 using Messages.Tests.Registration.G6Dual;
 using Messages.Tests.Registration.G6Empty;
-using Messages.Tests.Registration.G6Validator;
 
 namespace Messages.Tests.Registration;
 
 public sealed class OrphanTests
 {
-    [Test]
-    public void G6_a_validator_that_no_pipeline_accepts_with_no_default_pipeline_stops_the_start_and_names_each_fix()
-    {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
-            [new G6ValidatorModule()],
-            services => services.WithoutDefaultPipeline(),
-            new PipelineBuilder<Coined>().Filter<IValidator>(_ => false)));
-
-        Assert.That(error!.Message, Is.EqualTo(
-            "Messages.Tests.Registration.G6Validator.CoinedCheck is a validator of Coined, and no pipeline accepts it, "
-            + "and the bus has no default pipeline, so it never runs." + Environment.NewLine
-            + "Do one of these:" + Environment.NewLine
-            + "- To give Coined its own pipeline: add new PipelineBuilder<Coined>(), and handle the message with a handler."
-            + Environment.NewLine
-            + "- To run it in a pipeline that refuses it: make the Where or Filter of that pipeline accept CoinedCheck."
-            + Environment.NewLine
-            + "- To run it in a pipeline of a wider type: make it a validator of that wider type." + Environment.NewLine
-            + "- To keep the default pipeline: remove services.WithoutDefaultPipeline()."));
-    }
-
     [Test]
     public async Task G6_a_validator_of_a_derived_validator_base_that_a_pipeline_names_is_no_orphan()
     {

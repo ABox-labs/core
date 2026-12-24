@@ -1,6 +1,5 @@
 using ABox.Messages;
 using ABox.Messages.Bus;
-using ABox.Messages.Bus.Diagnostics;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
@@ -51,17 +50,7 @@ public sealed class TestBus: IAsyncDisposable
         }
         more(services);
         services.AddBus();
-        ServiceProvider provider = services.BuildServiceProvider();
-        try
-        {
-            provider.GetRequiredService<SetupDiagnostics>().Check();
-        }
-        catch
-        {
-            provider.Dispose();
-            throw;
-        }
-        return new TestBus(provider);
+        return new TestBus(services.BuildServiceProvider());
     }
 
     public Task<Result> Send(IMessage message)

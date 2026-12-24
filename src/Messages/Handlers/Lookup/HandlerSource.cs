@@ -29,8 +29,6 @@ internal sealed class HandlerSource
         open = [.. all.Where(h => h.IsGenericTypeDefinition)];
     }
 
-    internal IEnumerable<Type> Closed => closed.Values.SelectMany(h => h).Distinct();
-
     internal IReadOnlyList<HandlerMatch> For(Type message)
     {
         return matches.GetOrAdd(message, Match);

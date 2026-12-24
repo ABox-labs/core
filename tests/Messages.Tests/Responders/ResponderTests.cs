@@ -20,9 +20,11 @@ public sealed class ResponderTests
     ];
 
     [Test]
-    public void R1_a_message_with_two_response_types_stops_the_start()
+    public async Task R1_a_send_of_a_message_with_two_response_types_throws()
     {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(new R1Module()));
+        await using TestBus bus = TestBus.Start(new R1Module());
+
+        InvalidOperationException? error = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Send((IMessage)new TwoAnswers()));
 
         Assert.That(error!.Message, Does.StartWith(
             "Messages.Tests.Responders.R1.TwoAnswers is a message with 2 responses"));
@@ -41,25 +43,29 @@ public sealed class ResponderTests
     }
 
     [Test]
-    public void R2_two_responders_at_the_same_distance_stop_the_start()
+    public async Task R2_a_send_throws_for_two_responders_at_the_same_distance()
     {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(new R2StartTieModule()));
+        await using TestBus bus = TestBus.Start(new R2StartTieModule());
+
+        InvalidOperationException? error = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Send(new TiedOrder()));
 
         Assert.That(error!.Message, Does.StartWith("Messages.Tests.Responders.R2StartTie.TiedOrder has two nearest responders:")
             .And.Contain(nameof(LeftOrderResponder)).And.Contain(nameof(RightOrderResponder)));
     }
 
     [Test]
-    public void R2_nearest_means_no_narrower_handled_type_so_a_base_class_and_an_unrelated_interface_tie_and_stop_the_start()
+    public async Task R2_nearest_means_no_narrower_handled_type_so_a_base_class_and_an_unrelated_interface_tie()
     {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(new R2DistanceModule()));
+        await using TestBus bus = TestBus.Start(new R2DistanceModule());
+
+        InvalidOperationException? error = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Send(new Third()));
 
         Assert.That(error!.Message, Does.StartWith("Messages.Tests.Responders.R2Distance.Third has two nearest responders:")
             .And.Contain(nameof(FirstResponder)).And.Contain(nameof(MarkedResponder)));
     }
 
     [Test]
-    public async Task R2_a_send_of_a_type_that_the_start_did_not_see_throws_for_two_nearest_responders()
+    public async Task R2_a_send_of_a_type_that_the_type_scan_did_not_see_throws_for_two_nearest_responders()
     {
         await using TestBus bus = TestBus.Start(new R2SendTieModule());
 

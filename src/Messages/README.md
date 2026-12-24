@@ -27,7 +27,7 @@ Each folder is one concept. The base types are in the folder, and the details ar
 | `Behaviours/` | The base of the code in a pipeline | `Hooks/`, `Validators/` |
 | `Handlers/` | The code that does the work | `Lookup/`: finds the handlers of a message |
 | `Pipelines/` | Runs the behaviours for one message type | `Filters/`, `Stages/` |
-| `Bus/` | Sends a message on its route | `Routes/`, `Scopes/`, `Diagnostics/` |
+| `Bus/` | Sends a message on its route | `Routes/`, `Scopes/` |
 | `Catalog/` | The list of all messages | None |
 
 The root folder has `MessagesInstaller` and the setup methods for `IServiceCollection`.
@@ -184,15 +184,3 @@ services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)).StopOnThrow(ThrowSt
 | `AcrossScopes` | Also runs in each scope that called `JoinRouter()` |
 
 `AddDefaultPipeline` replaces the default pipeline, and `WithoutDefaultPipeline` removes it.
-
-### Setup diagnostics
-
-`Check()` finds setup errors at the start: two responders, two messages with one key, or a handler with no pipeline. A message with no handler gives a warning in the log. `DiagnosticSettings` changes that level.
-
-```csharp
-services.AddSingleton(new DiagnosticSettings { NoHandler = DiagnosticLevel.Error });
-```
-
-```csharp
-provider.GetRequiredService<SetupDiagnostics>().Check();
-```

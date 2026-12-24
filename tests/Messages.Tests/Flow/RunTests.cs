@@ -45,9 +45,11 @@ public sealed class RunTests
     }
 
     [Test]
-    public void Run_a_runner_that_the_services_cannot_create_stops_the_start_with_its_name_and_the_fix()
+    public async Task Run_a_runner_that_the_services_cannot_create_throws_with_its_name_and_the_fix()
     {
-        Assert.That(() => TestBus.Start(new RunModule(), new PipelineBuilder<Lonely>().Runner<NeedyRunner>()),
+        await using TestBus bus = TestBus.Start(new RunModule(), new PipelineBuilder<Lonely>().Runner<NeedyRunner>());
+
+        Assert.That(() => bus.Send(new Lonely()),
             Throws.InvalidOperationException.With.Message
                 .StartsWith($"The pipeline of {nameof(Lonely)} cannot create its runner {typeof(NeedyRunner).FullName}: ")
                 .And.Message.EndsWith("Register each service of the runner constructor, or give the runner a public constructor."));

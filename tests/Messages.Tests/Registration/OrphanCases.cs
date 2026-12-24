@@ -4,29 +4,6 @@ using ABox.Messages.Envelopes;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Messages;
 
-namespace Messages.Tests.Registration.G6Validator
-{
-    public sealed class G6ValidatorModule: Module;
-
-    public sealed record Coined: Message;
-
-    public sealed class CoinedReaction: Reaction<Coined>
-    {
-        public override Task<Result> HandleAsync(IEnvelope<Coined> envelope)
-        {
-            return Task.FromResult(Result.Success);
-        }
-    }
-
-    public sealed class CoinedCheck: Validator<Coined>
-    {
-        public override Error? Validate(IEnvelope<Coined> envelope)
-        {
-            return null;
-        }
-    }
-}
-
 namespace Messages.Tests.Registration.G6Derived
 {
     public sealed class G6DerivedModule: Module;

@@ -46,7 +46,6 @@ This document gives the one term for each concept of the core libraries. Read it
 | Validator | Code that can reject a message before the hooks |
 | Hook | Code that runs before or after the handlers |
 | Behaviour | A handler, a validator or a hook |
-| Diagnostic | A check of the message setup at the start of the app |
 
 ## Serialization
 

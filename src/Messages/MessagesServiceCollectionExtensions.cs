@@ -1,7 +1,6 @@
 using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Behaviours.Validators;
 using ABox.Messages.Bus;
-using ABox.Messages.Bus.Diagnostics;
 using ABox.Messages.Bus.Routes;
 using ABox.Messages.Bus.Scopes;
 using ABox.Messages.Catalog;
@@ -102,7 +101,6 @@ public static class MessagesServiceCollectionExtensions
         services.TryAddSingleton(provider => new MessageSender(
             provider.GetRequiredService<Router>(), provider.GetRequiredService<ScopeRouter>()));
         services.TryAddSingleton(provider => new MessageCatalog(provider.GetService<TypesOf>()));
-        services.TryAddSingleton(provider => new SetupDiagnostics(provider, provider.GetRequiredService<Router>()));
         services.TryAddScoped<ScopeContext>();
         services.TryAddScoped(provider => new MessageBus(
             provider,

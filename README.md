@@ -9,7 +9,7 @@ Small, generic .NET libraries for apps that find their types with a scan and sen
 | `ABox.Composition` | Installers, the composition root that detects them, factories and child scopes | `ABox.TypeScan` |
 | `ABox.Composition.Microsoft` | The bridge to the Microsoft container | `ABox.Composition` |
 | `ABox.Composition.Autofac` | The bridge to Autofac | `ABox.Composition` |
-| `ABox.Serialization` | Finds a type by its key and binds its values from JSON | `ABox.Messages`, `ABox.TypeScan` |
+| `ABox.Serialization` | Finds a type by its key and binds its values from JSON | `ABox.Messages`, `ABox.Composition`, `ABox.TypeScan` |
 
 ## Use
 
@@ -29,7 +29,7 @@ public sealed class BuyHandler: Handler<Buy, Receipt>
 }
 ```
 
-The app builds a composition root, as "Compose an app" shows. The root detects the installer of `ABox.Messages`, which adds the bus:
+The app builds a composition root, as "Compose an app" shows. The root detects the installers of the ABox libraries. The one of `ABox.Messages` adds the bus:
 
 ```csharp
 Result<Receipt> receipt = await bus.Send(new Buy(3));

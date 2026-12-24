@@ -29,8 +29,6 @@ internal sealed class Router
 
     internal Pipeline Fallback { get; }
 
-    internal IEnumerable<Type> ClosedHandlers => handlers.Closed;
-
     internal Route RouteOf(Type message)
     {
         return routes.GetOrAdd(message, type => Route.Of(type, handlers, OwnerOf, Pipelines, Fallback));

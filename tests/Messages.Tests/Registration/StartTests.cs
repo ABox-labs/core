@@ -1,6 +1,5 @@
 using ABox.Messages;
 using ABox.Messages.Behaviours.Validators;
-using ABox.Messages.Bus.Diagnostics;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
 using Messages.Tests.Registration.Lonely;
@@ -10,15 +9,6 @@ namespace Messages.Tests.Registration
 {
     public sealed class StartTests
     {
-        [Test]
-        public void A_message_with_no_handler_stops_the_start_when_its_check_level_is_error()
-        {
-            InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
-                [new LonelyModule()], services => services.AddSingleton(new DiagnosticSettings { NoHandler = DiagnosticLevel.Error })));
-
-            Assert.That(error!.Message, Does.StartWith("Messages.Tests.Registration.Lonely.LonelyQuestion has no handler"));
-        }
-
         [Test]
         public void A_filter_of_a_type_that_is_not_a_kind_fails()
         {
@@ -53,7 +43,5 @@ namespace Messages.Tests.Registration
 
 namespace Messages.Tests.Registration.Lonely
 {
-    public sealed class LonelyModule: Module;
-
     public sealed record LonelyQuestion: Message<int>;
 }
