@@ -12,7 +12,7 @@ serializer.FromJson<IShape>(new Serialized("shop/square", content))
   → the caller gets a Result<IShape>
 ```
 
-- The type scan (`ABox.TypeScan`) gives the types that a key can select.
+- The type scan (`ABox.Types`) gives the types that a key can select.
 - If the requested type is not abstract, it needs no key.
 - A converter controls the steps for one type and all types below it. The most specific converter wins.
 

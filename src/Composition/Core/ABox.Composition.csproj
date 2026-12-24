@@ -3,7 +3,7 @@
     <Description>Installers for modules, packages and apps, a composition root that detects them, and a bridge to each container.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../TypeScan/ABox.TypeScan.csproj" />
+    <ProjectReference Include="../../Types/ABox.Types.csproj" />
     <ProjectReference Include="../Generators/ABox.Composition.Generators.csproj" ReferenceOutputAssembly="false" />
     <!-- IAsyncDisposable is in the public API, and netstandard2.0 does not have it. -->
     <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" />

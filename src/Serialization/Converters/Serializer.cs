@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using ABox.Messages.Envelopes.Results;
 using ABox.Serialization.Converters.Json;
-using ABox.TypeScan.Types;
+using ABox.Types.Scan;
 
 namespace ABox.Serialization.Converters;
 

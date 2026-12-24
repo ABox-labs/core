@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Types/ABox.Types.csproj" />
+  </ItemGroup>
+</Project>

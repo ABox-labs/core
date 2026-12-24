@@ -1,6 +1,6 @@
 using ABox.Composition.Installers;
 using ABox.Messages;
-using ABox.TypeScan.Types;
+using ABox.Types.Scan;
 
 namespace ABox.Serialization;
 

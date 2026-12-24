@@ -6,7 +6,7 @@
     <Project Path="src/Composition/Bridges/Microsoft/ABox.Composition.Microsoft.csproj" />
     <Project Path="src/Messages/ABox.Messages.csproj" />
     <Project Path="src/Serialization/ABox.Serialization.csproj" />
-    <Project Path="src/TypeScan/ABox.TypeScan.csproj" />
+    <Project Path="src/Types/ABox.Types.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Composition.Tests/Composition.Tests.csproj" />
@@ -18,6 +18,6 @@
     <Project Path="tests/Fixtures/Shop/Tools/Shop.Tools.csproj" />
     <Project Path="tests/Messages.Tests/Messages.Tests.csproj" />
     <Project Path="tests/Serialization.Tests/Serialization.Tests.csproj" />
-    <Project Path="tests/TypeScan.Tests/TypeScan.Tests.csproj" />
+    <Project Path="tests/Types.Tests/Types.Tests.csproj" />
   </Folder>
 </Solution>

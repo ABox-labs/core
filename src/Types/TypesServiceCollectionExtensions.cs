@@ -1,9 +1,9 @@
-using ABox.TypeScan.Types;
+using ABox.Types.Scan;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ABox.TypeScan;
+namespace ABox.Types;
 
-public static class TypeScanServiceCollectionExtensions
+public static class TypesServiceCollectionExtensions
 {
     public static IServiceCollection AddTypeScan(this IServiceCollection services, TypeScope scope)
     {

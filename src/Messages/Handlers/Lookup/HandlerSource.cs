@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using ABox.TypeScan.Generics;
+using ABox.Types.Generics;
 
 namespace ABox.Messages.Handlers.Lookup;
 

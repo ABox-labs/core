@@ -97,7 +97,7 @@ new CompositionRoot()
 - `Configure` runs after all installers, so it can replace a service.
 - In an installer, `context.Install<T>()` installs another one first. Each installer installs one time.
 
-The root also registers the type scan of `ABox.TypeScan`, so do not call `AddTypeScan`.
+The root also registers the type scan of `ABox.Types`, so do not call `AddTypeScan`.
 
 ### Use the container of a host
 

@@ -1,4 +1,4 @@
-using ABox.TypeScan.Types;
+using ABox.Types.Scan;
 
 namespace ABox.Serialization.Converters;
 

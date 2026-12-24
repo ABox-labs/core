@@ -12,7 +12,7 @@ bus.Send(message)
   → the sender gets a Result
 ```
 
-- The type scan (`ABox.TypeScan`) finds the handlers, validators and hooks. You do not register them.
+- The type scan (`ABox.Types`) finds the handlers, validators and hooks. You do not register them.
 - A message with a response has one responder. All other handlers of the message are reactions.
 - If no pipeline of the app takes a handler, the default pipeline runs it.
 

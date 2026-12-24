@@ -1,6 +1,6 @@
 using System.Reflection;
 using ABox.Messages.Messages;
-using ABox.TypeScan.Types;
+using ABox.Types.Scan;
 
 namespace ABox.Serialization.Keys;
 

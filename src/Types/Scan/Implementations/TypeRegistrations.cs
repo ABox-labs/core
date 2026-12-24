@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace ABox.TypeScan.Types.Implementations;
+namespace ABox.Types.Scan.Implementations;
 
 internal sealed class TypeRegistrations(TypesOf types)
 {

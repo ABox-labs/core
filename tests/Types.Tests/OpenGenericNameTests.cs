@@ -1,12 +1,12 @@
-using ABox.TypeScan.Generics;
+using ABox.Types.Generics;
 
-namespace TypeScan.Tests;
+namespace Types.Tests;
 
 public sealed class OpenGenericNameTests
 {
-    [TestCase(typeof(Pair<,>), "TypeScan.Tests.OpenGenericNameTests.Pair<TKey, TValue>")]
-    [TestCase(typeof(Outer<>.Inner), "TypeScan.Tests.OpenGenericNameTests.Outer<T>.Inner")]
-    [TestCase(typeof(Outer<>.Deep<>), "TypeScan.Tests.OpenGenericNameTests.Outer<T>.Deep<TItem>")]
+    [TestCase(typeof(Pair<,>), "Types.Tests.OpenGenericNameTests.Pair<TKey, TValue>")]
+    [TestCase(typeof(Outer<>.Inner), "Types.Tests.OpenGenericNameTests.Outer<T>.Inner")]
+    [TestCase(typeof(Outer<>.Deep<>), "Types.Tests.OpenGenericNameTests.Outer<T>.Deep<TItem>")]
     public void The_name_of_an_open_type_gives_the_type_parameters_of_each_level(Type definition, string name)
     {
         Assert.That(OpenGenerics.NameOf(definition), Is.EqualTo(name));

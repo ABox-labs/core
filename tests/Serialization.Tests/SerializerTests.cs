@@ -8,8 +8,8 @@ using ABox.Messages.Handlers;
 using ABox.Messages.Messages;
 using ABox.Serialization;
 using ABox.Serialization.Converters;
-using ABox.TypeScan;
-using ABox.TypeScan.Types;
+using ABox.Types;
+using ABox.Types.Scan;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Serialization.Tests;

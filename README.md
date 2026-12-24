@@ -4,12 +4,12 @@ Small, generic .NET libraries for apps that find their types with a scan and sen
 
 | Package | Contains | Uses |
 |---|---|---|
-| `ABox.TypeScan` | Type scope, type scan, close of open generics | DI abstractions |
-| `ABox.Messages` | Messages, `Result`, `Error`, the bus with pipelines, and the message catalog | `ABox.Composition`, `ABox.TypeScan` |
-| `ABox.Composition` | Installers, the composition root that detects them, factories and child scopes | `ABox.TypeScan` |
+| `ABox.Types` | Utilities for types: the type scan, and the close of open generics | DI abstractions |
+| `ABox.Messages` | Messages, `Result`, `Error`, the bus with pipelines, and the message catalog | `ABox.Composition`, `ABox.Types` |
+| `ABox.Composition` | Installers, the composition root that detects them, factories and child scopes | `ABox.Types` |
 | `ABox.Composition.Microsoft` | The bridge to the Microsoft container | `ABox.Composition` |
 | `ABox.Composition.Autofac` | The bridge to Autofac | `ABox.Composition` |
-| `ABox.Serialization` | Finds a type by its key and binds its values from JSON | `ABox.Messages`, `ABox.Composition`, `ABox.TypeScan` |
+| `ABox.Serialization` | Finds a type by its key and binds its values from JSON | `ABox.Messages`, `ABox.Composition`, `ABox.Types` |
 
 ## Use
 

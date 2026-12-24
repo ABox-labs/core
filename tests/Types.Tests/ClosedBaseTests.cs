@@ -1,6 +1,6 @@
-using ABox.TypeScan.Generics;
+using ABox.Types.Generics;
 
-namespace TypeScan.Tests;
+namespace Types.Tests;
 
 public sealed class ClosedBaseTests
 {

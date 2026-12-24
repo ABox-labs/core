@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using ABox.TypeScan.Generics;
-using ABox.TypeScan.Types.Implementations;
+using ABox.Types.Generics;
+using ABox.Types.Scan.Implementations;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ABox.TypeScan.Types;
+namespace ABox.Types.Scan;
 
 public sealed class TypesOf
 {

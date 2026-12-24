@@ -1,4 +1,4 @@
-namespace ABox.TypeScan.Generics;
+namespace ABox.Types.Generics;
 
 public static class ClosedBase
 {

@@ -10,6 +10,6 @@
     <!-- With "none", an app that references only this package also gets the generator of ABox.Composition. -->
     <ProjectReference Include="../Composition/Core/ABox.Composition.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Messages/ABox.Messages.csproj" />
-    <ProjectReference Include="../TypeScan/ABox.TypeScan.csproj" />
+    <ProjectReference Include="../Types/ABox.Types.csproj" />
   </ItemGroup>
 </Project>

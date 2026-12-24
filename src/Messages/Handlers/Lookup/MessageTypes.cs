@@ -1,6 +1,6 @@
 using ABox.Messages.Messages;
-using ABox.TypeScan.Generics;
-using ABox.TypeScan.Types;
+using ABox.Types.Generics;
+using ABox.Types.Scan;
 
 namespace ABox.Messages.Handlers.Lookup;
 

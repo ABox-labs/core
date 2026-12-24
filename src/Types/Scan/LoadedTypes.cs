@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace ABox.TypeScan.Types;
+namespace ABox.Types.Scan;
 
 public static class LoadedTypes
 {

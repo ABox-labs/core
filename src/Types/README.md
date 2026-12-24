@@ -1,6 +1,6 @@
-# ABox.TypeScan
+# ABox.Types
 
-`ABox.TypeScan` finds the types of an app by their base type and registers them as services. It also closes open generic types, for example `Store<T>` to `Store<Book>`.
+`ABox.Types` has the utilities for types. The scan finds the types of an app by their base type and registers them as services. The generics part closes open generic types, for example `Store<T>` to `Store<Book>`, and it also works without a scan.
 
 ## How it works
 
@@ -18,7 +18,7 @@ TypeScope                 the assemblies, namespaces and close arguments of the 
 
 | Folder | Contains | Subfolders |
 |---|---|---|
-| `Types/` | The type scope and the scan: `TypeScope`, `TypesOf`, `LoadedTypes` | `Implementations/`: the types that the scan finds |
+| `Scan/` | The type scope and the scan: `TypeScope`, `TypesOf`, `LoadedTypes` | `Implementations/`: the types that the scan finds |
 | `Generics/` | Reads and closes generic types: `ClosedBase`, `OpenGenerics` | None |
 
 The root folder has `AddTypeScan` and `AddTypesOf`, the setup methods for `IServiceCollection`.

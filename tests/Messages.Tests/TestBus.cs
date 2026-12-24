@@ -3,7 +3,7 @@ using ABox.Messages.Bus;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
-using ABox.TypeScan;
+using ABox.Types;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Messages.Tests;
