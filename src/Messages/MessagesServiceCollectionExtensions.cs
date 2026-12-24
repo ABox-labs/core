@@ -9,6 +9,7 @@ using ABox.Messages.Handlers.Lookup;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
 using ABox.TypeScan;
+using ABox.TypeScan.Types;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;

@@ -3,7 +3,9 @@ using ABox.Messages.Behaviours.Validators;
 using ABox.Messages.Handlers.Lookup;
 using ABox.Messages.Pipelines;
 using ABox.Messages.Pipelines.Filters;
-using ABox.TypeScan;
+using ABox.TypeScan.Generics;
+using ABox.TypeScan.Types;
+using ABox.TypeScan.Types.Implementations;
 
 namespace ABox.Messages.Bus.Diagnostics;
 

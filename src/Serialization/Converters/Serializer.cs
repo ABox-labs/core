@@ -1,9 +1,10 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using ABox.Messages.Envelopes.Results;
-using ABox.TypeScan;
+using ABox.Serialization.Converters.Json;
+using ABox.TypeScan.Types;
 
-namespace ABox.Serialization;
+namespace ABox.Serialization.Converters;
 
 internal sealed class Serializer(TypesOf types, IEnumerable<Converter> converters, IEnumerable<IFormat> formats): ISerializer
 {
@@ -67,6 +68,6 @@ internal sealed class Serializer(TypesOf types, IEnumerable<Converter> converter
 
     private IFormat Format<TFormat>() where TFormat : IFormat
     {
-        return formats.OfType<TFormat>().First();
+        return formats.OfType<TFormat>().Last();
     }
 }

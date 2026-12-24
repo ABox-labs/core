@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace ABox.TypeScan;
+namespace ABox.TypeScan.Generics;
 
 internal static class ConstraintTypeArguments
 {

@@ -1,9 +1,11 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using ABox.TypeScan.Generics;
+using ABox.TypeScan.Types.Implementations;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ABox.TypeScan;
+namespace ABox.TypeScan.Types;
 
 public sealed class TypesOf
 {
@@ -28,7 +30,7 @@ public sealed class TypesOf
         return found.GetOrAdd(baseType ?? throw new ArgumentNullException(nameof(baseType)), Find);
     }
 
-    internal static TypesOf? In(IServiceCollection services)
+    public static TypesOf? In(IServiceCollection services)
     {
         return services.Where(d => !d.IsKeyedService).Select(d => d.ImplementationInstance).OfType<TypesOf>().LastOrDefault();
     }

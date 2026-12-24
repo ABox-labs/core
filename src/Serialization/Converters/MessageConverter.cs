@@ -1,7 +1,7 @@
 using ABox.Messages.Catalog;
 using ABox.Messages.Messages;
 
-namespace ABox.Serialization;
+namespace ABox.Serialization.Converters;
 
 internal sealed class MessageConverter(MessageCatalog catalog): Converter<IMessage>
 {

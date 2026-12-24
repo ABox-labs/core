@@ -18,7 +18,7 @@ bus.Send(message)
 
 ## Folders
 
-Each folder is one concept. The base types are in the folder, and the details are in its subfolders. The [architecture document](https://github.com/ABox-labs/core/blob/main/docs/architecture.md) says which folder can use which.
+Each folder is one concept. The base types are in the folder, and the details are in its subfolders.
 
 | Folder | Contains | Subfolders |
 |---|---|---|

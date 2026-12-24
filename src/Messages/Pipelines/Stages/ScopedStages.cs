@@ -1,6 +1,6 @@
 using ABox.Messages.Behaviours;
 using ABox.Messages.Envelopes;
-using ABox.TypeScan;
+using ABox.TypeScan.Generics;
 
 namespace ABox.Messages.Pipelines.Stages;
 

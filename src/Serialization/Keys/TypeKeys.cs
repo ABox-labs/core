@@ -1,8 +1,8 @@
 using System.Reflection;
 using ABox.Messages.Messages;
-using ABox.TypeScan;
+using ABox.TypeScan.Types;
 
-namespace ABox.Serialization;
+namespace ABox.Serialization.Keys;
 
 internal static class TypeKeys
 {

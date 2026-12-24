@@ -7,6 +7,8 @@
     <PackageReference Include="System.Text.Json" />
   </ItemGroup>
   <ItemGroup>
+    <!-- With "none", an app that references only this package also gets the generator of ABox.Composition. -->
+    <ProjectReference Include="../Composition/Core/ABox.Composition.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Messages/ABox.Messages.csproj" />
     <ProjectReference Include="../TypeScan/ABox.TypeScan.csproj" />
   </ItemGroup>

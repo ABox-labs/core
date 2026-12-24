@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace ABox.Serialization;
+namespace ABox.Serialization.Converters;
 
 public interface IFormat
 {

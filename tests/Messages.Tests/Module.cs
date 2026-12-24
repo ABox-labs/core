@@ -1,4 +1,4 @@
-using ABox.TypeScan;
+using ABox.TypeScan.Types;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Messages.Tests;

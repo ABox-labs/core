@@ -1,4 +1,4 @@
-using ABox.TypeScan;
+using ABox.TypeScan.Generics;
 
 namespace TypeScan.Tests;
 

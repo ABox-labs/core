@@ -1,6 +1,6 @@
 using System.Reflection;
 using ABox.Composition.Installers.Detection;
-using ABox.TypeScan;
+using ABox.TypeScan.Types;
 
 namespace ABox.Composition.Installers;
 

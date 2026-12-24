@@ -1,6 +1,6 @@
-using ABox.TypeScan;
+using ABox.TypeScan.Types;
 
-namespace ABox.Serialization;
+namespace ABox.Serialization.Converters;
 
 public sealed class SerializerContext(Type baseType, TypesOf types, IFormat format)
 {

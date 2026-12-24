@@ -1,6 +1,6 @@
 using ABox.Messages.Envelopes.Results;
 
-namespace ABox.Serialization;
+namespace ABox.Serialization.Converters;
 
 public interface ISerializer
 {

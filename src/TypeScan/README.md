@@ -16,16 +16,12 @@ TypeScope                 the assemblies, namespaces and close arguments of the 
 
 ## Folders
 
-The library has one concept, so all files are in the root folder. They make four parts:
-
-| Part | Files | Purpose |
+| Folder | Contains | Subfolders |
 |---|---|---|
-| Scope | `TypeScope` | Says where to look |
-| Scan | `TypesOf`, `ServiceImplementation`, `LoadedTypes` | Finds the implementations of a base |
-| Registration | `TypeScanServiceCollectionExtensions`, `TypeRegistrations` | Puts the implementations in the services |
-| Generics | `ClosedBase`, `OpenGenerics`, `ConstraintTypeArguments` | Reads and closes generic types |
+| `Types/` | The type scope and the scan: `TypeScope`, `TypesOf`, `LoadedTypes` | `Implementations/`: the types that the scan finds |
+| `Generics/` | Reads and closes generic types: `ClosedBase`, `OpenGenerics` | None |
 
-`TypeRegistrations` and `ConstraintTypeArguments` are internal.
+The root folder has `AddTypeScan` and `AddTypesOf`, the setup methods for `IServiceCollection`.
 
 ## Start
 

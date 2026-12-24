@@ -1,7 +1,7 @@
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Messages;
 
-namespace ABox.Serialization;
+namespace ABox.Serialization.Keys;
 
 internal static class SerializerErrors
 {

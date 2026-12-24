@@ -2,7 +2,8 @@ using ABox.Messages.Behaviours;
 using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Behaviours.Validators;
 using ABox.Messages.Messages;
-using ABox.TypeScan;
+using ABox.TypeScan.Generics;
+using ABox.TypeScan.Types;
 
 namespace ABox.Messages.Handlers.Lookup;
 

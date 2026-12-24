@@ -1,3 +1,4 @@
+using ABox.TypeScan.Types;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.TypeScan;

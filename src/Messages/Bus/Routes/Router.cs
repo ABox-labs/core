@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using ABox.Messages.Handlers.Lookup;
 using ABox.Messages.Pipelines;
-using ABox.TypeScan;
+using ABox.TypeScan.Types;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Messages.Bus.Routes;

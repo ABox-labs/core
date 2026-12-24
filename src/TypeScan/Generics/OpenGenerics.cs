@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace ABox.TypeScan;
+namespace ABox.TypeScan.Generics;
 
 public static class OpenGenerics
 {

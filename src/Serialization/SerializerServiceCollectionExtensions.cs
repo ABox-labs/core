@@ -1,4 +1,6 @@
-using ABox.TypeScan;
+using ABox.Serialization.Converters;
+using ABox.Serialization.Converters.Json;
+using ABox.TypeScan.Types;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 

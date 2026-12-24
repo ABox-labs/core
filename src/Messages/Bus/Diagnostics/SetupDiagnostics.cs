@@ -3,7 +3,7 @@ using ABox.Messages.Catalog;
 using ABox.Messages.Handlers.Lookup;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines.Stages;
-using ABox.TypeScan;
+using ABox.TypeScan.Types;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
