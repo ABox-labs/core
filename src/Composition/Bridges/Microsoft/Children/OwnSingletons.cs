@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ABox.Composition.Microsoft;
+namespace ABox.Composition.Microsoft.Children;
 
 internal sealed class OwnSingletons: IDisposable, IAsyncDisposable
 {

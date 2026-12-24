@@ -24,7 +24,7 @@ public sealed class InstallerReferencesGenerator: IIncrementalGenerator
     {
         IReadOnlyList<IAssemblySymbol> references = [.. compilation.SourceModule.ReferencedAssemblySymbols];
         return references.Any(reference => reference.Name == Library)
-            ? $"[assembly: ABox.Composition.InstallerReferences({string.Join(", ", references.Where(UsesLibrary).Select(LiteralOf))})]\n"
+            ? $"[assembly: ABox.Composition.Installers.Detection.InstallerReferences({string.Join(", ", references.Where(UsesLibrary).Select(LiteralOf))})]\n"
             : null;
     }
 

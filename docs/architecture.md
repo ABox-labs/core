@@ -6,7 +6,7 @@ This document says how the projects reference each other, what each library can 
 
 - `Serialization` references `Messages`, and `Messages` references `TypeScan`. A reference never goes in the other direction.
 - `Composition` references `TypeScan`, and the root registers the type scan. So `TypeScan` has no installer.
-- `Composition` references no container. Each container has its own bridge project, `Composition.<Container>`.
+- `Composition` references no container. Each container has its own bridge project in `src/Composition/Bridges/`.
 - A library never references AppHost, VSA, Umpire or an app. They use the libraries.
 
 ## Target and package versions
@@ -17,8 +17,8 @@ This document says how the projects reference each other, what each library can 
 
 ## Add a container
 
-1. Make the project `src/Composition.<Container>/`. Its target must be `netstandard2.0`, so select a version of the container that has it.
-2. Reference `Composition` with `PrivateAssets="none"`. If not, an app with only the bridge does not get the generator.
+1. Make the project `src/Composition/Bridges/<Container>/`. Its target must be `netstandard2.0`, so select a version of the container that has it.
+2. Reference `Core` with `PrivateAssets="none"`. If not, an app with only the bridge does not get the generator.
 3. Derive from `ContainerBridge<TBuilder>` and write `CreateChild`. A child shares the singletons of its parent, and disposes only its own services.
 4. Add the bridge to the fixtures of `ContainerTests`, so all container tests run on it.
 
@@ -27,8 +27,9 @@ This document says how the projects reference each other, what each library can 
 | Path | Content |
 |---|---|
 | `src/<Name>/` | One library, project `ABox.<Name>.csproj` |
-| `src/Composition.<Container>/` | The bridge from `Composition` to one container |
-| `src/Composition.Generators/` | The generator that lists the references with installers. It ships in `ABox.Composition` |
+| `src/Composition/Core/` | The library `ABox.Composition`, with one folder for each concept |
+| `src/Composition/Bridges/<Container>/` | The bridge from `ABox.Composition` to one container |
+| `src/Composition/Generators/` | The generator that lists the references with installers. It ships in `ABox.Composition` |
 | `src/Directory.Build.props` | Target, version and package data of all libraries |
 | `src/Polyfills/` | Types that `netstandard2.0` does not have |
 | `tests/<Name>.Tests/` | The tests of one library |

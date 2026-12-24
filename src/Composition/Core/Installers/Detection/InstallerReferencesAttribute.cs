@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace ABox.Composition;
+namespace ABox.Composition.Installers.Detection;
 
 [AttributeUsage(AttributeTargets.Assembly)]
 [EditorBrowsable(EditorBrowsableState.Never)]

@@ -1,5 +1,7 @@
 using ABox.Composition;
+using ABox.Composition.Installers;
 using ABox.Composition.Microsoft;
+using ABox.Composition.Scopes;
 using ABox.Messages.Contracts;
 using ABox.Messages.Handlers;
 using ABox.Serialization;

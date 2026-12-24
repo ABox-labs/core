@@ -1,4 +1,4 @@
-namespace ABox.Composition;
+namespace ABox.Composition.Installers;
 
 public abstract class Installer
 {

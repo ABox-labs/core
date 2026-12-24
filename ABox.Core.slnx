@@ -1,9 +1,9 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/Composition/ABox.Composition.csproj" />
-    <Project Path="src/Composition.Autofac/ABox.Composition.Autofac.csproj" />
-    <Project Path="src/Composition.Generators/ABox.Composition.Generators.csproj" />
-    <Project Path="src/Composition.Microsoft/ABox.Composition.Microsoft.csproj" />
+    <Project Path="src/Composition/Core/ABox.Composition.csproj" />
+    <Project Path="src/Composition/Bridges/Autofac/ABox.Composition.Autofac.csproj" />
+    <Project Path="src/Composition/Generators/ABox.Composition.Generators.csproj" />
+    <Project Path="src/Composition/Bridges/Microsoft/ABox.Composition.Microsoft.csproj" />
     <Project Path="src/Messages/ABox.Messages.csproj" />
     <Project Path="src/Serialization/ABox.Serialization.csproj" />
     <Project Path="src/TypeScan/ABox.TypeScan.csproj" />

@@ -3,8 +3,8 @@
     <Description>Installers for modules, packages and apps, a composition root that detects them, and a bridge to each container.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../TypeScan/ABox.TypeScan.csproj" />
-    <ProjectReference Include="../Composition.Generators/ABox.Composition.Generators.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../TypeScan/ABox.TypeScan.csproj" />
+    <ProjectReference Include="../Generators/ABox.Composition.Generators.csproj" ReferenceOutputAssembly="false" />
     <!-- IAsyncDisposable is in the public API, and netstandard2.0 does not have it. -->
     <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
@@ -14,7 +14,7 @@
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackGenerator</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
   <Target Name="PackGenerator">
-    <MSBuild Projects="../Composition.Generators/ABox.Composition.Generators.csproj" Targets="GetTargetPath" Properties="TargetFramework=netstandard2.0">
+    <MSBuild Projects="../Generators/ABox.Composition.Generators.csproj" Targets="GetTargetPath" Properties="TargetFramework=netstandard2.0">
       <Output TaskParameter="TargetOutputs" ItemName="GeneratorAssembly" />
     </MSBuild>
     <ItemGroup>

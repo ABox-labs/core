@@ -1,6 +1,8 @@
 using ABox.Composition;
 using ABox.Composition.Autofac;
+using ABox.Composition.Containers;
 using ABox.Composition.Microsoft;
+using ABox.Composition.Scopes;
 using Autofac;
 using Composition.Tests.Services;
 using Microsoft.Extensions.DependencyInjection;

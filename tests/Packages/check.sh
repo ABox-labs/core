@@ -10,8 +10,8 @@ app=$(mktemp -d)
 trap 'rm -rf "$app"' EXIT
 
 rm -rf "$feed"
-for project in "$root"/src/*/*.csproj; do
-  dotnet pack "$project" -c Release -o "$feed" -p:Version="$version"
+find "$root/src" -name "*.csproj" | sort | while read -r project; do
+  dotnet pack "$project" -c Release -o "$feed" -p:Version="$version" < /dev/null
 done
 
 # The app runs outside the repository, so no build file of the repository applies to it.

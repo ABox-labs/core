@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ABox.Composition;
+namespace ABox.Composition.Services;
 
 public class Registrations
 {

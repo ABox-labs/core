@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- With "none", an app that references only this package also gets the generator of ABox.Composition. -->
-    <ProjectReference Include="../Composition/ABox.Composition.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../../Core/ABox.Composition.csproj" PrivateAssets="none" />
     <PackageReference Include="Autofac.Extensions.DependencyInjection" />
   </ItemGroup>
 </Project>

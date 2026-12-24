@@ -1,4 +1,4 @@
-using ABox.Composition;
+using ABox.Composition.Installers;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Shop.Billing;

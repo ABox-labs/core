@@ -1,7 +1,8 @@
 using System.Reflection;
+using ABox.Composition.Installers.Detection;
 using ABox.TypeScan;
 
-namespace ABox.Composition;
+namespace ABox.Composition.Installers;
 
 internal sealed class InstallPlan
 {

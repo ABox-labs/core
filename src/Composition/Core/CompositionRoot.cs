@@ -1,4 +1,8 @@
 using System.Reflection;
+using ABox.Composition.Containers;
+using ABox.Composition.Installers;
+using ABox.Composition.Installers.Detection;
+using ABox.Composition.Scopes;
 using ABox.TypeScan;
 using Microsoft.Extensions.DependencyInjection;
 

@@ -1,6 +1,9 @@
 using ABox.Composition;
 using ABox.Composition.Autofac;
+using ABox.Composition.Containers;
+using ABox.Composition.Installers;
 using ABox.Composition.Microsoft;
+using ABox.Composition.Scopes;
 using Composition.Tests.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;

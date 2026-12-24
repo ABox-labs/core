@@ -1,6 +1,7 @@
+using ABox.Composition.Microsoft.Providers;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ABox.Composition.Microsoft;
+namespace ABox.Composition.Microsoft.Children;
 
 internal sealed class ChildProvider: IKeyedServiceProvider, IDisposable, IAsyncDisposable
 {

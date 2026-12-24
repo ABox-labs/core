@@ -1,4 +1,6 @@
-namespace ABox.Composition;
+using ABox.Composition.Containers;
+
+namespace ABox.Composition.Scopes;
 
 public sealed class OwnedScope: Scope, IDisposable, IAsyncDisposable
 {

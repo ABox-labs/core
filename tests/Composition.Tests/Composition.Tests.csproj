@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="../../src/Composition.Autofac/ABox.Composition.Autofac.csproj" />
-    <ProjectReference Include="../../src/Composition.Microsoft/ABox.Composition.Microsoft.csproj" />
+    <ProjectReference Include="../../src/Composition/Bridges/Autofac/ABox.Composition.Autofac.csproj" />
+    <ProjectReference Include="../../src/Composition/Bridges/Microsoft/ABox.Composition.Microsoft.csproj" />
     <ProjectReference Include="../Fixtures/Shop/App/Shop.App.csproj" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
   </ItemGroup>

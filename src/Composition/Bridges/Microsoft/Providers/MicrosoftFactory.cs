@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ABox.Composition.Microsoft;
+namespace ABox.Composition.Microsoft.Providers;
 
 internal sealed class MicrosoftFactory(ServiceProviderOptions options): IServiceProviderFactory<IServiceCollection>
 {

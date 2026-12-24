@@ -1,3 +1,6 @@
+using ABox.Composition.Containers;
+using ABox.Composition.Microsoft.Children;
+using ABox.Composition.Microsoft.Providers;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Composition.Microsoft;

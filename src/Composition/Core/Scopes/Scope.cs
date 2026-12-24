@@ -1,6 +1,8 @@
+using ABox.Composition.Containers;
+using ABox.Composition.Services;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ABox.Composition;
+namespace ABox.Composition.Scopes;
 
 public class Scope
 {

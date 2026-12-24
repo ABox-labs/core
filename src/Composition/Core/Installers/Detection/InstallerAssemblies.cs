@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace ABox.Composition;
+namespace ABox.Composition.Installers.Detection;
 
 internal static class InstallerAssemblies
 {

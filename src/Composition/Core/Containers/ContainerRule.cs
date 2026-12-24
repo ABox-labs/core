@@ -1,4 +1,4 @@
-namespace ABox.Composition;
+namespace ABox.Composition.Containers;
 
 internal sealed record ContainerRule(Type Builder, Action<object> Configure)
 {

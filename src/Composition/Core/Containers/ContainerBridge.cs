@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ABox.Composition;
+namespace ABox.Composition.Containers;
 
 [EditorBrowsable(EditorBrowsableState.Never)]
 public abstract class ContainerBridge
