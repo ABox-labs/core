@@ -1,10 +1,14 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
 
 namespace Messages.Tests;
 
 public abstract class Reaction<TMessage>: IHandler<TMessage> where TMessage : class, IMessage
 {
-    public TriggerScope? Scope => TriggerScope.EachPublish;
+    public TriggerScope? Scope => TriggerScope.EachMessage;
 
     public virtual int Priority => 0;
 
@@ -13,7 +17,7 @@ public abstract class Reaction<TMessage>: IHandler<TMessage> where TMessage : cl
 
 public abstract class Responder<TMessage, TResponse>: IHandler<TMessage, TResponse> where TMessage : class, IMessage<TResponse>
 {
-    public TriggerScope? Scope => TriggerScope.EachPublish;
+    public TriggerScope? Scope => TriggerScope.EachMessage;
 
     public virtual int Priority => 0;
 

@@ -1,5 +1,9 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages;
+using ABox.Messages.Bus;
+using ABox.Messages.Bus.Diagnostics;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using ABox.TypeScan;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -50,7 +54,7 @@ public sealed class TestBus: IAsyncDisposable
         ServiceProvider provider = services.BuildServiceProvider();
         try
         {
-            provider.GetRequiredService<Pipelines>().CheckStart();
+            provider.GetRequiredService<SetupDiagnostics>().Check();
         }
         catch
         {
@@ -60,14 +64,14 @@ public sealed class TestBus: IAsyncDisposable
         return new TestBus(provider);
     }
 
-    public Task<Result> Publish(IMessage message)
+    public Task<Result> Send(IMessage message)
     {
-        return Bus.Publish(message);
+        return Bus.Send(message);
     }
 
-    public Task<Result<TResponse>> Publish<TResponse>(IMessage<TResponse> message)
+    public Task<Result<TResponse>> Send<TResponse>(IMessage<TResponse> message)
     {
-        return Bus.Publish(message);
+        return Bus.Send(message);
     }
 
     public async ValueTask DisposeAsync()

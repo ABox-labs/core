@@ -1,5 +1,12 @@
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Bus;
+using ABox.Messages.Bus.Scopes;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using ABox.TypeScan;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,7 +26,7 @@ public sealed class FromOriginalTests
             new PipelineBuilder<Coin>().Where<IBehaviour, ISecond>().SetPriority(2),
             new PipelineBuilder<Coin>().Where<IBehaviour, IFirst>().SetPriority(3));
 
-        Result result = await bus.Publish(new Coin(1));
+        Result result = await bus.Send(new Coin(1));
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "first:5", "second:5", "third:1", "fourth:1" }));
@@ -41,7 +48,7 @@ public sealed class FromOriginalTests
         using IDisposable joinedA = Join(a, "a");
         using IDisposable joinedB = Join(b, "b");
 
-        Result result = await a.ServiceProvider.GetRequiredService<IBus>().Publish(new Token(1));
+        Result result = await a.ServiceProvider.GetRequiredService<IBus>().Send(new Token(1));
         await services.GetRequiredService<ViewCount>().Reached.WaitAsync(wait);
 
         IReadOnlyList<string> lines = services.GetRequiredService<Lines>().All;
@@ -90,9 +97,9 @@ public sealed class ViewCount(int expected)
     }
 }
 
-public sealed record Coin(int Value): IMessage;
+public sealed record Coin(int Value): Message;
 
-public sealed record Token(int Value): IMessage;
+public sealed record Token(int Value): Message;
 
 public sealed class FourthCoin(Lines lines): Reaction<Coin>, IFourth
 {

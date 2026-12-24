@@ -1,5 +1,11 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using Messages.Tests.Registration.G1;
 using Messages.Tests.Registration.G2;
 using Messages.Tests.Registration.G2Hooks;
@@ -21,7 +27,7 @@ public sealed class RegistrationTests
             new PipelineBuilder<Sorted>().Runner<CatchRunner>(),
             new PipelineBuilder<Sorted>().Where<IHandler, SpecialReaction>().Runner<MatchRunner>());
 
-        await bus.Publish(new Sorted());
+        await bus.Send(new Sorted());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "CatchRunner", "PlainReaction", "MatchRunner", "SpecialReaction" }));
     }
@@ -34,7 +40,7 @@ public sealed class RegistrationTests
             new PipelineBuilder<Sorted>().Filter<IHandler>(type => type == typeof(PlainReaction)).Runner<MatchRunner>(),
             new PipelineBuilder<Sorted>().Runner<CatchRunner>());
 
-        await bus.Publish(new Sorted());
+        await bus.Send(new Sorted());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "MatchRunner", "PlainReaction", "CatchRunner", "SpecialReaction" }));
     }
@@ -45,8 +51,8 @@ public sealed class RegistrationTests
         await using TestBus bus = TestBus.Start(
             new G1Module(), new PipelineBuilder<IRouted>().Where<IMessage, IReplayable>().Runner<MatchRunner>());
 
-        Result kept = await bus.Publish(new Kept());
-        Result skipped = await bus.Publish(new Skipped());
+        Result kept = await bus.Send(new Kept());
+        Result skipped = await bus.Send(new Skipped());
 
         Assert.That(kept.IsSuccess, Is.True);
         Assert.That(skipped.Error?.Code, Is.EqualTo("message.no_handler"));
@@ -58,10 +64,10 @@ public sealed class RegistrationTests
     {
         await using TestBus open = TestBus.Start(new G2Module(), new PipelineBuilder<Checked>());
         await using TestBus filtered = TestBus.Start(
-            new G2Module(), new PipelineBuilder<Checked>().Filter<IValidation>(type => type != typeof(FailingCheck)));
+            new G2Module(), new PipelineBuilder<Checked>().Filter<IValidator>(type => type != typeof(FailingCheck)));
 
-        Result refused = await open.Publish(new Checked());
-        Result passed = await filtered.Publish(new Checked());
+        Result refused = await open.Send(new Checked());
+        Result passed = await filtered.Send(new Checked());
 
         Assert.That(refused.Error?.Code, Is.EqualTo("checked.failed"));
         Assert.That(passed.IsSuccess, Is.True);
@@ -72,9 +78,9 @@ public sealed class RegistrationTests
     public async Task G2_a_filter_of_the_after_hook_kind_keeps_a_refused_after_hook_out_of_the_pipeline()
     {
         await using TestBus bus = TestBus.Start(
-            new G2HooksModule(), new PipelineBuilder<Noticed>().Filter<IAfterCall>(type => type != typeof(NoticedAfterHook)));
+            new G2HooksModule(), new PipelineBuilder<Noticed>().Filter<IAfterHook>(type => type != typeof(NoticedAfterHook)));
 
-        await bus.Publish(new Noticed());
+        await bus.Send(new Noticed());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "NoticedBeforeHook", "NoticedReaction" }));
     }
@@ -87,8 +93,8 @@ public sealed class RegistrationTests
             new G2HooksModule(),
             new PipelineBuilder<Noticed>().Filter<IBehaviour>(type => type == typeof(NoticedReaction)).Runner<MatchRunner>());
 
-        await open.Publish(new Noticed());
-        await filtered.Publish(new Noticed());
+        await open.Send(new Noticed());
+        await filtered.Send(new Noticed());
 
         Assert.That(open.Lines, Is.EqualTo(new[] { "NoticedBeforeHook", "NoticedReaction", "NoticedAfterHook" }));
         Assert.That(filtered.Lines, Is.EqualTo(new[] { "MatchRunner", "NoticedReaction" }));
@@ -102,7 +108,7 @@ public sealed class RegistrationTests
             new PipelineBuilder<Moved>().Runner<WideRunner>(),
             new PipelineBuilder<Jumped>().Runner<NarrowRunner>());
 
-        await bus.Publish(new Jumped());
+        await bus.Send(new Jumped());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "NarrowRunner", "JumpedReaction" }));
     }
@@ -115,7 +121,7 @@ public sealed class RegistrationTests
             new PipelineBuilder<Plain>().Runner<NarrowRunner>(),
             new PipelineBuilder<IMarked>().Runner<WideRunner>());
 
-        await bus.Publish(new Dual());
+        await bus.Send(new Dual());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "NarrowRunner", "DualReaction" }));
     }
@@ -139,7 +145,7 @@ public sealed class RegistrationTests
             new PipelineBuilder<IShortcut>().Runner<NarrowRunner>(),
             new PipelineBuilder<First>().Runner<WideRunner>());
 
-        await bus.Publish(new Third());
+        await bus.Send(new Third());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "WideRunner", "ThirdReaction" }));
     }
@@ -185,7 +191,7 @@ public sealed class RegistrationTests
             new G5Module(),
             new PipelineBuilder<Ticked>().Filter<IHandler>(type => type != typeof(TickedReaction)).Runner<WideRunner>());
 
-        Result result = await bus.Publish(new Ticked());
+        Result result = await bus.Send(new Ticked());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "TickedReaction" }));

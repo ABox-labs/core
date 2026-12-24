@@ -26,6 +26,20 @@ This document says how the projects reference each other, what each library can 
 | `scripts/` | `guidelines.sh`: compares and copies the base files |
 | `docs/` | The guides |
 
+## Concepts of `ABox.Messages`
+
+Each folder of `src/Messages/` is one concept. It uses only the concepts in the second column.
+
+| Folder | Uses |
+|---|---|
+| `Messages/` | None |
+| `Envelopes/` | `Messages` |
+| `Behaviours/` | `Messages`, `Envelopes` |
+| `Handlers/` | `Messages`, `Envelopes`, `Behaviours` |
+| `Pipelines/` | `Messages`, `Envelopes`, `Behaviours`, `Handlers` |
+| `Catalog/` | `Messages`, `Envelopes`, `Handlers` |
+| `Bus/` | All others |
+
 ## Build output
 
 - Build output, packages and test results go to `artifacts/`. Generated code goes to `obj/`.
