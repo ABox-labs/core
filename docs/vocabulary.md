@@ -14,6 +14,8 @@ This document gives the one term for each concept of the core libraries. Read it
 |---|---|
 | Type scope | The assemblies and namespaces of an app, and the types that close open generics |
 | Type scan | The search of a type scope for the implementations of a base type |
+| Types | The scope, the scan and the implementations that it finds |
+| Generics | The generic types: to read them, and to close them with arguments |
 | Close argument | A type that the scan puts in an open generic type |
 
 ## Composition
