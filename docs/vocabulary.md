@@ -22,7 +22,7 @@ This document gives the one term for each concept of the core libraries. Read it
 | Term | Meaning |
 |---|---|
 | Installer | The entry of a module, a package or an app: it registers the services |
-| Composition root | The place where an app detects its installers, selects its container and builds it |
+| Composition root | The place where an app detects its installers and builds its container |
 | Bridge | The connection from the composition root to one container |
 | Child scope | A scope below the root or another scope, with its own scoped services |
 

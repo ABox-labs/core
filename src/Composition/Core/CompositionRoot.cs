@@ -8,13 +8,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Composition;
 
-public sealed class CompositionRoot
+public class CompositionRoot
 {
     private readonly HashSet<Assembly> apps = [];
     private readonly HashSet<Type> selected = [];
     private readonly HashSet<Type> excluded = [];
     private readonly List<Action<InstallContext>> steps = [];
-    private ContainerBridge? bridge;
 
     public CompositionRoot Detect()
     {
@@ -56,21 +55,17 @@ public sealed class CompositionRoot
         return this;
     }
 
-    public CompositionRoot UseContainer(ContainerBridge container)
+    public OwnedScope Build(ContainerBridge bridge)
     {
-        bridge = container ?? throw new ArgumentNullException(nameof(container));
-        return this;
-    }
-
-    public OwnedScope Build()
-    {
-        ContainerBridge container = bridge
-            ?? throw new InvalidOperationException("The root has no container. Select one with UseContainer, for example new MicrosoftBridge().");
+        if(bridge is null)
+        {
+            throw new ArgumentNullException(nameof(bridge));
+        }
         ServiceCollection services = new ServiceCollection();
         InstallTo(services);
-        services.AddTransient(provider => new Scope(container, provider));
-        IServiceProvider provider = container.Build(services);
-        return new OwnedScope(container, provider, provider);
+        services.AddTransient(provider => new Scope(bridge, provider));
+        IServiceProvider provider = bridge.Build(services);
+        return new OwnedScope(bridge, provider, provider);
     }
 
     public void InstallTo(IServiceCollection services)

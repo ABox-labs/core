@@ -11,7 +11,7 @@ using ABox.Serialization.Converters;
 using Microsoft.Extensions.DependencyInjection;
 using Shop;
 
-await using OwnedScope root = new CompositionRoot().Detect().UseContainer(new MicrosoftBridge()).Build();
+await using OwnedScope root = new CompositionRoot().Detect().Build(new MicrosoftBridge());
 await using AsyncServiceScope request = root.Services.CreateAsyncScope();
 
 Result<ICommand> command = request.ServiceProvider.GetRequiredService<ISerializer>()

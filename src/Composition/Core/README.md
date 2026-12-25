@@ -1,6 +1,6 @@
 # ABox.Composition
 
-Each module, package or app registers its services in one installer. The composition root finds the installers, and gives the services to the container that the app selects.
+Each module, package or app registers its services in one installer. The composition root finds the installers, and gives the services to the container that the entry point selects.
 
 `ABox.Composition` has no container. The container makes and disposes all services.
 
@@ -9,7 +9,7 @@ Each module, package or app registers its services in one installer. The composi
 ```
 Build:     generator → writes the list of references with installers
 Start:     Detect → reads the list → runs each Installer → IServiceCollection
-Container: UseContainer → bridge → BuildServiceProvider or Autofac
+Container: Build(bridge) → BuildServiceProvider or Autofac
 ```
 
 ## Folders
@@ -29,8 +29,7 @@ Container: UseContainer → bridge → BuildServiceProvider or Autofac
 ```csharp
 await using OwnedScope root = new CompositionRoot()
     .Detect()
-    .UseContainer(new MicrosoftBridge())
-    .Build();
+    .Build(new MicrosoftBridge());
 
 Shop shop = root.Services.GetRequiredService<Shop>();
 ```
@@ -98,6 +97,23 @@ new CompositionRoot()
 - In an installer, `context.Install<T>()` installs another one first. Each installer installs one time.
 
 The root also registers the type scan of `ABox.Types`, so do not call `AddTypeScan`.
+
+### Write a root class for an app
+
+```csharp
+public sealed class ShopRoot: CompositionRoot
+{
+    public ShopRoot()
+    {
+        Detect(typeof(ShopRoot).Assembly);
+        Without<DemoInstaller>();
+    }
+}
+
+await using OwnedScope root = new ShopRoot().Build(new MicrosoftBridge());
+```
+
+The entry point makes the root and selects the container. Nothing searches for a root class.
 
 ### Use the container of a host
 

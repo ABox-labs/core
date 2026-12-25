@@ -82,7 +82,7 @@ public sealed class ReplacementTests
     [Test]
     public void The_Microsoft_container_cannot_replace_services_in_a_child()
     {
-        using OwnedScope root = new CompositionRoot().UseContainer(new MicrosoftBridge()).Build();
+        using OwnedScope root = new CompositionRoot().Build(new MicrosoftBridge());
 
         Assert.That(() => root.CreateChild(services => services.Single<Clock>()),
             Throws.TypeOf<NotSupportedException>().With.Message.StartsWith("The container of MicrosoftBridge cannot replace services in a child scope."));
@@ -90,6 +90,6 @@ public sealed class ReplacementTests
 
     private static OwnedScope Root(Action<InstallContext> configure)
     {
-        return new CompositionRoot().Configure(configure).UseContainer(new AutofacBridge()).Build();
+        return new CompositionRoot().Configure(configure).Build(new AutofacBridge());
     }
 }
