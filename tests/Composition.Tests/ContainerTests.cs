@@ -99,6 +99,6 @@ public sealed class ContainerTests<TBridge> where TBridge : ContainerBridge, new
 
     private static OwnedScope Root(Action<InstallContext> configure)
     {
-        return new CompositionRoot().Configure(configure).UseContainer(new TBridge()).Build();
+        return new CompositionRoot().Configure(configure).Build(new TBridge());
     }
 }

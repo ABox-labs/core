@@ -11,7 +11,7 @@ public sealed class RootClassTests
     [Test]
     public void An_app_can_write_its_own_root_class()
     {
-        using OwnedScope root = new ClockRoot().Build();
+        using OwnedScope root = new ClockRoot().Build(new MicrosoftBridge());
 
         Assert.That(root.Services.GetRequiredService<Clock>(), Is.TypeOf<FakeClock>());
     }
@@ -19,7 +19,7 @@ public sealed class RootClassTests
     [Test]
     public void The_entry_point_can_change_the_root_of_an_app()
     {
-        using OwnedScope root = new ClockRoot().Configure(context => context.Single<Clock>()).Build();
+        using OwnedScope root = new ClockRoot().Configure(context => context.Single<Clock>()).Build(new MicrosoftBridge());
 
         Assert.That(root.Services.GetRequiredService<Clock>(), Is.TypeOf<Clock>());
     }
@@ -29,7 +29,6 @@ public sealed class RootClassTests
         public ClockRoot()
         {
             Configure(context => context.Single<Clock, FakeClock>());
-            UseContainer(new MicrosoftBridge());
         }
     }
 }

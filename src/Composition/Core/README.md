@@ -1,6 +1,6 @@
 # ABox.Composition
 
-Each module, package or app registers its services in one installer. The composition root finds the installers, and gives the services to the container that the app selects.
+Each module, package or app registers its services in one installer. The composition root finds the installers, and gives the services to the container that the entry point selects.
 
 `ABox.Composition` has no container. The container makes and disposes all services.
 
@@ -9,7 +9,7 @@ Each module, package or app registers its services in one installer. The composi
 ```
 Build:     generator → writes the list of references with installers
 Start:     Detect → reads the list → runs each Installer → IServiceCollection
-Container: UseContainer → bridge → BuildServiceProvider or Autofac
+Container: Build(bridge) → BuildServiceProvider or Autofac
 ```
 
 ## Folders
@@ -29,8 +29,7 @@ Container: UseContainer → bridge → BuildServiceProvider or Autofac
 ```csharp
 await using OwnedScope root = new CompositionRoot()
     .Detect()
-    .UseContainer(new MicrosoftBridge())
-    .Build();
+    .Build(new MicrosoftBridge());
 
 Shop shop = root.Services.GetRequiredService<Shop>();
 ```
@@ -108,14 +107,13 @@ public sealed class ShopRoot: CompositionRoot
     {
         Detect(typeof(ShopRoot).Assembly);
         Without<DemoInstaller>();
-        UseContainer(new MicrosoftBridge());
     }
 }
 
-await using OwnedScope root = new ShopRoot().Build();
+await using OwnedScope root = new ShopRoot().Build(new MicrosoftBridge());
 ```
 
-The entry point makes the root. Nothing searches for a root class.
+The entry point makes the root and selects the container. Nothing searches for a root class.
 
 ### Use the container of a host
 
@@ -124,8 +122,6 @@ new CompositionRoot().Detect().InstallTo(builder.Services);
 ```
 
 The host builds its own container, so this needs no bridge. `Scope` is not available there.
-
-A host that can use a bridge reads `ContainerBridge` of the root. It is `null` until the app calls `UseContainer`.
 
 ### Make a child scope
 
