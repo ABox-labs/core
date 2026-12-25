@@ -126,6 +126,18 @@ public sealed class CountStockHandler: Handler<CountStock, int>
 }
 ```
 
+`Result<T>` is a union of the value and `Error`. With C# 15, a `switch` reads the two cases, and the compiler gives a warning if one is missing:
+
+```csharp
+string text = await bus.Send(new CountStock()) switch
+{
+    int count => $"{count} in stock",
+    Error error => error.Message,
+};
+```
+
+If the value can be null, add a `null` arm. With an older C# version, read `IsSuccess`, `Value` and `Error`.
+
 ### Validators and hooks
 
 A validator can reject the message. A before hook can also change it, and an after hook reads the result.
