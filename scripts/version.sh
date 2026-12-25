@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Calculates a version from the git tags and from Version in src/Directory.Build.props.
+# Calculates a version from the git tags and from the one Version property in src/.
 # Usage: scripts/version.sh release    The next released version, for example 0.1.1
 #        scripts/version.sh preview    The next preview of that version, for example 0.1.1-preview.3
 #        scripts/version.sh baseline   The last released version with the same minor version, or nothing
@@ -7,8 +7,9 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-line=$(sed -nE 's|.*<Version>([0-9]+\.[0-9]+)\.0</Version>.*|\1|p' src/Directory.Build.props)
-[ -n "$line" ] || { echo "Version in src/Directory.Build.props must be <major>.<minor>.0." >&2; exit 1; }
+line=$(git grep -hE '<Version>.*</Version>' -- src | sed -E 's|.*<Version>(.*)</Version>.*|\1|')
+[[ "$line" =~ ^[0-9]+\.[0-9]+\.0$ ]] || { echo "src/ must have one Version property, and its value must be <major>.<minor>.0." >&2; exit 1; }
+line=${line%.0}
 
 # Reads tags. Prints the highest version of the line that matches the pattern $1 after the minor version.
 highest() { sed -nE "s/^v(${line//./\\.}\.$1)$/\1/p" | sort -V | tail -1; }

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Compares the packages of a feed with the last release of the same minor version. An app that uses that release must still work.
-# Usage: tests/Packages/compatibility.sh <feed folder> <version of the packages>
+# Usage: scripts/compatibility.sh <feed folder> <version of the packages>
 set -euo pipefail
 
 feed=$(cd "$1" && pwd)
 version=$2
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/.."
 baseline=$(scripts/version.sh baseline)
 if [ -z "$baseline" ]; then
   echo "This minor version has no release, so its API can change."
@@ -31,6 +31,6 @@ for project in $(git grep --name-only --files-without-match '<IsPackable>false' 
 done
 
 if [ "$failed" = 1 ]; then
-  echo "This change breaks apps that use $baseline. Keep the API, or increase the minor version. See docs/release.md." >&2
+  echo "This change breaks apps that use $baseline. Keep the API, or increase the minor version. See docs/workflow.md." >&2
   exit 1
 fi
