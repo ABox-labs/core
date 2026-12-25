@@ -19,7 +19,7 @@ TypeScope                 the assemblies, namespaces and close arguments of the 
 | Folder | Contains | Subfolders |
 |---|---|---|
 | `Scan/` | The type scope and the scan: `TypeScope`, `TypesOf`, `LoadedTypes` | `Implementations/`: the types that the scan finds |
-| `Generics/` | Reads and closes generic types: `ClosedBase`, `OpenGenerics` | None |
+| `Generics/` | Reads and closes generic types: `ClosedBase`, `OpenGenerics`, `AutoCloseAttribute` | None |
 
 The root folder has `AddTypeScan` and `AddTypesOf`, the setup methods for `IServiceCollection`.
 
@@ -91,6 +91,19 @@ services.AddTypesOf(typeof(IStore<>));
 
 IStore<Book> store = provider.GetRequiredService<IStore<Book>>(); // Store<Book>
 ```
+
+To close over a type of the app, mark it with `[AutoClose]`. The scan then uses it as a close argument, and the scope does not name it.
+
+```csharp
+[AutoClose]
+public interface IProduct;
+
+public sealed class Book: IProduct; // closes Store<T>
+```
+
+- The mark is on a class, a struct, a base class or an interface. Each concrete type below it is a close argument.
+- For a type that you cannot mark, use the assembly: `[assembly: AutoClose(typeof(int))]`.
+- The assembly of the mark must be in the scope.
 
 ### Find types without services
 
