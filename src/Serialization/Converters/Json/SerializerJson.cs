@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using ABox.Messages.Envelopes.Results;
 using ABox.Serialization.Keys;
 
@@ -18,6 +19,7 @@ internal static class SerializerJson
             new NameEnumConverter(),
             new TextBoolConverter(),
         },
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { PrivateState.Allow } },
     };
 
     public static JsonSerializerOptions WriteOptions { get; } = new()

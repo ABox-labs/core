@@ -20,10 +20,10 @@ serializer.FromJson<IShape>(new Serialized("shop/square", content))
 
 | Folder | Contains | Subfolders |
 |---|---|---|
-| `Converters/` | `ISerializer`, the converters, and the input of one call | `Json/`: the JSON format and the state format |
+| `Converters/` | `ISerializer`, the converters, and the input of one call | `Json/`: the JSON format |
 | `Keys/` | The keys of types that are not messages, and the errors | None |
 
-The root folder has `SerializationInstaller`, the setup method `AddSerializer`, and the short methods `FromJson`, `ToJson`, `FromState` and `ToState`.
+The root folder has `SerializationInstaller`, the setup method `AddSerializer`, and the short methods `FromJson` and `ToJson`.
 
 ## Start
 
@@ -130,9 +130,9 @@ string json = serializer.ToJson(new Order(2, Size.Large));
 
 The output has no properties with the value `null`, and ends with a line feed.
 
-### Save and read an object again
+### Read an object again
 
-`JsonFormat` is for input from outside the app, so it does not set a private setter. To save an object and read the same object again, use `ToState` and `FromState`. They use `StateFormat`:
+`FromJson` reads the text of `ToJson` into the same object. It sets private setters and `{ get; }` properties, and it can use a private constructor with no parameters.
 
 ```csharp
 public sealed class Invoice
@@ -151,16 +151,13 @@ public sealed class Invoice
 ```
 
 ```csharp
-string text = serializer.ToState(Invoice.Create(7));
+string json = serializer.ToJson(Invoice.Create(7));
 
-Result<Invoice> invoice = serializer.FromState<Invoice>(text); // Id = 7
+Result<Invoice> invoice = serializer.FromJson<Invoice>(json); // Id = 7
 ```
 
-- The text has each property with a setter, also a private one, and each `{ get; }` property. It has the `null` values. It does not have computed properties.
-- The type needs one public constructor, or a constructor with no parameters, which can be private.
-- If the text has no value for a property, the property keeps its default value. Thus a type can get a new property.
-- If the text cannot hold the full object, `ToState` and `FromState` throw an `InvalidDataException` that gives the reason. One example is a field that no property covers.
-- To leave out a value, use `[JsonIgnore]` on the property, or `[NonSerialized]` on the field.
+- A private field with no property is not in the text, so its value is lost.
+- The text has no `null` values. If a constructor parameter can be `null`, give it the default value `null`.
 
 ### Converter for one type
 
