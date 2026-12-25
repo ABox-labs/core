@@ -99,6 +99,24 @@ new CompositionRoot()
 
 The root also registers the type scan of `ABox.Types`, so do not call `AddTypeScan`.
 
+### Write a root class for an app
+
+```csharp
+public sealed class ShopRoot: CompositionRoot
+{
+    public ShopRoot()
+    {
+        Detect(typeof(ShopRoot).Assembly);
+        Without<DemoInstaller>();
+        UseContainer(new MicrosoftBridge());
+    }
+}
+
+await using OwnedScope root = new ShopRoot().Build();
+```
+
+The entry point makes the root. Nothing searches for a root class.
+
 ### Use the container of a host
 
 ```csharp
@@ -106,6 +124,8 @@ new CompositionRoot().Detect().InstallTo(builder.Services);
 ```
 
 The host builds its own container, so this needs no bridge. `Scope` is not available there.
+
+A host that can use a bridge reads `ContainerBridge` of the root. It is `null` until the app calls `UseContainer`.
 
 ### Make a child scope
 

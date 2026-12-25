@@ -24,4 +24,13 @@ public sealed class BridgeTests
     {
         Assert.That(new CompositionRoot().Build, Throws.InvalidOperationException.With.Message.StartsWith("The root has no container."));
     }
+
+    [Test]
+    public void A_root_shows_its_container_to_a_host()
+    {
+        AutofacBridge bridge = new AutofacBridge();
+
+        Assert.That(new CompositionRoot().ContainerBridge, Is.Null);
+        Assert.That(new CompositionRoot().UseContainer(bridge).ContainerBridge, Is.SameAs(bridge));
+    }
 }
