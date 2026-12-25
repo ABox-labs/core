@@ -54,4 +54,4 @@ This document gives the one term for each concept of the core libraries. Read it
 |---|---|
 | Converter | Finds a type by its key and binds its values |
 | Format | Reads and writes the content, for example JSON |
-| Base file | A file with rules that is the same in all ABox repositories. This repository is its home |
+| Base file | A file with rules that is the same in all ABox repositories. `ABox-labs/template` is its home |
