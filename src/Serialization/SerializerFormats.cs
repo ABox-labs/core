@@ -16,4 +16,14 @@ public static class SerializerFormats
     {
         return (string)serializer.To<T, JsonFormat>(value);
     }
+
+    public static Result<T> FromState<T>(this ISerializer serializer, string text)
+    {
+        return serializer.From<T, StateFormat>(text);
+    }
+
+    public static string ToState<T>(this ISerializer serializer, T value)
+    {
+        return (string)serializer.To<T, StateFormat>(value);
+    }
 }

@@ -3,7 +3,6 @@ using ABox.Messages;
 using ABox.Messages.Envelopes.Results;
 using ABox.Serialization;
 using ABox.Serialization.Converters;
-using ABox.Serialization.Converters.Json;
 using ABox.Types;
 using ABox.Types.Scan;
 using Microsoft.Extensions.DependencyInjection;
@@ -75,7 +74,7 @@ public sealed class StateFormatTests
     [Test]
     public void A_missing_property_keeps_its_default_value()
     {
-        Result<Product> product = serializer.From<Product, StateFormat>("""{ "id": 7 }""");
+        Result<Product> product = serializer.FromState<Product>("""{ "id": 7 }""");
 
         Assert.That((product.Value.Id, product.Value.Name), Is.EqualTo((7, "None")));
     }
@@ -83,7 +82,7 @@ public sealed class StateFormatTests
     [Test]
     public void A_damaged_text_is_not_valid()
     {
-        Assert.That(serializer.From<Note, StateFormat>("""{ "id": 7, "te""").Error?.Code, Is.EqualTo("value.not_valid"));
+        Assert.That(serializer.FromState<Note>("""{ "id": 7, "te""").Error?.Code, Is.EqualTo("value.not_valid"));
     }
 
     [Test]
@@ -118,12 +117,12 @@ public sealed class StateFormatTests
 
     private static string Write<T>(T value)
     {
-        return (string)serializer.To<T, StateFormat>(value);
+        return serializer.ToState(value);
     }
 
     private static T Again<T>(T value)
     {
-        return serializer.From<T, StateFormat>(Write(value)).Value;
+        return serializer.FromState<T>(Write(value)).Value;
     }
 
     public enum Size
