@@ -63,7 +63,7 @@ All packages have the same version. [nuget.org](https://www.nuget.org/packages/A
 
 ## Build and test
 
-1. Install the .NET 10 SDK.
+1. Install the .NET 11 SDK and the .NET 10 runtime.
 2. Run the tests: `dotnet test --solution ABox.Core.slnx`.
 3. Pack the libraries and run an app that uses only the packages: `tests/Packages/check.sh`.
 
