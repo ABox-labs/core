@@ -38,7 +38,7 @@ This document says how the projects reference each other, what each library can 
 | `tests/<Name>.Tests/` | The tests of one library |
 | `tests/Fixtures/` | Assemblies that the scan tests read |
 | `tests/Packages/` | An app that uses only the packages |
-| `scripts/` | `guidelines.sh`: compares and copies the base files |
+| `scripts/` | `guidelines.sh`: compares and copies the base files. `version.sh`: calculates the next version |
 | `docs/` | The guides |
 
 ## Build output

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Packs the libraries into artifacts/feed, then restores and runs a small app that uses only these packages.
+# Before that, it compares the API of the libraries with the last release.
 # Usage: tests/Packages/check.sh [version]
 set -euo pipefail
 
@@ -13,6 +14,7 @@ rm -rf "$feed"
 find "$root/src" -name "*.csproj" | sort | while read -r project; do
   dotnet pack "$project" -c Release -o "$feed" -p:Version="$version" < /dev/null
 done
+"$root/tests/Packages/compatibility.sh" "$feed" "$version"
 
 # The app runs outside the repository, so no build file of the repository applies to it.
 # It has its own package folder, so a package from an earlier run is never used.

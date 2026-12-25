@@ -1,4 +1,5 @@
-# The tests and the package check, for each pull request. Publish runs the same steps on main if a package can change.
+# The tests and the package check, for each pull request. Publish runs the same steps on dev and main if a package can change.
+# A pull request to main is a release, so it must come from dev, and the check packs the released version.
 name: CI
 
 on:
@@ -12,9 +13,19 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse a branch other than dev
+        if: github.base_ref == 'main' && (github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository)
+        run: |
+          echo "::error::Only dev can merge into main. Change the base of this pull request to dev. See docs/release.md."
+          exit 1
       - uses: actions/checkout@v4
+        with:
+          # The version comes from the tags.
+          fetch-depth: 0
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
       - run: dotnet test --solution ABox.Core.slnx
-      - run: tests/Packages/check.sh
+      # A released version gives the error NU5104 if a package depends on a preview.
+      - name: Pack and check the packages
+        run: tests/Packages/check.sh "$(scripts/version.sh ${{ github.base_ref == 'main' && 'release' || 'preview' }})"
