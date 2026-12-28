@@ -15,14 +15,14 @@ This document gives the one term for each concept of the core libraries. Read it
 | Type scope | The assemblies and namespaces of an app, and the types that close open generics |
 | Type scan | The search of a type scope for the implementations of a base type |
 | Generics | The generic types: to read them, and to close them with arguments |
-| Close argument | A type that the scan puts in an open generic type |
+| Close argument | A type that the scan puts in an open generic type. The scope names it, or `[AutoClose]` marks it |
 
 ## Composition
 
 | Term | Meaning |
 |---|---|
 | Installer | The entry of a module, a package or an app: it registers the services |
-| Composition root | The place where an app detects its installers, selects its container and builds it |
+| Composition root | The place where an app detects its installers and builds its container |
 | Bridge | The connection from the composition root to one container |
 | Child scope | A scope below the root or another scope, with its own scoped services |
 

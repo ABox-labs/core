@@ -54,9 +54,9 @@ public sealed class DetectionTests
     [Test]
     public void An_installer_from_an_assembly_with_no_scan_gives_a_clear_error()
     {
-        CompositionRoot root = new CompositionRoot().UseContainer(new MicrosoftBridge()).Configure(context => context.Install<OrdersInstaller>());
+        CompositionRoot root = new CompositionRoot().Configure(context => context.Install<OrdersInstaller>());
 
-        Assert.That(root.Build, Throws.InvalidOperationException.With.Message.StartsWith("The type scan does not read the assembly of Shop.Orders.OrdersInstaller."));
+        Assert.That(() => root.Build(new MicrosoftBridge()), Throws.InvalidOperationException.With.Message.StartsWith("The type scan does not read the assembly of Shop.Orders.OrdersInstaller."));
     }
 
     private static IEnumerable<string> InstalledBy(CompositionRoot root)

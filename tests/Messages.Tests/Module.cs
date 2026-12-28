@@ -29,6 +29,17 @@ public sealed class OpenProbesModule: Module
     public override IEnumerable<Type> CloseArguments => [typeof(OpenProbes.Inspected)];
 }
 
+public sealed class OpenMetersModule: Module
+{
+    public override Type Root => typeof(OpenMeters.IAmount);
+
+    public override void Configure(IServiceCollection services)
+    {
+        services.AddSingleton<OpenMeters.MeterLog>();
+        services.AddScoped(typeof(OpenMeters.Tally<>));
+    }
+}
+
 public sealed class MessageHooksModule: Module
 {
     public override Type Root => typeof(MessageHooks.RecordEachMessage);

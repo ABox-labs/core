@@ -2,6 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Messages/ABox.Messages.csproj" />
     <ProjectReference Include="../Fixtures/MessageHooks/MessageHooks.csproj" />
+    <ProjectReference Include="../Fixtures/OpenMeters/OpenMeters.csproj" />
     <ProjectReference Include="../Fixtures/OpenProbes/OpenProbes.csproj" />
   </ItemGroup>
 </Project>

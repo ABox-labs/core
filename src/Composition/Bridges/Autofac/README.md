@@ -21,8 +21,7 @@ The project has one class in its root, and no subfolders.
 ```csharp
 await using OwnedScope root = new CompositionRoot()
     .Detect()
-    .UseContainer(new AutofacBridge())
-    .Build();
+    .Build(new AutofacBridge());
 ```
 
 ## Features

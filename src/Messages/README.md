@@ -53,8 +53,7 @@ An app that uses `ABox.Composition` needs no setup. `Detect()` finds `MessagesIn
 ```csharp
 await using OwnedScope root = new CompositionRoot()
     .Detect()
-    .UseContainer(new MicrosoftBridge())
-    .Build();
+    .Build(new MicrosoftBridge());
 ```
 
 A host with its own `IServiceCollection` can call the setup methods:

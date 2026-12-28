@@ -11,6 +11,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Composition.Tests/Composition.Tests.csproj" />
     <Project Path="tests/Fixtures/MessageHooks/MessageHooks.csproj" />
+    <Project Path="tests/Fixtures/OpenMeters/OpenMeters.csproj" />
     <Project Path="tests/Fixtures/OpenProbes/OpenProbes.csproj" />
     <Project Path="tests/Fixtures/Shop/App/Shop.App.csproj" />
     <Project Path="tests/Fixtures/Shop/Billing/Shop.Billing.csproj" />

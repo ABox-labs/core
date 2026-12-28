@@ -11,11 +11,13 @@ public sealed class TypesOf
 {
     private readonly ConcurrentDictionary<Type, IReadOnlyList<ServiceImplementation>> found = new();
     private readonly Lazy<IReadOnlyList<Type>> concrete;
+    private readonly Lazy<IReadOnlyList<Type>> closeArguments;
 
     public TypesOf(TypeScope scope)
     {
         Scope = scope ?? throw new ArgumentNullException(nameof(scope));
         concrete = new(() => [.. scope.Assemblies.SelectMany(LoadedTypes.Of).Where(IsConcrete)]);
+        closeArguments = new(() => [.. scope.CloseArguments.Concat(scope.Assemblies.SelectMany(AutoCloseTypesOf)).Distinct()]);
         Registrations = new TypeRegistrations(this);
     }
 
@@ -48,9 +50,24 @@ public sealed class TypesOf
     {
         return [.. concrete.Value
             .Where(type => ServiceOf(type, baseType) is not null)
-            .SelectMany(type => type.IsGenericTypeDefinition ? OpenGenerics.CloseOver(type, Scope.CloseArguments).Prepend(type) : [type])
+            .SelectMany(type => type.IsGenericTypeDefinition ? OpenGenerics.CloseOver(type, closeArguments.Value).Prepend(type) : [type])
             .Select(type => ServiceOf(type, baseType) is { } service ? new ServiceImplementation(service, type) : null)
             .OfType<ServiceImplementation>()];
+    }
+
+    private static IEnumerable<Type> AutoCloseTypesOf(Assembly assembly)
+    {
+        return assembly.GetCustomAttributes<AutoCloseAttribute>()
+            .Select(attribute => attribute.Type)
+            .OfType<Type>()
+            .Concat(LoadedTypes.Of(assembly).Where(IsAutoClose));
+    }
+
+    private static bool IsAutoClose(Type type)
+    {
+        return !type.IsAbstract
+            && !type.ContainsGenericParameters
+            && type.GetInterfaces().Prepend(type).Any(marked => marked.IsDefined(typeof(AutoCloseAttribute), inherit: true));
     }
 
     private static bool IsConcrete(Type type)

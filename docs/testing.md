@@ -19,7 +19,7 @@ This document says how to write a test and how to run the tests. Read it before 
 ## Run the tests
 
 - Run the tests of the projects that you changed.
-- Before a merge to `main`, run the full test set one time.
+- Before a merge to `dev`, run the full test set one time.
 - If you changed a project, a package or the public API, run `tests/Packages/check.sh`.
 
 The full test set is `dotnet test --solution ABox.Core.slnx`.
