@@ -2,7 +2,7 @@
 
 This document gives the C# rules that no analyzer enforces: language rules, the folders of a library, handlers and methods, reuse and platform use. Read it before you write or change C# code, or add a folder to a library. `.editorconfig` holds the format and style rules.
 
-This is a base file: it is the same in all ABox repositories. Change it only in `ABox-labs/core`.
+This is a base file: it is the same in all ABox repositories. Change it only in `ABox-labs/template`.
 
 ## C#
 

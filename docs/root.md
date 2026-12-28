@@ -42,7 +42,13 @@ Each file in the root folder has an entry in this document. A file with no entry
 
 - **Why:** The IDE and the build read the format and style rules from this file. `root = true` stops a search above the repository.
 - **Tradeoff:** It is long, and one file holds all rules. The exceptions of a folder are in the `.editorconfig` of that folder, so they are harder to find.
-- **Maintain:** It is a base file: follow `docs/guidelines.md`. Change a rule in its own PR. Give the reason of each `none` or severity change in the PR text.
+- **Maintain:** It is a base file: follow `docs/workflow.md`.
+
+### `.copier-answers.yml`
+
+- **Why:** `copier update` reads it from the root. It holds the template version and the answers of this repository.
+- **Tradeoff:** None.
+- **Maintain:** Copier writes it. Do not edit it by hand.
 
 ### `.gitignore`
 
