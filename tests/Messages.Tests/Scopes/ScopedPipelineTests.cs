@@ -55,9 +55,8 @@ public sealed class ScopedPipelineTests
     public async Task AcrossScopes_uses_the_runner_of_the_other_scope()
     {
         await using ServiceProvider services = Services(new PipelineBuilder<Tick>().Runner<CountRunner>().AcrossScopes());
-        using IServiceScope a = Scope(services, "a");
-        using IServiceScope b = Scope(services, "b");
-        b.ServiceProvider.JoinRouter();
+        using IServiceScope a = Scope(services, "a", "ann");
+        using IServiceScope b = Scope(services, "b", "ann");
 
         await Send(a);
         await services.GetRequiredService<Reactions>().WaitAsync(2);
@@ -65,25 +64,43 @@ public sealed class ScopedPipelineTests
         Assert.That(Lines(services), Is.EqualTo(new[] { "run:a:1", "react:a", "run:b:1", "react:b" }));
     }
 
-    [TestCase("ann", "ann")]
-    [TestCase(null, "none")]
-    public async Task AcrossScopes_reaches_only_the_scopes_of_the_group_of_the_sender(string? group, string reached)
+    [Test]
+    public async Task AcrossScopes_reaches_only_the_scopes_of_the_user_of_the_sender()
     {
         await using ServiceProvider services = Services(new PipelineBuilder<Tick>().AcrossScopes());
-        using IServiceScope sender = Scope(services, "sender", group);
-        using IServiceScope bob = Scope(services, "bob", "bob");
-        using IServiceScope ann = Scope(services, "ann", "ann");
-        using IServiceScope none = Scope(services, "none");
-        foreach(IServiceScope scope in new[] { bob, ann, none })
-        {
-            scope.ServiceProvider.JoinRouter();
-        }
+        using IServiceScope sender = Scope(services, "sender", "ann");
+        using IServiceScope tab = Scope(services, "tab", "ann");
+        using IServiceScope other = Scope(services, "other", "bob");
 
         await Send(sender);
         await services.GetRequiredService<Reactions>().WaitAsync(2);
         await Task.Delay(100);
 
-        Assert.That(Lines(services), Is.EqualTo(new[] { "react:sender", $"react:{reached}" }));
+        Assert.That(Lines(services), Is.EqualTo(new[] { "react:sender", "react:tab" }));
+    }
+
+    [Test]
+    public async Task AcrossScopes_reaches_no_other_scope_if_the_sender_did_not_join()
+    {
+        await using ServiceProvider services = Services(new PipelineBuilder<Tick>().AcrossScopes());
+        using IServiceScope sender = Scope(services, "sender");
+        using IServiceScope joined = Scope(services, "joined", "ann");
+        using IServiceScope single = Scope(services, "single");
+
+        await Send(sender);
+        await Task.Delay(100);
+
+        Assert.That(Lines(services), Is.EqualTo(new[] { "react:sender" }));
+    }
+
+    [TestCase("")]
+    [TestCase(null)]
+    public async Task JoinRouter_with_no_user_fails(string? user)
+    {
+        await using ServiceProvider services = Services(new PipelineBuilder<Tick>());
+        using IServiceScope scope = Scope(services, "a");
+
+        Assert.That(() => scope.ServiceProvider.JoinRouter(user!), Throws.ArgumentException);
     }
 
     private static ServiceProvider Services(PipelineBuilder pipeline, Action<IServiceCollection>? more = null)
@@ -98,11 +115,14 @@ public sealed class ScopedPipelineTests
         return services.BuildServiceProvider(validateScopes: true);
     }
 
-    private static IServiceScope Scope(IServiceProvider services, string name, string? group = null)
+    private static IServiceScope Scope(IServiceProvider services, string name, string? user = null)
     {
         IServiceScope scope = services.CreateScope();
         scope.ServiceProvider.GetRequiredService<ScopeName>().Name = name;
-        scope.ServiceProvider.GetRequiredService<ScopeContext>().Group = group;
+        if(user is not null)
+        {
+            scope.ServiceProvider.JoinRouter(user);
+        }
         return scope;
     }
 

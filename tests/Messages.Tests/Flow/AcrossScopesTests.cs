@@ -29,9 +29,9 @@ public sealed class AcrossScopesTests
         using IServiceScope a = services.CreateScope();
         using IServiceScope b = services.CreateScope();
         using IServiceScope c = services.CreateScope();
-        using IDisposable joinedA = Join(a, "a");
-        using IDisposable joinedB = Join(b, "b");
-        using IDisposable joinedC = Join(c, "c");
+        Join(a, "a");
+        Join(b, "b");
+        Join(c, "c");
 
         Result result = await a.ServiceProvider.GetRequiredService<IBus>().Send(new Tock());
         await services.GetRequiredService<HookCount>().Reached.WaitAsync(wait);
@@ -44,10 +44,10 @@ public sealed class AcrossScopesTests
         Assert.That(lines, Has.Count.EqualTo(6));
     }
 
-    private static IDisposable Join(IServiceScope scope, string name)
+    private static void Join(IServiceScope scope, string name)
     {
         scope.ServiceProvider.GetRequiredService<ScopeName>().Name = name;
-        return scope.ServiceProvider.JoinRouter();
+        scope.ServiceProvider.JoinRouter("ann");
     }
 }
 

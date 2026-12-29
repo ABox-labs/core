@@ -181,7 +181,7 @@ services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)).StopOnThrow(ThrowSt
 | `SetPriority` | Sets the order between pipelines |
 | `Runner` | Sets the code that starts the run |
 | `FromOriginal` | Starts from the message before the hooks |
-| `AcrossScopes` | Also runs in the other scopes of the same group |
+| `AcrossScopes` | Also runs in the other scopes of the same user |
 
 `AddDefaultPipeline` replaces the default pipeline, and `WithoutDefaultPipeline` removes it. If the default pipeline is removed, each handler of a message needs a pipeline. If one has none, the send gives the error `message.no_handler` and runs no handler.
 
@@ -236,12 +236,12 @@ services.AddPipeline(new PipelineBuilder<Buy>().Runner<OneAtATime>());
 
 ### Other scopes
 
-A pipeline with `AcrossScopes()` runs in the scope of the sender, and then in each other scope that called `JoinRouter()` and has the same group. Each scope uses its own pipeline and runner.
+A bus works for one user. If a user has more than one scope, for example one for each browser tab, a pipeline with `AcrossScopes()` runs in all of them. Each scope uses its own pipeline and runner.
 
 ```csharp
-scope.ServiceProvider.GetRequiredService<ScopeContext>().Group = userId;
-scope.ServiceProvider.JoinRouter();
+scope.ServiceProvider.JoinRouter(userId);
 ```
 
-- On a server, set the group of each scope to its user. This includes a scope that only sends.
-- Scopes with no group are one group. Warning: if a server sets no group, a send reaches the scopes of all users.
+- Call it one time in each scope, also in a scope that only sends.
+- A scope that does not join gets no event of another scope, and its events stay in it.
+- An app with one user can use a fixed name.

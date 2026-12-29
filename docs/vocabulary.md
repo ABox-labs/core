@@ -44,7 +44,6 @@ This document gives the one term for each concept of the core libraries. Read it
 | Route | The pipelines of one message, in their order. Each pipeline is one step |
 | Pipeline | The handlers, validators and hooks that run for one message type |
 | Runner | Code that starts the run of a pipeline |
-| Scope group | The scopes that `AcrossScopes()` reaches together, for example all scopes of one user |
 | Stage | A part of a pipeline run: validate, before hooks, handle, after hooks |
 | Validator | Code that can reject a message before the hooks |
 | Hook | Code that runs before or after the handlers |

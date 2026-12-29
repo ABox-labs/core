@@ -45,8 +45,8 @@ public sealed class FromOriginalTests
             .BuildServiceProvider();
         using IServiceScope a = services.CreateScope();
         using IServiceScope b = services.CreateScope();
-        using IDisposable joinedA = Join(a, "a");
-        using IDisposable joinedB = Join(b, "b");
+        Join(a, "a");
+        Join(b, "b");
 
         Result result = await a.ServiceProvider.GetRequiredService<IBus>().Send(new Token(1));
         await services.GetRequiredService<ViewCount>().Reached.WaitAsync(wait);
@@ -57,10 +57,10 @@ public sealed class FromOriginalTests
         Assert.That(lines.Skip(2), Is.EqualTo(new[] { "view:b:11" }));
     }
 
-    private static IDisposable Join(IServiceScope scope, string name)
+    private static void Join(IServiceScope scope, string name)
     {
         scope.ServiceProvider.GetRequiredService<ScopeName>().Name = name;
-        return scope.ServiceProvider.JoinRouter();
+        scope.ServiceProvider.JoinRouter("ann");
     }
 }
 

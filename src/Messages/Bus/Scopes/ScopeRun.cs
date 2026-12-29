@@ -1,3 +1,3 @@
 namespace ABox.Messages.Bus.Scopes;
 
-internal sealed record ScopeRun(int Position, Type Sent, object Message);
+internal sealed record ScopeRun(Type Sent, int Step, object Message);

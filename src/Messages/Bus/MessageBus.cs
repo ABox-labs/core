@@ -57,16 +57,17 @@ public sealed class MessageBus: IBus, IDisposable
         scopes.Leave(this);
     }
 
-    internal string? Group => context.Group;
+    internal string? User { get; private set; }
 
-    internal Task<Envelope?> RunFromAsync(ScopeRun run)
+    internal Task<Envelope> RunFromAsync(ScopeRun run)
     {
         return InOwnContext(() => sender.RunFromAsync(run, this));
     }
 
-    internal IDisposable Join()
+    internal void Join(string user)
     {
-        return scopes.Join(this);
+        User = user;
+        scopes.Join(this);
     }
 
     private Task<TResult> InOwnContext<TResult>(Func<Task<TResult>> run)

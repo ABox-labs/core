@@ -40,16 +40,6 @@ internal sealed class Router
         return routes.GetOrAdd(message, type => Route.Of(type, handlers, OwnerOf, Pipelines, Fallback));
     }
 
-    internal int PositionOf(Pipeline pipeline)
-    {
-        return Pipelines.TakeWhile(p => p != pipeline).Count();
-    }
-
-    internal RouteStep? StepAt(int position, Type message)
-    {
-        return RouteOf(message).Steps.FirstOrDefault(step => PositionOf(step.Pipeline) == position);
-    }
-
     internal Pipeline OwnerOf(HandlerMatch handler)
     {
         return owners.GetOrAdd(handler, match => HandlerPlacement.OwnerOf(match.Handler, match.Message, Pipelines, Fallback));
