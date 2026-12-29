@@ -185,23 +185,6 @@ services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)).StopOnThrow(ThrowSt
 
 `AddDefaultPipeline` replaces the default pipeline, and `WithoutDefaultPipeline` removes it. If the default pipeline is removed, each handler of a message needs a pipeline. If one has none, the send gives the error `message.no_handler` and runs no handler.
 
-A pipeline can also be a service. Then its constructor can use other services:
-
-```csharp
-public sealed class BuyPipeline: PipelineBuilder
-{
-    public BuyPipeline(ShopSettings settings): base(typeof(Buy))
-    {
-        StopOnThrow(settings.IsStrict ? ThrowStop.Message : ThrowStop.Handler);
-    }
-}
-
-services.AddScoped<PipelineBuilder, BuyPipeline>();
-```
-
-- Use `PipelineBuilder` as the service type. The bus does not find a different service type.
-- The bus checks these pipelines when a scope gets its first `IBus`. `AddPipeline` checks its pipeline immediately.
-
 ### Runners
 
 A runner starts the run of a pipeline, for example through a queue. Each scope makes its own runner at the first send, so the constructor can use scoped services. If the runner needs `Dispose`, register it as a scoped service.

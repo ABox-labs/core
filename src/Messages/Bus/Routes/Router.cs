@@ -16,13 +16,7 @@ internal sealed class Router
     internal Router(IServiceProvider services, IEnumerable<PipelineDefinition> definitions, PipelineDefaults defaults)
     {
         this.defaults = defaults;
-        List<PipelineDefinition> all = [];
-        foreach(PipelineDefinition definition in definitions)
-        {
-            PipelineDefinition.CheckMessage(definition);
-            PipelineDefinition.CheckTarget(definition, all);
-            all.Add(WithDefaults(definition));
-        }
+        List<PipelineDefinition> all = [.. definitions.Select(WithDefaults)];
         Pipelines = [.. all.Select(definition => new Pipeline(definition, services))];
         Fallback = new Pipeline(WithDefaults(defaults.Fallback()), services);
         List<Type> listed = [.. all.SelectMany(definition => definition.Handlers)];

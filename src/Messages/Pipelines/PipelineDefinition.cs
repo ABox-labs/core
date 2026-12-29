@@ -2,7 +2,6 @@ using ABox.Messages.Behaviours;
 using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Behaviours.Validators;
 using ABox.Messages.Handlers;
-using ABox.Messages.Handlers.Lookup;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines.Filters;
 
@@ -53,28 +52,6 @@ internal sealed record PipelineDefinition(
     internal bool Routes(Type message)
     {
         return !Removed && PipelineFilter.Of(Filters, typeof(IMessage), message) != Acceptance.Refuse;
-    }
-
-    internal static void CheckMessage(PipelineDefinition definition)
-    {
-        if(!MessageTypes.IsMessage(definition.Message))
-        {
-            throw new ArgumentException(
-                $"{definition.Message.FullName} is not a message, so it has no pipeline on the bus. "
-                + "A pipeline type implements IMessage, or it is an open generic message type, for example ICommand<>.");
-        }
-    }
-
-    internal static void CheckTarget(PipelineDefinition definition, IEnumerable<PipelineDefinition> others)
-    {
-        if(others.Any(other => other.SameTargetAs(definition)))
-        {
-            throw new InvalidOperationException(
-                $"Two pipelines are registered for {definition.Message.FullName} with the same filters, "
-                + "so each behaviour of one matches the other in the same way. "
-                + "Give the second pipeline a narrower message type, or other filters with Where or Filter. "
-                + "AcrossScopes() is not a filter.");
-        }
     }
 
     internal bool SameTargetAs(PipelineDefinition other)
