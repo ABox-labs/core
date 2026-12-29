@@ -14,7 +14,8 @@ bus.Send(message)
 
 - The type scan (`ABox.Types`) finds the handlers, validators and hooks. You do not register them.
 - A message with a response has one responder. All other handlers of the message are reactions.
-- If no pipeline of the app takes a handler, the default pipeline runs it.
+- If no pipeline of the app takes a handler, the default pipeline runs it, after the pipelines of the app.
+- Each scope has its own router, pipelines and runners.
 
 ## Folders
 
@@ -178,8 +179,69 @@ services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)).StopOnThrow(ThrowSt
 | `Scope` | Sets the default `Scope` of the validators and hooks |
 | `StopOnThrow` | Sets what an exception in a handler stops |
 | `SetPriority` | Sets the order between pipelines |
-| `Runner` | Replaces the code that starts the run |
+| `Runner` | Sets the code that starts the run |
 | `FromOriginal` | Starts from the message before the hooks |
-| `AcrossScopes` | Also runs in each scope that called `JoinRouter()` |
+| `AcrossScopes` | Also runs in the other scopes of the same group |
 
-`AddDefaultPipeline` replaces the default pipeline, and `WithoutDefaultPipeline` removes it.
+`AddDefaultPipeline` replaces the default pipeline, and `WithoutDefaultPipeline` removes it. If the default pipeline is removed, each handler of a message needs a pipeline. If one has none, the send gives the error `message.no_handler` and runs no handler.
+
+A pipeline can also be a service. Then its constructor can use other services:
+
+```csharp
+public sealed class BuyPipeline: PipelineBuilder
+{
+    public BuyPipeline(ShopSettings settings): base(typeof(Buy))
+    {
+        StopOnThrow(settings.IsStrict ? ThrowStop.Message : ThrowStop.Handler);
+    }
+}
+
+services.AddScoped<PipelineBuilder, BuyPipeline>();
+```
+
+- Use `PipelineBuilder` as the service type. The bus does not find a different service type.
+- The bus checks these pipelines when a scope gets its first `IBus`. `AddPipeline` checks its pipeline immediately.
+
+### Runners
+
+A runner starts the run of a pipeline, for example through a queue. Each scope makes its own runner at the first send, so the constructor can use scoped services. If the runner needs `Dispose`, register it as a scoped service.
+
+```csharp
+public sealed class OneAtATime: IRunner, IDisposable
+{
+    private readonly SemaphoreSlim gate = new(1);
+
+    public async Task RunAsync(Envelope envelope, Func<Envelope, Task> run)
+    {
+        await gate.WaitAsync();
+        try
+        {
+            await run(envelope);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    public void Dispose()
+    {
+        gate.Dispose();
+    }
+}
+
+services.AddScoped<OneAtATime>();
+services.AddPipeline(new PipelineBuilder<Buy>().Runner<OneAtATime>());
+```
+
+### Other scopes
+
+A pipeline with `AcrossScopes()` runs in the scope of the sender, and then in each other scope that called `JoinRouter()` and has the same group. Each scope uses its own pipeline and runner.
+
+```csharp
+scope.ServiceProvider.GetRequiredService<ScopeContext>().Group = userId;
+scope.ServiceProvider.JoinRouter();
+```
+
+- On a server, set the group of each scope to its user. This includes a scope that only sends.
+- Scopes with no group are one group. Warning: if a server sets no group, a send reaches the scopes of all users.

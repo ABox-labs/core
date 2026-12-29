@@ -113,6 +113,13 @@ internal sealed class MessageSender(Router router, ScopeRouter scopes)
         return envelope;
     }
 
+    internal async Task<Envelope?> RunFromAsync(ScopeRun run, MessageBus bus)
+    {
+        return router.StepAt(run.Position, run.Sent) is { } step
+            ? await step.Pipeline.RunAsync(run.Message, bus.Services, CancellationToken.None, step.Handlers, step.Responder)
+            : null;
+    }
+
     private async Task RunStepsAsync(Route route, Envelope envelope, MessageBus bus)
     {
         foreach(RouteStep step in route.Steps)
@@ -121,7 +128,7 @@ internal sealed class MessageSender(Router router, ScopeRouter scopes)
             if(step.Pipeline.Definition.AcrossScopes)
             {
                 object message = step.Pipeline.Definition.FromOriginal ? envelope.OriginalMessage : envelope.Message;
-                scopes.Route(new ScopeRun(step.Pipeline, message, step.Handlers, step.Responder), bus);
+                scopes.Route(new ScopeRun(router.PositionOf(step.Pipeline), envelope.OriginalMessage.GetType(), message), bus);
             }
             if(step.Responder is not null)
             {

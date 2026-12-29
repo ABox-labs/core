@@ -26,7 +26,7 @@ public sealed class DefaultPipelineTests
     }
 
     [Test]
-    public async Task G5_F1_a_default_pipeline_of_the_consumer_replaces_the_default_and_runs_only_when_no_other_pipeline_is_reached()
+    public async Task G5_F1_a_default_pipeline_of_the_consumer_replaces_the_default_and_runs_each_handler_that_no_other_pipeline_takes()
     {
         await using TestBus bus = TestBus.Start(
             [new G5OwnModule()],
@@ -36,7 +36,8 @@ public sealed class DefaultPipelineTests
         await bus.Send(new Owned());
         await bus.Send(new Lone());
 
-        Assert.That(bus.Lines, Is.EqualTo(new[] { "OwnedReaction", "OwnDefaultRunner", "LoneReaction" }));
+        Assert.That(bus.Lines, Is.EqualTo(new[] {
+            "OwnedReaction", "OwnDefaultRunner", "DefaultOwnedReaction", "OwnDefaultRunner", "LoneReaction" }));
     }
 
     [Test]
@@ -60,6 +61,22 @@ public sealed class DefaultPipelineTests
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "PipedReaction" }));
+    }
+
+    [Test]
+    public async Task G5_without_the_default_pipeline_a_reaction_that_no_pipeline_takes_stops_the_send()
+    {
+        await using TestBus bus = TestBus.Start(
+            [new G5OwnModule()],
+            services => services.WithoutDefaultPipeline(),
+            new PipelineBuilder<Owned>().Filter<IHandler>(type => type == typeof(OwnedReaction)));
+
+        Result result = await bus.Send(new Owned());
+
+        Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
+        Assert.That(result.Error?.Message, Does.StartWith(
+            "Messages.Tests.Registration.G5Own.Owned has the handlers DefaultOwnedReaction, but no pipeline takes them"));
+        Assert.That(bus.Lines, Is.Empty);
     }
 
     [Test]

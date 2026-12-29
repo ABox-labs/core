@@ -1,4 +1,5 @@
 using ABox.Messages.Bus.Scopes;
+using ABox.Messages.Envelopes;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Messages;
 
@@ -56,12 +57,19 @@ public sealed class MessageBus: IBus, IDisposable
         scopes.Leave(this);
     }
 
+    internal string? Group => context.Group;
+
+    internal Task<Envelope?> RunFromAsync(ScopeRun run)
+    {
+        return InOwnContext(() => sender.RunFromAsync(run, this));
+    }
+
     internal IDisposable Join()
     {
         return scopes.Join(this);
     }
 
-    internal Task<TResult> InOwnContext<TResult>(Func<Task<TResult>> run)
+    private Task<TResult> InOwnContext<TResult>(Func<Task<TResult>> run)
     {
         SynchronizationContext? target = context.Context;
         if(target is null)

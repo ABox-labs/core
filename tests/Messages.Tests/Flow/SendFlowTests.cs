@@ -30,14 +30,14 @@ public sealed class SendFlowTests
     }
 
     [Test]
-    public async Task F1_a_reaction_only_in_the_default_pipeline_does_not_run_when_another_pipeline_is_reached()
+    public async Task F1_a_reaction_only_in_the_default_pipeline_runs_after_the_reached_pipelines()
     {
         await using TestBus bus = TestBus.Start(new FlowModule(), new PipelineBuilder<Bell>().Where<IHandler, IRinger>());
 
         Result result = await bus.Send(new Bell());
 
         Assert.That(result.IsSuccess, Is.True);
-        Assert.That(bus.Lines, Is.EqualTo(new[] { "ring" }));
+        Assert.That(bus.Lines, Is.EqualTo(new[] { "ring", "default" }));
     }
 
     [Test]

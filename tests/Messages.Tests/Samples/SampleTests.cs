@@ -35,14 +35,14 @@ public sealed class SampleTests
     }
 
     [Test]
-    public async Task S3_the_nearest_responder_and_the_base_reaction_run_and_the_reaction_of_the_default_pipeline_does_not()
+    public async Task S3_the_nearest_responder_and_the_base_reaction_run_and_then_the_reaction_of_the_default_pipeline()
     {
         await using TestBus bus = TestBus.Start(new SampleModule(), new PipelineBuilder(typeof(ICommand<>)));
 
         Result<DamageResponse> result = await bus.Send(new FireballHit(9));
 
         Assert.That(result.Value, Is.EqualTo(new DamageResponse(18)));
-        Assert.That(bus.Lines, Is.EqualTo(new[] { "fireball", "log", "summary" }));
+        Assert.That(bus.Lines, Is.EqualTo(new[] { "fireball", "log", "summary", "critical", "summary" }));
     }
 
     [Test]

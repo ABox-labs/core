@@ -4,7 +4,6 @@ using ABox.Messages.Bus;
 using ABox.Messages.Bus.Routes;
 using ABox.Messages.Bus.Scopes;
 using ABox.Messages.Catalog;
-using ABox.Messages.Handlers.Lookup;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
 using ABox.Types;
@@ -25,21 +24,8 @@ public static class MessagesServiceCollectionExtensions
             throw new ArgumentNullException(nameof(builder));
         }
         PipelineDefinition definition = builder.Definition();
-        if(!MessageTypes.IsMessage(definition.Message))
-        {
-            throw new ArgumentException(
-                $"{definition.Message.FullName} is not a message, so it has no pipeline on the bus. "
-                + "A pipeline type implements IMessage, or it is an open generic message type, for example ICommand<>.",
-                nameof(builder));
-        }
-        if(services.Any(d => d.ImplementationInstance is PipelineDefinition other && other.SameTargetAs(definition)))
-        {
-            throw new InvalidOperationException(
-                $"Two pipelines are registered for {definition.Message.FullName} with the same filters, "
-                + "so each behaviour of one matches the other in the same way. "
-                + "Give the second pipeline a narrower message type, or other filters with Where or Filter. "
-                + "AcrossScopes() is not a filter.");
-        }
+        PipelineDefinition.CheckMessage(definition);
+        PipelineDefinition.CheckTarget(definition, services.Select(DefinitionOf).OfType<PipelineDefinition>());
         services.AddSingleton(definition);
         services.AddBus();
         return services;
@@ -47,7 +33,14 @@ public static class MessagesServiceCollectionExtensions
 
     public static bool HasPipeline(this IServiceCollection services, Type message)
     {
-        return services.Any(d => d.ImplementationInstance is PipelineDefinition definition && definition.Message == message);
+        return services.Any(d => DefinitionOf(d)?.Message == message);
+    }
+
+    private static PipelineDefinition? DefinitionOf(ServiceDescriptor service)
+    {
+        return service.IsKeyedService ? null
+            : service.ServiceType == typeof(PipelineBuilder) ? (service.ImplementationInstance as PipelineBuilder)?.Definition()
+            : service.ImplementationInstance as PipelineDefinition;
     }
 
     public static IServiceCollection StopOnThrow(this IServiceCollection services, ThrowStop throwStop)
@@ -94,11 +87,14 @@ public static class MessagesServiceCollectionExtensions
     public static IServiceCollection AddBus(this IServiceCollection services)
     {
         DefaultsOf(services);
-        services.TryAddSingleton(provider => new Router(
-            provider, provider.GetServices<PipelineDefinition>(), provider.GetRequiredService<PipelineDefaults>()));
+        services.TryAddScoped(provider => new Router(
+            provider,
+            provider.GetServices<PipelineDefinition>()
+                .Concat(provider.GetServices<PipelineBuilder>().Select(builder => builder.Definition())),
+            provider.GetRequiredService<PipelineDefaults>()));
         services.TryAddSingleton(provider => new ScopeRouter(
             provider.GetService<ILoggerFactory>()?.CreateLogger("Messages.ScopeRouter") ?? NullLogger.Instance));
-        services.TryAddSingleton(provider => new MessageSender(
+        services.TryAddScoped(provider => new MessageSender(
             provider.GetRequiredService<Router>(), provider.GetRequiredService<ScopeRouter>()));
         services.TryAddSingleton(provider => new MessageCatalog(provider.GetService<TypesOf>()));
         services.TryAddScoped<ScopeContext>();

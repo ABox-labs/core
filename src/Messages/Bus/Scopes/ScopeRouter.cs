@@ -35,7 +35,7 @@ internal sealed class ScopeRouter(ILogger logger)
         {
             targets = joined;
         }
-        foreach(MessageBus target in targets.Where(t => t != origin))
+        foreach(MessageBus target in targets.Where(t => t != origin && t.Group == origin.Group))
         {
             _ = RunInAsync(run, target);
         }
@@ -46,12 +46,12 @@ internal sealed class ScopeRouter(ILogger logger)
         string message = run.Message.GetType().Name;
         try
         {
-            Envelope envelope = await run.RunInAsync(target).ConfigureAwait(false);
-            if(envelope.Exception is { } thrown)
+            Envelope? envelope = await target.RunFromAsync(run).ConfigureAwait(false);
+            if(envelope?.Exception is { } thrown)
             {
                 logger.LogWarning(thrown, "The run of {Message} in another scope threw.", message);
             }
-            else if(envelope.Error is { } error)
+            else if(envelope?.Error is { } error)
             {
                 logger.LogWarning(
                     "The run of {Message} in another scope gave {Code}: {Text}", message, error.Code, error.Message);

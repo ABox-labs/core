@@ -16,7 +16,13 @@ internal sealed class Router
     internal Router(IServiceProvider services, IEnumerable<PipelineDefinition> definitions, PipelineDefaults defaults)
     {
         this.defaults = defaults;
-        List<PipelineDefinition> all = [.. definitions.Select(WithDefaults)];
+        List<PipelineDefinition> all = [];
+        foreach(PipelineDefinition definition in definitions)
+        {
+            PipelineDefinition.CheckMessage(definition);
+            PipelineDefinition.CheckTarget(definition, all);
+            all.Add(WithDefaults(definition));
+        }
         Pipelines = [.. all.Select(definition => new Pipeline(definition, services))];
         Fallback = new Pipeline(WithDefaults(defaults.Fallback()), services);
         List<Type> listed = [.. all.SelectMany(definition => definition.Handlers)];
@@ -32,6 +38,16 @@ internal sealed class Router
     internal Route RouteOf(Type message)
     {
         return routes.GetOrAdd(message, type => Route.Of(type, handlers, OwnerOf, Pipelines, Fallback));
+    }
+
+    internal int PositionOf(Pipeline pipeline)
+    {
+        return Pipelines.TakeWhile(p => p != pipeline).Count();
+    }
+
+    internal RouteStep? StepAt(int position, Type message)
+    {
+        return RouteOf(message).Steps.FirstOrDefault(step => PositionOf(step.Pipeline) == position);
     }
 
     internal Pipeline OwnerOf(HandlerMatch handler)
