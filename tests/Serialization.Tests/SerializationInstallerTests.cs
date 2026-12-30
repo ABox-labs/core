@@ -17,7 +17,7 @@ public sealed class SerializationInstallerTests
     {
         ISerializer serializer = Serializer(new CompositionRoot().Install<TestsInstaller>().Install<SerializationInstaller>());
 
-        Result<IMessage> message = serializer.FromJson<IMessage>(new Serialized("till/pay", null));
+        Result<IMessage> message = serializer.FromJson<IMessage>(new Serialized("tests/pay", null));
 
         Assert.That(message.Value, Is.EqualTo(new SerializerTests.PayMessage()));
     }

@@ -4,7 +4,6 @@ using ABox.Messages.Messages;
 using Messages.Tests.Catalog.SameKey;
 using Messages.Tests.Catalog.Shop;
 using Messages.Tests.Catalog.StoredEffect;
-using Messages.Tests.Catalog.StoredKey;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Messages.Tests.Catalog;
@@ -19,7 +18,7 @@ public sealed class MessageCatalogTests
         Assert.That(CatalogOf(bus).All, Is.EquivalentTo(new[]
         {
             new MessageEntry("shop/buy-item", Effect.Write, typeof(BuyItemCommand), typeof(int), true),
-            new MessageEntry("stock/list", Effect.Read, typeof(ListStockCommand), typeof(int), false),
+            new MessageEntry("shop/list-stock", Effect.Read, typeof(ListStockCommand), typeof(int), false),
             new MessageEntry("shop/stock-changed", Effect.Write, typeof(StockChangedMessage), null, true),
         }));
     }
@@ -39,7 +38,7 @@ public sealed class MessageCatalogTests
     {
         await using TestBus bus = TestBus.Start(new ShopModule());
 
-        Result<MessageEntry> found = CatalogOf(bus).Find("Stock/List");
+        Result<MessageEntry> found = CatalogOf(bus).Find("Shop/List-Stock");
 
         Assert.That(found.Value.Message, Is.EqualTo(typeof(ListStockCommand)));
     }
@@ -53,7 +52,7 @@ public sealed class MessageCatalogTests
 
         Assert.That(found.Error, Is.EqualTo(new Error(
             "message.not_found",
-            "No message has the key 'shop/sell'. The keys are: shop/buy-item, shop/stock-changed, stock/list.")));
+            "No message has the key 'shop/sell'. The keys are: shop/buy-item, shop/list-stock, shop/stock-changed.")));
     }
 
     [Test]
@@ -64,16 +63,6 @@ public sealed class MessageCatalogTests
         InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => CatalogOf(bus));
 
         Assert.That(error!.Message, Does.StartWith("Two messages have the key 'same-key/ring'"));
-    }
-
-    [Test]
-    public async Task A_key_that_depends_on_the_data_throws()
-    {
-        await using TestBus bus = TestBus.Start(new StoredKeyModule());
-
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => CatalogOf(bus));
-
-        Assert.That(error!.Message, Does.StartWith($"The Key of {typeof(Named).FullName} depends on the data of the message"));
     }
 
     [Test]

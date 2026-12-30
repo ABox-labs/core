@@ -21,7 +21,7 @@ public sealed class MessageCatalog
             {
                 throw new InvalidOperationException(
                     $"Two messages have the key '{entry.Key}': {other.Message.FullName} and {entry.Message.FullName}. "
-                    + $"Override {nameof(IMessage.Key)} in one of them.");
+                    + $"Rename one of them, or replace the service {nameof(MessageKeys)}.");
             }
             byKey[entry.Key] = entry;
         }
@@ -47,6 +47,6 @@ public sealed class MessageCatalog
     {
         IMessage empty = EmptyMessage.Of(message);
         bool hasHandler = handled.Exists(type => MessageTypes.Reaches(message, type));
-        return new(keys.Of(empty), empty.Effect, message, MessageResponses.ResponseOf(message), hasHandler);
+        return new(keys.Of(message), empty.Effect, message, MessageResponses.ResponseOf(message), hasHandler);
     }
 }

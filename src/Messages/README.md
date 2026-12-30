@@ -84,29 +84,28 @@ public sealed record CountStock: Message<int>;
 
 A type that cannot use these base records implements `IMessage` or `ICommand`.
 
-### Key and effect
+### Effect
 
-Hosts and mappers use the key and the effect. Override them if the defaults are not correct.
+Hosts and mappers use the effect of a message. Override it if the default is not correct.
 
 ```csharp
 public sealed record ListStock: Command<int>
 {
-    public override string Key => "stock/list";
-
     public override Effect Effect => Effect.Read;
 }
 ```
 
-- The default key is `group/name`, for example `shop/buy` for `Shop.Buy`. The group is the last part of the namespace. The name has no `Command` or `Message` at its end.
 - The default effect is `Write`.
-- A `Message` or `Command` that does not override `Key` has the value `null` there. To read the key, use the key service or the catalog.
-- A type that implements `IMessage` or `ICommand` directly must give its own key.
-- Both must be fixed values. If one depends on the data of the message, the catalog throws an error.
-- A message cannot have its own data with the name `Key` or `Effect`. The JSON of a message contains the effect. It contains the key only if the message overrides it.
+- It must be a fixed value. If it depends on the data of the message, the catalog throws an error.
+- A message cannot have its own data with the name `Effect`. The JSON of a message contains the effect.
 
-### Key service
+### Keys
 
-`MessageKeys` is a service that makes the default keys. To change them for the full app, derive from it and register it in an installer:
+The service `MessageKeys` makes the key of each message from its type. A message does not contain its key.
+
+The default key is `group/name`, for example `shop/buy` for `Shop.Buy`. The group is the last part of the namespace. The name has no `Command` or `Message` at its end.
+
+To change the keys of the full app, derive from it and register it in an installer:
 
 ```csharp
 public sealed class FeatureKeys: MessageKeys
@@ -123,14 +122,13 @@ services.AddSingleton<MessageKeys, FeatureKeys>();
 ```
 
 - `Shop.Features.Tasks.Slices.Create.CreateCommand` now has the key `tasks/create`, not `create/create`.
-- An override of `Key` in a message is stronger than the service.
 - The service makes the key of each message type one time.
-- If more than one key service is registered, the app uses the last one.
+- If more than one `MessageKeys` is registered, the app uses the last one.
 
 `MessageKeys.Of` gives the key of a message:
 
 ```csharp
-string key = keys.Of(message);
+string key = keys.Of(typeof(Buy));
 ```
 
 ### Message catalog
@@ -185,7 +183,7 @@ public sealed class LogEachMessage(MessageKeys keys): AfterHook<IMessage>
 
     public override Task AfterAsync(IEnvelope<IMessage> envelope, IMessageResult outcome)
     {
-        Console.WriteLine($"{keys.Of(envelope.Message)}: {outcome.IsSuccess}");
+        Console.WriteLine($"{keys.Of(envelope.Message.GetType())}: {outcome.IsSuccess}");
         return Task.CompletedTask;
     }
 }

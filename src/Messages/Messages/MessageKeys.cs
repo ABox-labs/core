@@ -8,9 +8,9 @@ public class MessageKeys
 
     private readonly ConcurrentDictionary<Type, string> keys = new();
 
-    public string Of(IMessage message)
+    public string Of(Type message)
     {
-        return (message ?? throw new ArgumentNullException(nameof(message))).Key ?? keys.GetOrAdd(message.GetType(), KeyOf);
+        return keys.GetOrAdd(message ?? throw new ArgumentNullException(nameof(message)), KeyOf);
     }
 
     public static string NameOf(string key)

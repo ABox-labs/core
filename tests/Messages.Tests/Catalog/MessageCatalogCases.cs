@@ -11,8 +11,6 @@ namespace Messages.Tests.Catalog.Shop
 
     public sealed record ListStockCommand: Command<int>
     {
-        public override string Key => "stock/list";
-
         public override Effect Effect => Effect.Read;
     }
 
@@ -42,16 +40,6 @@ namespace Messages.Tests.Catalog.SameKey
     public sealed record RingCommand: Command<int>;
 
     public sealed record RingMessage: Message;
-}
-
-namespace Messages.Tests.Catalog.StoredKey
-{
-    public sealed class StoredKeyModule: Module;
-
-    public sealed record Named(string Text): Message
-    {
-        public override string Key => Text.ToLowerInvariant();
-    }
 }
 
 namespace Messages.Tests.Catalog.StoredEffect

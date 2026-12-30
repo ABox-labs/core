@@ -40,21 +40,3 @@ namespace Messages.Tests.Catalog.Keys.Features.Tasks.Slices.Create
 {
     public sealed record CreateCommand: Command<int>;
 }
-
-namespace Messages.Tests.Catalog.Keys.Features.Tasks.Slices.Remove
-{
-    public sealed record RemoveCommand: Command<int>
-    {
-        public override string Key => "tasks/delete";
-    }
-}
-
-namespace Messages.Tests.Catalog.StoredNullKey
-{
-    public sealed class StoredNullKeyModule: Module;
-
-    public sealed record Titled(string Text): Message
-    {
-        public override string Key => Text;
-    }
-}
