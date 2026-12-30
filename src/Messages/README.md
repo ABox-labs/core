@@ -99,36 +99,39 @@ public sealed record ListStock: Command<int>
 
 - The default key is `group/name`, for example `shop/buy` for `Shop.Buy`. The group is the last part of the namespace. The name has no `Command` or `Message` at its end.
 - The default effect is `Write`.
+- A `Message` or `Command` that does not override `Key` has the value `null` there. To read the key, use the key service or the catalog.
+- A type that implements `IMessage` or `ICommand` directly must give its own key.
 - Both must be fixed values. If one depends on the data of the message, the catalog throws an error.
-- A message cannot have its own data with the name `Key` or `Effect`. The JSON of a message contains the two values.
+- A message cannot have its own data with the name `Key` or `Effect`. The JSON of a message contains the effect. It contains the key only if the message overrides it.
 
-### Key rule
+### Key service
 
-A key rule replaces the default key of all messages in one assembly. An app or a library makes the rule as an attribute:
+`MessageKeys` is a service that makes the default keys. To change them for the full app, derive from it and register it in an installer:
 
 ```csharp
-public sealed class FeatureKeysAttribute: KeyRuleAttribute
+public sealed class FeatureKeys: MessageKeys
 {
-    public override string KeyOf(Type message, string defaultKey)
+    protected override string KeyOf(Type message)
     {
         return message.Namespace?.Split('.') is [_, "Features", var feature, ..]
-            ? $"{KebabCase.Of(feature)}/{MessageKeys.NameOf(defaultKey)}"
-            : defaultKey;
+            ? $"{KebabCase.Of(feature)}/{NameOf(message)}"
+            : base.KeyOf(message);
     }
 }
-```
 
-The assembly that contains the messages selects the rule:
-
-```csharp
-[assembly: FeatureKeys]
+services.AddSingleton<MessageKeys, FeatureKeys>();
 ```
 
 - `Shop.Features.Tasks.Slices.Create.CreateCommand` now has the key `tasks/create`, not `create/create`.
-- An override of `Key` is stronger than the rule.
-- The rule applies only to its assembly, so an app does not change the keys of a library.
-- An assembly can have only one rule.
-- Do not call `MessageKeys.Of` in a rule for the same message. It calls the rule again, without end.
+- An override of `Key` in a message is stronger than the service.
+- The service makes the key of each message type one time.
+- If more than one key service is registered, the app uses the last one.
+
+`MessageKeys.Of` gives the key of a message:
+
+```csharp
+string key = keys.Of(message);
+```
 
 ### Message catalog
 
@@ -176,13 +179,13 @@ public sealed class LimitCount: BeforeHook<Buy>
     }
 }
 
-public sealed class LogEachMessage: AfterHook<IMessage>
+public sealed class LogEachMessage(MessageKeys keys): AfterHook<IMessage>
 {
     public override TriggerScope? Scope => TriggerScope.EachMessage;
 
     public override Task AfterAsync(IEnvelope<IMessage> envelope, IMessageResult outcome)
     {
-        Console.WriteLine($"{envelope.Message.Key}: {outcome.IsSuccess}");
+        Console.WriteLine($"{keys.Of(envelope.Message)}: {outcome.IsSuccess}");
         return Task.CompletedTask;
     }
 }

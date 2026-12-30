@@ -1,17 +1,16 @@
 using System.Collections.Concurrent;
-using System.Reflection;
 
 namespace ABox.Messages.Messages;
 
-public static class MessageKeys
+public class MessageKeys
 {
     private const char Separator = '/';
 
-    private static readonly ConcurrentDictionary<Type, string> keys = new();
+    private readonly ConcurrentDictionary<Type, string> keys = new();
 
-    public static string Of(Type message)
+    public string Of(IMessage message)
     {
-        return keys.GetOrAdd(message ?? throw new ArgumentNullException(nameof(message)), Make);
+        return (message ?? throw new ArgumentNullException(nameof(message))).Key ?? keys.GetOrAdd(message.GetType(), KeyOf);
     }
 
     public static string NameOf(string key)
@@ -19,27 +18,18 @@ public static class MessageKeys
         return key.Substring(key.LastIndexOf(Separator) + 1);
     }
 
-    private static string Make(Type message)
+    protected virtual string KeyOf(Type message)
     {
-        string defaultKey = DefaultOf(message);
-        return message.Assembly.GetCustomAttribute<KeyRuleAttribute>() is { } rule
-            ? rule.KeyOf(message, defaultKey)
-            : defaultKey;
-    }
-
-    private static string DefaultOf(Type message)
-    {
-        string name = KebabCase.Of(WithoutKind(message));
         return message.Namespace is { Length: > 0 } space
-            ? $"{KebabCase.Of(space.Substring(space.LastIndexOf('.') + 1))}{Separator}{name}"
-            : name;
+            ? $"{KebabCase.Of(space.Substring(space.LastIndexOf('.') + 1))}{Separator}{NameOf(message)}"
+            : NameOf(message);
     }
 
-    private static string WithoutKind(Type message)
+    protected static string NameOf(Type message)
     {
         string kind = typeof(ICommand).IsAssignableFrom(message) ? "Command" : nameof(Message);
-        return message.Name.Length > kind.Length && message.Name.EndsWith(kind, StringComparison.Ordinal)
+        return KebabCase.Of(message.Name.Length > kind.Length && message.Name.EndsWith(kind, StringComparison.Ordinal)
             ? message.Name.Substring(0, message.Name.Length - kind.Length)
-            : message.Name;
+            : message.Name);
     }
 }

@@ -2,7 +2,7 @@ namespace ABox.Messages.Messages;
 
 public interface IMessage
 {
-    string Key { get; }
+    string? Key { get; }
 
     Effect Effect { get; }
 }

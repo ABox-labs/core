@@ -44,8 +44,3 @@ public sealed class MessageHooksModule: Module
 {
     public override Type Root => typeof(MessageHooks.RecordEachMessage);
 }
-
-public sealed class KeyRulesModule: Module
-{
-    public override Type Root => typeof(KeyRules.FeatureKeysAttribute);
-}

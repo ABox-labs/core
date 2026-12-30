@@ -97,7 +97,7 @@ serializer.FromJson<IShape>(new Serialized("geometry/round", """{ "radius": 2 }"
 
 ### Messages
 
-A message uses the key of the message catalog, and the last part of that key. To change it, override `Key` in the message. The static `Group` and `Name` have no effect. The [README of ABox.Messages](https://github.com/ABox-labs/core/blob/main/src/Messages/README.md) gives the key rules.
+A message uses the key of the message catalog, and the last part of that key. To change it, override `Key` in the message, or replace the key service `MessageKeys`. The static `Group` and `Name` have no effect. The [README of ABox.Messages](https://github.com/ABox-labs/core/blob/main/src/Messages/README.md) gives the key rules.
 
 A key finds only the messages that have a handler.
 

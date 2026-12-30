@@ -9,7 +9,7 @@ internal static class EmptyMessage
     internal static IMessage Of(Type message)
     {
         IMessage empty = (IMessage)FormatterServices.GetUninitializedObject(message);
-        if(IsStored(message, nameof(IMessage.Key)) || !HasKey(empty))
+        if(IsStored(message, nameof(IMessage.Key)) || !HasFixedKey(message, empty))
         {
             throw NotFixed(message, nameof(IMessage.Key));
         }
@@ -20,11 +20,13 @@ internal static class EmptyMessage
         return empty;
     }
 
-    private static bool HasKey(IMessage empty)
+    private static bool HasFixedKey(Type message, IMessage empty)
     {
         try
         {
-            return !string.IsNullOrEmpty(empty.Key);
+            return empty.Key is { } key
+                ? key.Length > 0
+                : message.GetProperty(nameof(IMessage.Key))?.DeclaringType == typeof(Message);
         }
         catch(NullReferenceException)
         {

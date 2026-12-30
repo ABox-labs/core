@@ -94,7 +94,9 @@ public static class MessagesServiceCollectionExtensions
         services.TryAddScoped(provider => new Router(
             provider, provider.GetServices<PipelineDefinition>(), provider.GetRequiredService<PipelineDefaults>()));
         services.TryAddScoped(provider => new MessageSender(provider.GetRequiredService<Router>()));
-        services.TryAddSingleton(provider => new MessageCatalog(provider.GetService<TypesOf>()));
+        services.TryAddSingleton<MessageKeys>();
+        services.TryAddSingleton(provider => new MessageCatalog(
+            provider.GetService<TypesOf>(), provider.GetRequiredService<MessageKeys>()));
         services.TryAddScoped<ScopeContext>();
         services.TryAddScoped(provider => new MessageBus(
             provider,
