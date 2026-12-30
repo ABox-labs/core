@@ -1,25 +1,21 @@
 using ABox.Messages.Bus.Scopes;
-using ABox.Messages.Envelopes;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Messages;
 
 namespace ABox.Messages.Bus;
 
-public sealed class MessageBus: IBus, IDisposable
+public sealed class MessageBus: IBus
 {
     private readonly object gate = new();
     private readonly IServiceProvider services;
     private readonly MessageSender sender;
-    private readonly ScopeRouter scopes;
     private readonly ScopeContext context;
-    private Task routed = Task.CompletedTask;
     private PostedMessage[] posts = [];
 
-    internal MessageBus(IServiceProvider services, MessageSender sender, ScopeRouter scopes, ScopeContext context)
+    internal MessageBus(IServiceProvider services, MessageSender sender, ScopeContext context)
     {
         this.services = services;
         this.sender = sender;
-        this.scopes = scopes;
         this.context = context;
     }
 
@@ -50,42 +46,6 @@ public sealed class MessageBus: IBus, IDisposable
             throw new ArgumentNullException(nameof(message));
         }
         return OnContext(() => sender.SendObjectAsync(message, this, ct));
-    }
-
-    public void Dispose()
-    {
-        scopes.Leave(this);
-    }
-
-    internal string? User { get; private set; }
-
-    internal Task<Envelope> RunFromAsync(ScopeRun run)
-    {
-        return InOwnContext(() => sender.RunFromAsync(run, this));
-    }
-
-    internal void Join(string user)
-    {
-        User = user;
-        scopes.Join(this);
-    }
-
-    private Task<TResult> InOwnContext<TResult>(Func<Task<TResult>> run)
-    {
-        SynchronizationContext? target = context.Context;
-        if(target is null)
-        {
-            lock(gate)
-            {
-                Task<TResult> next = routed
-                    .ContinueWith(
-                        _ => run(), CancellationToken.None, TaskContinuationOptions.DenyChildAttach, TaskScheduler.Default)
-                    .Unwrap();
-                routed = next;
-                return next;
-            }
-        }
-        return Post(target, run);
     }
 
     public void CancelPosts()

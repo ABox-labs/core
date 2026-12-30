@@ -1,6 +1,5 @@
 using ABox.Messages;
 using ABox.Messages.Bus;
-using ABox.Messages.Bus.Scopes;
 using ABox.Messages.Envelopes;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Messages;
@@ -51,78 +50,21 @@ public sealed class ScopedPipelineTests
         Assert.That(Lines(services), Is.EqualTo(new[] { "run:a:1", "react:a", "dispose:a" }));
     }
 
-    [Test]
-    public async Task AcrossScopes_uses_the_runner_of_the_other_scope()
-    {
-        await using ServiceProvider services = Services(new PipelineBuilder<Tick>().Runner<CountRunner>().AcrossScopes());
-        using IServiceScope a = Scope(services, "a", "ann");
-        using IServiceScope b = Scope(services, "b", "ann");
-
-        await Send(a);
-        await services.GetRequiredService<Reactions>().WaitAsync(2);
-
-        Assert.That(Lines(services), Is.EqualTo(new[] { "run:a:1", "react:a", "run:b:1", "react:b" }));
-    }
-
-    [Test]
-    public async Task AcrossScopes_reaches_only_the_scopes_of_the_user_of_the_sender()
-    {
-        await using ServiceProvider services = Services(new PipelineBuilder<Tick>().AcrossScopes());
-        using IServiceScope sender = Scope(services, "sender", "ann");
-        using IServiceScope tab = Scope(services, "tab", "ann");
-        using IServiceScope other = Scope(services, "other", "bob");
-
-        await Send(sender);
-        await services.GetRequiredService<Reactions>().WaitAsync(2);
-        await Task.Delay(100);
-
-        Assert.That(Lines(services), Is.EqualTo(new[] { "react:sender", "react:tab" }));
-    }
-
-    [Test]
-    public async Task AcrossScopes_reaches_no_other_scope_if_the_sender_did_not_join()
-    {
-        await using ServiceProvider services = Services(new PipelineBuilder<Tick>().AcrossScopes());
-        using IServiceScope sender = Scope(services, "sender");
-        using IServiceScope joined = Scope(services, "joined", "ann");
-        using IServiceScope single = Scope(services, "single");
-
-        await Send(sender);
-        await Task.Delay(100);
-
-        Assert.That(Lines(services), Is.EqualTo(new[] { "react:sender" }));
-    }
-
-    [TestCase("")]
-    [TestCase(null)]
-    public async Task JoinRouter_with_no_user_fails(string? user)
-    {
-        await using ServiceProvider services = Services(new PipelineBuilder<Tick>());
-        using IServiceScope scope = Scope(services, "a");
-
-        Assert.That(() => scope.ServiceProvider.JoinRouter(user!), Throws.ArgumentException);
-    }
-
     private static ServiceProvider Services(PipelineBuilder pipeline, Action<IServiceCollection>? more = null)
     {
         IServiceCollection services = new ServiceCollection()
             .AddTypeScan(Module.ScopeOf(new ScopedPipelineModule()))
             .AddSingleton<Lines>()
-            .AddSingleton<Reactions>()
             .AddScoped<ScopeName>()
             .AddPipeline(pipeline);
         more?.Invoke(services);
         return services.BuildServiceProvider(validateScopes: true);
     }
 
-    private static IServiceScope Scope(IServiceProvider services, string name, string? user = null)
+    private static IServiceScope Scope(IServiceProvider services, string name)
     {
         IServiceScope scope = services.CreateScope();
         scope.ServiceProvider.GetRequiredService<ScopeName>().Name = name;
-        if(user is not null)
-        {
-            scope.ServiceProvider.JoinRouter(user);
-        }
         return scope;
     }
 
@@ -142,24 +84,6 @@ public sealed class ScopedPipelineModule: Module;
 public sealed class ScopeName
 {
     public string Name { get; set; } = "";
-}
-
-public sealed class Reactions
-{
-    private readonly SemaphoreSlim done = new(0);
-
-    public void Add()
-    {
-        done.Release();
-    }
-
-    public async Task WaitAsync(int count)
-    {
-        for(int i = 0; i < count; i++)
-        {
-            Assert.That(await done.WaitAsync(TimeSpan.FromSeconds(5)), Is.True);
-        }
-    }
 }
 
 public sealed class CountRunner(Lines lines, ScopeName scope): IRunner, IDisposable
@@ -188,12 +112,11 @@ public sealed class BusRunner(IBus bus): IRunner
 
 public sealed record Tick: Message;
 
-public sealed class TickReaction(Lines lines, ScopeName scope, Reactions reactions): Reaction<Tick>
+public sealed class TickReaction(Lines lines, ScopeName scope): Reaction<Tick>
 {
     public override Task<Result> HandleAsync(IEnvelope<Tick> envelope)
     {
         lines.Add($"react:{scope.Name}");
-        reactions.Add();
         return Task.FromResult(Result.Success);
     }
 }

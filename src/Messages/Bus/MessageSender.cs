@@ -3,7 +3,6 @@ using System.Reflection;
 using ABox.Messages.Behaviours;
 using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Bus.Routes;
-using ABox.Messages.Bus.Scopes;
 using ABox.Messages.Envelopes;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Messages;
@@ -11,7 +10,7 @@ using ABox.Messages.Pipelines.Stages;
 
 namespace ABox.Messages.Bus;
 
-internal sealed class MessageSender(Router router, ScopeRouter scopes)
+internal sealed class MessageSender(Router router)
 {
     private static readonly MethodInfo typed = typeof(MessageSender).GetMethod(nameof(SendTypedAsync), BindingFlags.NonPublic | BindingFlags.Instance)!;
 
@@ -93,7 +92,7 @@ internal sealed class MessageSender(Router router, ScopeRouter scopes)
                 envelope.Stage = EnvelopeStage.BeforeHooks;
                 if(await PipelineRun.BeforeAsync(each.BeforeHooks, envelope))
                 {
-                    await RunStepsAsync(route, envelope, bus);
+                    await RunStepsAsync(route, envelope);
                 }
             }
         }
@@ -113,23 +112,11 @@ internal sealed class MessageSender(Router router, ScopeRouter scopes)
         return envelope;
     }
 
-    internal async Task<Envelope> RunFromAsync(ScopeRun run, MessageBus bus)
+    private async Task RunStepsAsync(Route route, Envelope envelope)
     {
-        RouteStep step = router.RouteOf(run.Sent).Steps[run.Step];
-        return await step.Pipeline.RunAsync(run.Message, bus.Services, CancellationToken.None, step.Handlers, step.Responder);
-    }
-
-    private async Task RunStepsAsync(Route route, Envelope envelope, MessageBus bus)
-    {
-        for(int i = 0; i < route.Steps.Count; i++)
+        foreach(RouteStep step in route.Steps)
         {
-            RouteStep step = route.Steps[i];
             await step.Pipeline.RunAsync(envelope, step.Handlers, step.Responder, false);
-            if(step.Pipeline.Definition.AcrossScopes)
-            {
-                object message = step.Pipeline.Definition.FromOriginal ? envelope.OriginalMessage : envelope.Message;
-                scopes.Route(new ScopeRun(envelope.OriginalMessage.GetType(), i, message), bus);
-            }
             if(step.Responder is not null)
             {
                 envelope.KeepResponse(EnvelopeResults.OutcomeOf(envelope));

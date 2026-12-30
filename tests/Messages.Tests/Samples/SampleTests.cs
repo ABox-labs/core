@@ -77,7 +77,7 @@ public sealed class SampleTests
 
     private static PipelineBuilder Views()
     {
-        return new PipelineBuilder<IGoldChange>().Where<IBehaviour, IView>().AcrossScopes();
+        return new PipelineBuilder<IGoldChange>().Where<IBehaviour, IView>();
     }
 }
 

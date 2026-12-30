@@ -15,7 +15,7 @@ bus.Send(message)
 - The type scan (`ABox.Types`) finds the handlers, validators and hooks. You do not register them.
 - A message with a response has one responder. All other handlers of the message are reactions.
 - If no pipeline of the app takes a handler, the default pipeline runs it, after the pipelines of the app.
-- Each scope has its own router, pipelines and runners.
+- Each scope has its own bus, pipelines and runners. A send reaches only the handlers of its scope.
 
 ## Folders
 
@@ -181,7 +181,6 @@ services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)).StopOnThrow(ThrowSt
 | `SetPriority` | Sets the order between pipelines |
 | `Runner` | Sets the code that starts the run |
 | `FromOriginal` | Starts from the message before the hooks |
-| `AcrossScopes` | Also runs in the other scopes of the same user |
 
 `AddDefaultPipeline` replaces the default pipeline, and `WithoutDefaultPipeline` removes it. If the default pipeline is removed, each handler of a message needs a pipeline. If one has none, the send gives the error `message.no_handler` and runs no handler.
 
@@ -216,15 +215,3 @@ public sealed class OneAtATime: IRunner, IDisposable
 services.AddScoped<OneAtATime>();
 services.AddPipeline(new PipelineBuilder<Buy>().Runner<OneAtATime>());
 ```
-
-### Other scopes
-
-A bus works for one user. If a user has more than one scope, for example one for each browser tab, a pipeline with `AcrossScopes()` runs in all of them. Each scope uses its own pipeline and runner.
-
-```csharp
-scope.ServiceProvider.JoinRouter(userId);
-```
-
-- Call it one time in each scope, also in a scope that only sends.
-- A scope that does not join gets no event of another scope, and its events stay in it.
-- An app with one user can use a fixed name.
