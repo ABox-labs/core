@@ -14,7 +14,8 @@ bus.Send(message)
 
 - The type scan (`ABox.Types`) finds the handlers, validators and hooks. You do not register them.
 - A message with a response has one responder. All other handlers of the message are reactions.
-- If no pipeline of the app takes a handler, the default pipeline runs it.
+- If no pipeline of the app takes a handler, the default pipeline runs it, after the pipelines of the app.
+- Each scope has its own bus, pipelines and runners. A send reaches only the handlers of its scope.
 
 ## Folders
 
@@ -178,8 +179,39 @@ services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)).StopOnThrow(ThrowSt
 | `Scope` | Sets the default `Scope` of the validators and hooks |
 | `StopOnThrow` | Sets what an exception in a handler stops |
 | `SetPriority` | Sets the order between pipelines |
-| `Runner` | Replaces the code that starts the run |
+| `Runner` | Sets the code that starts the run |
 | `FromOriginal` | Starts from the message before the hooks |
-| `AcrossScopes` | Also runs in each scope that called `JoinRouter()` |
 
-`AddDefaultPipeline` replaces the default pipeline, and `WithoutDefaultPipeline` removes it.
+`AddDefaultPipeline` replaces the default pipeline, and `WithoutDefaultPipeline` removes it. If the default pipeline is removed, each handler of a message needs a pipeline. If one has none, the send gives the error `message.no_handler` and runs no handler.
+
+### Runners
+
+A runner starts the run of a pipeline, for example through a queue. Each scope makes its own runner at the first send, so the constructor can use scoped services. If the runner needs `Dispose`, register it as a scoped service.
+
+```csharp
+public sealed class OneAtATime: IRunner, IDisposable
+{
+    private readonly SemaphoreSlim gate = new(1);
+
+    public async Task RunAsync(Envelope envelope, Func<Envelope, Task> run)
+    {
+        await gate.WaitAsync();
+        try
+        {
+            await run(envelope);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    public void Dispose()
+    {
+        gate.Dispose();
+    }
+}
+
+services.AddScoped<OneAtATime>();
+services.AddPipeline(new PipelineBuilder<Buy>().Runner<OneAtATime>());
+```

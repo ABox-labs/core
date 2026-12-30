@@ -11,8 +11,6 @@ using ABox.Types;
 using ABox.Types.Scan;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ABox.Messages;
 
@@ -37,8 +35,7 @@ public static class MessagesServiceCollectionExtensions
             throw new InvalidOperationException(
                 $"Two pipelines are registered for {definition.Message.FullName} with the same filters, "
                 + "so each behaviour of one matches the other in the same way. "
-                + "Give the second pipeline a narrower message type, or other filters with Where or Filter. "
-                + "AcrossScopes() is not a filter.");
+                + "Give the second pipeline a narrower message type, or other filters with Where or Filter.");
         }
         services.AddSingleton(definition);
         services.AddBus();
@@ -94,18 +91,14 @@ public static class MessagesServiceCollectionExtensions
     public static IServiceCollection AddBus(this IServiceCollection services)
     {
         DefaultsOf(services);
-        services.TryAddSingleton(provider => new Router(
+        services.TryAddScoped(provider => new Router(
             provider, provider.GetServices<PipelineDefinition>(), provider.GetRequiredService<PipelineDefaults>()));
-        services.TryAddSingleton(provider => new ScopeRouter(
-            provider.GetService<ILoggerFactory>()?.CreateLogger("Messages.ScopeRouter") ?? NullLogger.Instance));
-        services.TryAddSingleton(provider => new MessageSender(
-            provider.GetRequiredService<Router>(), provider.GetRequiredService<ScopeRouter>()));
+        services.TryAddScoped(provider => new MessageSender(provider.GetRequiredService<Router>()));
         services.TryAddSingleton(provider => new MessageCatalog(provider.GetService<TypesOf>()));
         services.TryAddScoped<ScopeContext>();
         services.TryAddScoped(provider => new MessageBus(
             provider,
             provider.GetRequiredService<MessageSender>(),
-            provider.GetRequiredService<ScopeRouter>(),
             provider.GetRequiredService<ScopeContext>()));
         services.TryAddScoped<IBus>(provider => provider.GetRequiredService<MessageBus>());
         if(services.Any(d => !d.IsKeyedService && d.ImplementationInstance is TypesOf))

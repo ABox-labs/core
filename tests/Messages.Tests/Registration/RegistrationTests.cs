@@ -178,17 +178,6 @@ public sealed class RegistrationTests
     }
 
     [Test]
-    public void G4_across_scopes_is_not_a_filter()
-    {
-        InvalidOperationException? error = Assert.Throws<InvalidOperationException>(() => TestBus.Start(
-            new G1Module(), new PipelineBuilder<Sorted>(), new PipelineBuilder<Sorted>().AcrossScopes()));
-
-        Assert.That(error!.Message, Does.StartWith(
-            "Two pipelines are registered for Messages.Tests.Registration.G1.Sorted with the same filters")
-            .And.EndWith("AcrossScopes() is not a filter."));
-    }
-
-    [Test]
     public async Task G5_the_default_pipeline_runs_a_handler_that_no_other_pipeline_takes()
     {
         await using TestBus bus = TestBus.Start(

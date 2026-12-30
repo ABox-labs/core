@@ -17,7 +17,7 @@ namespace ABox.Messages.Pipelines;
 public sealed class Pipeline
 {
     private readonly IServiceProvider services;
-    private readonly IRunner runner;
+    private readonly Lazy<IRunner> runner;
     private readonly TypesOf? types;
     private readonly ConcurrentDictionary<Type, MessageStages> stages = new();
     private readonly ConcurrentDictionary<HandlerMatch, IHandleCall> calls = new();
@@ -30,7 +30,7 @@ public sealed class Pipeline
         Definition = definition;
         this.services = services;
         types = services.GetService<TypesOf>();
-        runner = CreateRunner(definition, services);
+        runner = new Lazy<IRunner>(() => CreateRunner(definition, services));
     }
 
     internal PipelineDefinition Definition { get; }
@@ -111,7 +111,7 @@ public sealed class Pipeline
             envelope.RestoreOriginal();
         }
         PipelineRun run = new PipelineRun(this, handlers, responder, alone);
-        await runner.RunAsync(envelope, run.ExecuteAsync);
+        await runner.Value.RunAsync(envelope, run.ExecuteAsync);
     }
 
     internal MessageStages StagesOf(Type message)
@@ -140,7 +140,7 @@ public sealed class Pipeline
     {
         try
         {
-            return (IRunner)ActivatorUtilities.CreateInstance(services, definition.Runner);
+            return (IRunner)ActivatorUtilities.GetServiceOrCreateInstance(services, definition.Runner);
         }
         catch(InvalidOperationException e)
         {
