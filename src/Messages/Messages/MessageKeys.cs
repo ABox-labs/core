@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Reflection;
 
 namespace ABox.Messages.Messages;
 
@@ -19,6 +20,14 @@ public static class MessageKeys
     }
 
     private static string Make(Type message)
+    {
+        string defaultKey = DefaultOf(message);
+        return message.Assembly.GetCustomAttribute<KeyRuleAttribute>() is { } rule
+            ? rule.KeyOf(message, defaultKey)
+            : defaultKey;
+    }
+
+    private static string DefaultOf(Type message)
     {
         string name = KebabCase.Of(WithoutKind(message));
         return message.Namespace is { Length: > 0 } space

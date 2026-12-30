@@ -102,6 +102,34 @@ public sealed record ListStock: Command<int>
 - Both must be fixed values. If one depends on the data of the message, the catalog throws an error.
 - A message cannot have its own data with the name `Key` or `Effect`. The JSON of a message contains the two values.
 
+### Key rule
+
+A key rule replaces the default key of all messages in one assembly. An app or a library makes the rule as an attribute:
+
+```csharp
+public sealed class FeatureKeysAttribute: KeyRuleAttribute
+{
+    public override string KeyOf(Type message, string defaultKey)
+    {
+        return message.Namespace?.Split('.') is [_, "Features", var feature, ..]
+            ? $"{KebabCase.Of(feature)}/{MessageKeys.NameOf(defaultKey)}"
+            : defaultKey;
+    }
+}
+```
+
+The assembly that contains the messages selects the rule:
+
+```csharp
+[assembly: FeatureKeys]
+```
+
+- `Shop.Features.Tasks.Slices.Create.CreateCommand` now has the key `tasks/create`, not `create/create`.
+- An override of `Key` is stronger than the rule.
+- The rule applies only to its assembly, so an app does not change the keys of a library.
+- An assembly can have only one rule.
+- Do not call `MessageKeys.Of` in a rule for the same message. It calls the rule again, without end.
+
 ### Message catalog
 
 `MessageCatalog` is a service. Each entry has the key, the effect, the message type, the response type and `HasHandler`.
