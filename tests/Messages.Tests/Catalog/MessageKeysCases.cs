@@ -40,3 +40,11 @@ namespace Messages.Tests.Catalog.Keys.Features.Tasks.Slices.Create
 {
     public sealed record CreateCommand: Command<int>;
 }
+
+namespace Messages.Tests.Catalog.Keys.Features.Tasks.Slices.Remove
+{
+    [MessageKey("tasks/delete")]
+    public record RemoveCommand: Command<int>;
+
+    public sealed record RemoveAllCommand: RemoveCommand;
+}

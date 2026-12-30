@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Reflection;
 
 namespace ABox.Messages.Messages;
 
@@ -10,12 +11,17 @@ public class MessageKeys
 
     public string Of(Type message)
     {
-        return keys.GetOrAdd(message ?? throw new ArgumentNullException(nameof(message)), KeyOf);
+        return keys.GetOrAdd(message ?? throw new ArgumentNullException(nameof(message)), Make);
     }
 
     public static string NameOf(string key)
     {
         return key.Substring(key.LastIndexOf(Separator) + 1);
+    }
+
+    private string Make(Type message)
+    {
+        return message.GetCustomAttribute<MessageKeyAttribute>(inherit: false)?.Key ?? KeyOf(message);
     }
 
     protected virtual string KeyOf(Type message)

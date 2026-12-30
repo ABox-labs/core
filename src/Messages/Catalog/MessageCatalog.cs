@@ -21,7 +21,7 @@ public sealed class MessageCatalog
             {
                 throw new InvalidOperationException(
                     $"Two messages have the key '{entry.Key}': {other.Message.FullName} and {entry.Message.FullName}. "
-                    + $"Rename one of them, or replace the service {nameof(MessageKeys)}.");
+                    + "Give one of them its own key with [MessageKey].");
             }
             byKey[entry.Key] = entry;
         }

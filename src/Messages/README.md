@@ -105,7 +105,14 @@ The service `MessageKeys` makes the key of each message from its type. A message
 
 The default key is `group/name`, for example `shop/buy` for `Shop.Buy`. The group is the last part of the namespace. The name has no `Command` or `Message` at its end.
 
-To change the keys of the full app, derive from it and register it in an installer:
+To change the key of one message, use `[MessageKey]`:
+
+```csharp
+[MessageKey("stock/list")]
+public sealed record ListStock: Command<int>;
+```
+
+To change the keys of the full app, derive from `MessageKeys` and register it in an installer:
 
 ```csharp
 public sealed class FeatureKeys: MessageKeys
@@ -122,6 +129,7 @@ services.AddSingleton<MessageKeys, FeatureKeys>();
 ```
 
 - `Shop.Features.Tasks.Slices.Create.CreateCommand` now has the key `tasks/create`, not `create/create`.
+- `[MessageKey]` is stronger than the service. A derived message does not inherit it.
 - The service makes the key of each message type one time.
 - If more than one `MessageKeys` is registered, the app uses the last one.
 

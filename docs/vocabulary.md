@@ -33,7 +33,7 @@ This document gives the one term for each concept of the core libraries. Read it
 | Message | The typed input of a handler |
 | Command | A message that a caller outside the app can send |
 | Key | The text name of a message or another type: `group/name` |
-| Key service | `MessageKeys`, which makes the key of each message from its type |
+| Key service | `MessageKeys`, which makes the key of each message from its type or its `[MessageKey]` |
 | Effect | What a message does to the data: read, write or delete |
 | Catalog | The list of all messages of an app, with their keys and effects |
 | Handler | A class that does the work of a message |

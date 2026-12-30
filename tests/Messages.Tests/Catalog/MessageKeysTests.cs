@@ -4,6 +4,7 @@ using ABox.Messages.Messages;
 using Messages.Tests.Catalog.Keys;
 using Messages.Tests.Catalog.Keys.Features.Notebook.Slices.Count;
 using Messages.Tests.Catalog.Keys.Features.Notebook.Slices.Create;
+using Messages.Tests.Catalog.Keys.Features.Tasks.Slices.Remove;
 using Microsoft.Extensions.DependencyInjection;
 using CreateTaskCommand = Messages.Tests.Catalog.Keys.Features.Tasks.Slices.Create.CreateCommand;
 
@@ -17,6 +18,8 @@ public sealed class MessageKeysTests
         new TestCaseData(typeof(CountMessage), "notebook/count").SetArgDisplayNames("Request"),
         new TestCaseData(typeof(CreatedMessage), "notebook/created").SetArgDisplayNames("Event"),
         new TestCaseData(typeof(StartedMessage), "keys/started").SetArgDisplayNames("Default key"),
+        new TestCaseData(typeof(RemoveCommand), "tasks/delete").SetArgDisplayNames("Attribute on the message"),
+        new TestCaseData(typeof(RemoveAllCommand), "tasks/remove-all").SetArgDisplayNames("Attribute on the base message"),
     ];
 
     [TestCaseSource(nameof(keys))]
