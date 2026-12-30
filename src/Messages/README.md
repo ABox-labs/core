@@ -31,7 +31,7 @@ Each folder is one concept. The base types are in the folder, and the details ar
 | `Bus/` | Sends a message on its route | `Routes/`, `Scopes/` |
 | `Catalog/` | The list of all messages | None |
 
-The root folder has `MessagesInstaller` and the setup methods for `IServiceCollection`.
+The root folder has `MessagesInstaller` and the pipeline methods for `IServiceCollection`.
 
 ## Start
 
@@ -49,7 +49,7 @@ public sealed class BuyHandler: Handler<Buy, Receipt>
 }
 ```
 
-An app that uses `ABox.Composition` needs no setup. `Detect()` finds `MessagesInstaller`, which adds the bus:
+An app that uses `ABox.Composition` needs no setup. `Detect()` finds `MessagesInstaller`, which adds all services of the library:
 
 ```csharp
 await using OwnedScope root = new CompositionRoot()
@@ -57,11 +57,11 @@ await using OwnedScope root = new CompositionRoot()
     .Build(new MicrosoftBridge());
 ```
 
-A host with its own `IServiceCollection` can call the setup methods:
+A host that does not use the root adds the type scan and the installer:
 
 ```csharp
 services.AddTypeScan(new TypeScope([typeof(Buy).Assembly], ["Shop"], []));
-services.AddBus();
+services.Install<MessagesInstaller>();
 ```
 
 ```csharp
@@ -203,7 +203,7 @@ public sealed class LogEachMessage(MessageKeys keys): AfterHook<IMessage>
 
 ### Pipelines
 
-Add a pipeline to give one type of message its own rules. In an installer, `services` is `context.Services`.
+Add a pipeline to give one type of message its own rules.
 
 ```csharp
 services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)).StopOnThrow(ThrowStop.Message));

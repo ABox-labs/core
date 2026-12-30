@@ -1,4 +1,5 @@
 using ABox.Composition;
+using ABox.Composition.Installers;
 using ABox.Composition.Microsoft;
 using ABox.Types.Scan;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,7 +40,7 @@ public sealed class DetectionTests
         CompositionRoot root = new CompositionRoot()
             .Detect(typeof(OrdersInstaller).Assembly)
             .Install<OrdersInstaller>()
-            .Configure(context => context.Install<OrdersInstaller>());
+            .Configure(services => services.Install<OrdersInstaller>());
 
         Assert.That(InstalledBy(root), Is.EqualTo(new[] { "OrdersInstaller" }));
     }
@@ -54,9 +55,17 @@ public sealed class DetectionTests
     [Test]
     public void An_installer_from_an_assembly_with_no_scan_gives_a_clear_error()
     {
-        CompositionRoot root = new CompositionRoot().Configure(context => context.Install<OrdersInstaller>());
+        CompositionRoot root = new CompositionRoot().Configure(services => services.Install<OrdersInstaller>());
 
         Assert.That(() => root.Build(new MicrosoftBridge()), Throws.InvalidOperationException.With.Message.StartsWith("The type scan does not read the assembly of Shop.Orders.OrdersInstaller."));
+    }
+
+    [Test]
+    public void A_service_collection_with_no_root_installs_each_installer_one_time()
+    {
+        IServiceCollection services = new ServiceCollection().Install<OrdersInstaller>().Install<OrdersInstaller>();
+
+        Assert.That(services.Count(service => service.IsKeyedService), Is.EqualTo(1));
     }
 
     private static IEnumerable<string> InstalledBy(CompositionRoot root)

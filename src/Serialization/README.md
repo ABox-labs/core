@@ -23,7 +23,7 @@ serializer.FromJson<IShape>(new Serialized("shop/square", content))
 | `Converters/` | `ISerializer`, the converters, and the input of one call | `Json/`: the JSON format |
 | `Keys/` | The keys of types that are not messages, and the errors | None |
 
-The root folder has `SerializationInstaller`, the setup method `AddSerializer`, and the short methods `FromJson` and `ToJson`.
+The root folder has `SerializationInstaller` and the short methods `FromJson` and `ToJson`.
 
 ## Start
 
@@ -35,20 +35,19 @@ public interface IShape;
 public sealed record Square(int Side): IShape;
 ```
 
-An app that uses `ABox.Composition` needs no setup. `Detect()` finds `SerializationInstaller`, which adds the serializer. Without `ABox.Composition`, add it to the services:
+An app that uses `ABox.Composition` needs no setup. `Detect()` finds `SerializationInstaller`, which adds the serializer. A host that does not use the root adds the type scan and the installer:
 
 ```csharp
 TypeScope scope = new([typeof(IShape).Assembly], ["Shop"], []);
 services.AddTypeScan(scope);
-services.AddBus();
-services.AddSerializer(new TypesOf(scope));
+services.Install<SerializationInstaller>();
 ```
 
 ```csharp
 Result<IShape> shape = serializer.FromJson<IShape>(new Serialized("shop/square", """{ "side": 2 }"""));
 ```
 
-`AddBus` comes from `ABox.Messages`. The serializer needs its message catalog.
+The installer also installs `MessagesInstaller`, because the serializer needs the message catalog.
 
 ## Features
 

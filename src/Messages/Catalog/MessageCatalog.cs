@@ -11,10 +11,10 @@ public sealed class MessageCatalog
 
     private readonly Dictionary<string, MessageEntry> byKey = new(StringComparer.OrdinalIgnoreCase);
 
-    internal MessageCatalog(TypesOf? types, MessageKeys keys)
+    internal MessageCatalog(TypesOf types, MessageKeys keys)
     {
-        List<Type> handled = types is null ? [] : [.. MessageTypes.HandledIn(types)];
-        All = types is null ? [] : [.. MessageTypes.MessagesIn(types).Select(message => EntryOf(message, handled, keys))];
+        List<Type> handled = [.. MessageTypes.HandledIn(types)];
+        All = [.. MessageTypes.MessagesIn(types).Select(message => EntryOf(message, handled, keys))];
         foreach(MessageEntry entry in All)
         {
             if(byKey.TryGetValue(entry.Key, out MessageEntry? other))

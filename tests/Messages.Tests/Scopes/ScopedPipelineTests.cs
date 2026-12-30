@@ -1,3 +1,4 @@
+using ABox.Composition.Installers;
 using ABox.Messages;
 using ABox.Messages.Bus;
 using ABox.Messages.Envelopes;
@@ -54,6 +55,7 @@ public sealed class ScopedPipelineTests
     {
         IServiceCollection services = new ServiceCollection()
             .AddTypeScan(Module.ScopeOf(new ScopedPipelineModule()))
+            .Install<MessagesInstaller>()
             .AddSingleton<Lines>()
             .AddScoped<ScopeName>()
             .AddPipeline(pipeline);

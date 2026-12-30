@@ -7,8 +7,8 @@ public sealed class AppPlugin: Installer
 {
     protected override int Order => -1;
 
-    protected override void Install(InstallContext context)
+    protected override void Install(IServiceCollection services)
     {
-        context.Services.AddKeyedSingleton("installer", nameof(AppPlugin));
+        services.AddKeyedSingleton("installer", nameof(AppPlugin));
     }
 }

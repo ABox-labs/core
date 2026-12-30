@@ -18,7 +18,7 @@ public sealed class MessagesInstallerTests
         ServiceCollection services = new ServiceCollection();
         new CompositionRoot()
             .Install<MessagesInstaller>()
-            .Configure(context => context.Services.AddPipeline(new PipelineBuilder<Doubled>().Handlers(typeof(DoubledHandler))))
+            .Configure(services => services.AddPipeline(new PipelineBuilder<Doubled>().Handlers(typeof(DoubledHandler))))
             .InstallTo(services);
         await using ServiceProvider provider = services.BuildServiceProvider();
         await using AsyncServiceScope scope = provider.CreateAsyncScope();

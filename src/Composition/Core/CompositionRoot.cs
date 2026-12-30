@@ -13,7 +13,7 @@ public class CompositionRoot
     private readonly HashSet<Assembly> apps = [];
     private readonly HashSet<Type> selected = [];
     private readonly HashSet<Type> excluded = [];
-    private readonly List<Action<InstallContext>> steps = [];
+    private readonly List<Action<IServiceCollection>> steps = [];
 
     public CompositionRoot Detect()
     {
@@ -49,7 +49,7 @@ public class CompositionRoot
         return this;
     }
 
-    public CompositionRoot Configure(Action<InstallContext> configure)
+    public CompositionRoot Configure(Action<IServiceCollection> configure)
     {
         steps.Add(configure ?? throw new ArgumentNullException(nameof(configure)));
         return this;
@@ -75,15 +75,16 @@ public class CompositionRoot
             throw new ArgumentNullException(nameof(services));
         }
         InstallPlan plan = new InstallPlan(apps, selected, [.. excluded]);
-        InstallContext context = new InstallContext(services, plan);
+        InstallRecord record = new InstallRecord(plan);
+        services.AddSingleton(record);
         services.AddTypeScan(plan.Scope());
         foreach(Installer installer in plan.Installers)
         {
-            context.Install(installer);
+            record.Install(installer, services);
         }
-        foreach(Action<InstallContext> step in steps)
+        foreach(Action<IServiceCollection> step in steps)
         {
-            step(context);
+            step(services);
         }
     }
 }

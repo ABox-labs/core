@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using ABox.Composition.Installers;
 using ABox.Messages;
 using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Bus;
@@ -109,6 +110,7 @@ public sealed class RunTests
     {
         return new ServiceCollection()
             .AddTypeScan(Module.ScopeOf(new RunModule()))
+            .Install<MessagesInstaller>()
             .AddSingleton<Lines>()
             .AddSingleton<SeenContext>()
             .AddScoped<ScopedProbe>()

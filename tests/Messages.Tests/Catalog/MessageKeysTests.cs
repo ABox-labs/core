@@ -1,3 +1,4 @@
+using ABox.Composition.Installers;
 using ABox.Messages;
 using ABox.Messages.Catalog;
 using ABox.Messages.Messages;
@@ -34,10 +35,10 @@ public sealed class MessageKeysTests
     }
 
     [Test]
-    public async Task A_key_service_that_is_registered_after_the_bus_replaces_the_default()
+    public async Task A_key_service_that_is_registered_after_the_installer_replaces_the_default()
     {
         await using TestBus bus = TestBus.Start(
-            [new KeysModule()], services => services.AddBus().AddSingleton<MessageKeys, FeatureKeys>());
+            [new KeysModule()], services => services.Install<MessagesInstaller>().AddSingleton<MessageKeys, FeatureKeys>());
 
         Assert.That(bus.Services.GetRequiredService<MessageKeys>(), Is.TypeOf<FeatureKeys>());
     }

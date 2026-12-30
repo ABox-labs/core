@@ -37,7 +37,7 @@ The lambda gets the `ContainerBuilder` after all installers.
 ### Replace services in a child scope
 
 ```csharp
-await using OwnedScope child = root.CreateChild(services => services.Scoped<Clock, FakeClock>());
+await using OwnedScope child = root.CreateChild(services => services.AddScoped<Clock, FakeClock>());
 ```
 
 The replacement applies to the child and to the scopes below it.
