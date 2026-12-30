@@ -1,5 +1,4 @@
 using ABox.Composition.Installers;
-using ABox.Messages;
 using ABox.Serialization.Converters;
 using ABox.Serialization.Converters.Json;
 using ABox.Types.Scan;
@@ -12,7 +11,6 @@ public sealed class SerializationInstaller: Installer
 {
     protected override void Install(IServiceCollection services)
     {
-        services.Install<MessagesInstaller>();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IFormat, JsonFormat>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<Converter, MessageConverter>());
         foreach(Type type in TypesOf.In(services)!.Declared)

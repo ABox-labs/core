@@ -11,8 +11,8 @@ internal sealed class InstallPlan
     internal InstallPlan(IReadOnlyCollection<Assembly> apps, IReadOnlyCollection<Type> selected, HashSet<Type> excluded)
     {
         this.excluded = excluded;
-        IReadOnlyList<Assembly> detected = InstallerAssemblies.Of(apps);
-        Installers = [.. detected.SelectMany(InstallersOf).Concat(selected.Where(type => !Excludes(type)).Select(Create))];
+        Installers = [.. InstallerAssemblies.Of(apps).SelectMany(InstallersOf)
+            .Concat(selected.Where(type => !Excludes(type)).SelectMany(type => InstallersOfReferences(type).Append(Create(type))))];
         Assemblies = [.. InstallerAssemblies.Of([.. apps, .. selected.Select(type => type.Assembly)])
             .Where(assembly => apps.Contains(assembly) || TypesOf(assembly).Any())];
     }
@@ -21,7 +21,7 @@ internal sealed class InstallPlan
 
     internal IReadOnlyList<Assembly> Assemblies { get; }
 
-    internal bool Excludes(Type installer)
+    private bool Excludes(Type installer)
     {
         return excluded.Contains(installer);
     }
@@ -29,6 +29,13 @@ internal sealed class InstallPlan
     internal TypeScope Scope()
     {
         return new TypeScope(Assemblies, Assemblies.SelectMany(LoadedTypes.Of).Select(type => type.Namespace).OfType<string>(), []);
+    }
+
+    private IEnumerable<Installer> InstallersOfReferences(Type installer)
+    {
+        return InstallerAssemblies.Of([installer.Assembly])
+            .Where(assembly => assembly != installer.Assembly)
+            .SelectMany(InstallersOf);
     }
 
     private IEnumerable<Installer> InstallersOf(Assembly assembly)

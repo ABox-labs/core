@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Composition.Installers;
 
-internal sealed class InstallRecord(InstallPlan? plan = null)
+internal sealed class InstallRecord
 {
     private readonly HashSet<Type> installed = [];
 
@@ -19,18 +19,7 @@ internal sealed class InstallRecord(InstallPlan? plan = null)
 
     internal void Install(Installer installer, IServiceCollection services)
     {
-        Type type = installer.GetType();
-        if(plan?.Excludes(type) == true)
-        {
-            return;
-        }
-        if(plan?.Assemblies.Contains(type.Assembly) == false)
-        {
-            throw new InvalidOperationException(
-                $"The type scan does not read the assembly of {type.FullName}. "
-                + $"Call Install<{type.Name}>() or Detect() on the CompositionRoot.");
-        }
-        if(installed.Add(type))
+        if(installed.Add(installer.GetType()))
         {
             installer.Install(services);
         }

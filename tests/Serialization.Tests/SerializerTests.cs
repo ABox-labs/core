@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using ABox.Composition.Installers;
+using ABox.Messages;
 using ABox.Messages.Behaviours;
 using ABox.Messages.Envelopes;
 using ABox.Messages.Envelopes.Results;
@@ -114,7 +115,7 @@ public sealed class SerializerTests
 
     private static ISerializer Serializer(IServiceCollection? services = null)
     {
-        return (services ?? new ServiceCollection()).AddTypeScan(types.Scope).Install<SerializationInstaller>().BuildServiceProvider()
+        return (services ?? new ServiceCollection()).AddTypeScan(types.Scope).Install<MessagesInstaller>().Install<SerializationInstaller>().BuildServiceProvider()
             .GetRequiredService<ISerializer>();
     }
 

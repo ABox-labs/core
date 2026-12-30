@@ -75,9 +75,8 @@ public class CompositionRoot
             throw new ArgumentNullException(nameof(services));
         }
         InstallPlan plan = new InstallPlan(apps, selected, [.. excluded]);
-        InstallRecord record = new InstallRecord(plan);
-        services.AddSingleton(record);
         services.AddTypeScan(plan.Scope());
+        InstallRecord record = InstallRecord.Of(services);
         foreach(Installer installer in plan.Installers)
         {
             record.Install(installer, services);

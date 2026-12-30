@@ -40,6 +40,7 @@ An app that uses `ABox.Composition` needs no setup. `Detect()` finds `Serializat
 ```csharp
 TypeScope scope = new([typeof(IShape).Assembly], ["Shop"], []);
 services.AddTypeScan(scope);
+services.Install<MessagesInstaller>();
 services.Install<SerializationInstaller>();
 ```
 
@@ -47,7 +48,7 @@ services.Install<SerializationInstaller>();
 Result<IShape> shape = serializer.FromJson<IShape>(new Serialized("shop/square", """{ "side": 2 }"""));
 ```
 
-The installer also installs `MessagesInstaller`, because the serializer needs the message catalog.
+The serializer needs the message catalog of `ABox.Messages`. The root installs both. A host without the root must add both.
 
 ## Features
 
