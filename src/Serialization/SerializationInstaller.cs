@@ -11,9 +11,11 @@ public sealed class SerializationInstaller: Installer
 {
     protected override void Install(IServiceCollection services)
     {
+        TypesOf types = TypesOf.In(services) ?? throw new InvalidOperationException(
+            $"{nameof(SerializationInstaller)} has no type scan to read. Call AddTypeScan before Install.");
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IFormat, JsonFormat>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<Converter, MessageConverter>());
-        foreach(Type type in TypesOf.In(services)!.Declared)
+        foreach(Type type in types.Declared)
         {
             if(type.IsSubclassOf(typeof(Converter)))
             {
