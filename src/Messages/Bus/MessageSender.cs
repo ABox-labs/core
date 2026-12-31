@@ -15,33 +15,27 @@ internal sealed class MessageSender(Router router)
     private static readonly MethodInfo typed = typeof(MessageSender).GetMethod(nameof(SendTypedAsync), BindingFlags.NonPublic | BindingFlags.Instance)!;
 
     private readonly ConcurrentDictionary<Type, Func<object, Envelope?, IServiceProvider, CancellationToken, Envelope>> creators = new();
-    private readonly ConcurrentDictionary<Type, Func<object, MessageBus, CancellationToken, Task<IMessageResult>>> untypedSends = new();
+    private readonly ConcurrentDictionary<Type, Func<object, MessageBus, CancellationToken, Task<Envelope<object?>>>> untypedSends = new();
     private readonly ConcurrentDictionary<Type, StageLists> eachMessage = new();
 
-    internal async Task<Result<TResponse>> SendAsync<TResponse>(IMessage<TResponse> message, MessageBus bus, CancellationToken ct)
+    internal Task<Envelope<TResponse>> SendAsync<TResponse>(IMessage<TResponse> message, MessageBus bus, CancellationToken ct)
     {
-        return EnvelopeResults.OfSend<TResponse>(await RunAsync(message, bus, ct));
+        return RunAsync(message, bus, EnvelopeResults.OfSend<TResponse>, ct);
     }
 
-    internal async Task<Result> SendAsync(IMessage message, MessageBus bus, CancellationToken ct)
+    internal async Task<Envelope<Unit>> SendAsync(IMessage message, MessageBus bus, CancellationToken ct)
     {
         return MessageResponses.HasResponse(message.GetType())
-            ? WithNoValue(await SendObjectAsync(message, bus, ct))
-            : EnvelopeResults.OfSend(await RunAsync(message, bus, ct));
+            ? (await SendObjectAsync(message, bus, ct)).To(_ => Unit.Value)
+            : await RunAsync(message, bus, EnvelopeResults.OfSend, ct);
     }
 
-    internal Task<IMessageResult> SendObjectAsync(object message, MessageBus bus, CancellationToken ct)
+    internal Task<Envelope<object?>> SendObjectAsync(object message, MessageBus bus, CancellationToken ct)
     {
         return untypedSends.GetOrAdd(message.GetType(), UntypedSendOf)(message, bus, ct);
     }
 
-    private static Result WithNoValue(IMessageResult result)
-    {
-        Result plain = result.Error is { } error ? (Result)error : Result.Success;
-        return result.Envelope is { } envelope ? plain.On(envelope) : plain;
-    }
-
-    private Func<object, MessageBus, CancellationToken, Task<IMessageResult>> UntypedSendOf(Type message)
+    private Func<object, MessageBus, CancellationToken, Task<Envelope<object?>>> UntypedSendOf(Type message)
     {
         Type? response = MessageResponses.ResponseOf(message);
         if(response is null)
@@ -51,21 +45,22 @@ internal sealed class MessageSender(Router router)
                 : throw new InvalidOperationException(
                     $"{message.FullName} is not a message, so the bus cannot send it. A message implements IMessage.");
         }
-        return (Func<object, MessageBus, CancellationToken, Task<IMessageResult>>)typed.MakeGenericMethod(response)
-            .CreateDelegate(typeof(Func<object, MessageBus, CancellationToken, Task<IMessageResult>>), this);
+        return (Func<object, MessageBus, CancellationToken, Task<Envelope<object?>>>)typed.MakeGenericMethod(response)
+            .CreateDelegate(typeof(Func<object, MessageBus, CancellationToken, Task<Envelope<object?>>>), this);
     }
 
-    private async Task<IMessageResult> SendTypedAsync<TResponse>(object message, MessageBus bus, CancellationToken ct)
+    private async Task<Envelope<object?>> SendTypedAsync<TResponse>(object message, MessageBus bus, CancellationToken ct)
     {
-        return await SendAsync((IMessage<TResponse>)message, bus, ct);
+        return (await SendAsync((IMessage<TResponse>)message, bus, ct)).To<object?>(value => value);
     }
 
-    private async Task<IMessageResult> SendPlainAsync(object message, MessageBus bus, CancellationToken ct)
+    private async Task<Envelope<object?>> SendPlainAsync(object message, MessageBus bus, CancellationToken ct)
     {
-        return await SendAsync((IMessage)message, bus, ct);
+        return (await SendAsync((IMessage)message, bus, ct)).To<object?>(_ => null);
     }
 
-    private async Task<Envelope> RunAsync(object message, MessageBus bus, CancellationToken ct)
+    private async Task<Envelope<T>> RunAsync<T>(
+        object message, MessageBus bus, Func<Envelope, Envelope<T>> outcomeOf, CancellationToken ct)
     {
         Type type = message.GetType();
         Route route = router.RouteOf(type);
@@ -74,11 +69,14 @@ internal sealed class MessageSender(Router router)
             throw new InvalidOperationException(tie);
         }
         Envelope envelope = creators.GetOrAdd(type, t => new MessageStages(t).Create)(message, CurrentEnvelope.Value, bus.Services, ct);
+        return (await OutcomeAsync(route, envelope, outcomeOf)).From(envelope);
+    }
+
+    private async Task<Envelope<T>> OutcomeAsync<T>(Route route, Envelope envelope, Func<Envelope, Envelope<T>> outcomeOf)
+    {
         if(route.NoHandler is { } text)
         {
-            envelope.Accept(EnvelopeResults.Failed(type, new Error(PipelineRun.NoHandlerCode, text)));
-            envelope.KeepError();
-            return envelope;
+            return new Error(PipelineRun.NoHandlerCode, text);
         }
         CurrentEnvelope.Value = envelope;
         FirstFault fault = new FirstFault(envelope);
@@ -108,8 +106,8 @@ internal sealed class MessageSender(Router router)
             envelope.Stage = EnvelopeStage.AfterHooks;
             await PipelineRun.EachAfterAsync(afterHooks, envelope, fault);
         }
-        fault.ThrowIfAny();
-        return envelope;
+        fault.ThrowIfCanceled();
+        return fault.Exception is { } exception ? exception : outcomeOf(envelope);
     }
 
     private async Task RunStepsAsync(Route route, Envelope envelope)

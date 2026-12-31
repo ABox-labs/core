@@ -1,6 +1,5 @@
 using ABox.Messages;
 using ABox.Messages.Envelopes;
-using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
@@ -19,7 +18,7 @@ public sealed class DefaultPipelineTests
     {
         await using TestBus bus = TestBus.Start(new G5HooksModule());
 
-        Result result = await bus.Send(new Hooked());
+        Envelope<Unit> result = await bus.Send(new Hooked());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "HookedCheck", "HookedBeforeHook", "HookedReaction", "HookedAfterHook" }));
@@ -57,7 +56,7 @@ public sealed class DefaultPipelineTests
         await using TestBus bus = TestBus.Start(
             [new G5WithoutModule()], services => services.WithoutDefaultPipeline(), new PipelineBuilder<Piped>());
 
-        Result result = await bus.Send(new Piped());
+        Envelope<Unit> result = await bus.Send(new Piped());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "PipedReaction" }));
@@ -71,7 +70,7 @@ public sealed class DefaultPipelineTests
             services => services.WithoutDefaultPipeline(),
             new PipelineBuilder<Owned>().Filter<IHandler>(type => type == typeof(OwnedReaction)));
 
-        Result result = await bus.Send(new Owned());
+        Envelope<Unit> result = await bus.Send(new Owned());
 
         Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
         Assert.That(result.Error?.Message, Does.StartWith(
@@ -85,7 +84,7 @@ public sealed class DefaultPipelineTests
         await using TestBus bus = TestBus.Start(
             [new G5WithoutModule()], services => services.WithoutDefaultPipeline(), new PipelineBuilder<Piped>());
 
-        Result result = await bus.Send(new Unpiped());
+        Envelope<Unit> result = await bus.Send(new Unpiped());
 
         Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
         Assert.That(result.Error?.Message, Is.EqualTo(

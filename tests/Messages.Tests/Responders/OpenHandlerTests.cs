@@ -1,4 +1,4 @@
-using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Envelopes;
 using Microsoft.Extensions.DependencyInjection;
 using OpenMeters;
 
@@ -11,7 +11,7 @@ public sealed class OpenHandlerTests
     {
         await using TestBus bus = TestBus.Start(new OpenMetersModule());
 
-        Result<string> put = await bus.Send(new Put<Score>(3));
+        Envelope<string> put = await bus.Send(new Put<Score>(3));
 
         Assert.That(put.Value, Is.EqualTo("Score 3"));
         Assert.That(LinesOf(bus), Is.EqualTo(new[] { "Tally Score 3" }));
@@ -22,7 +22,7 @@ public sealed class OpenHandlerTests
     {
         await using TestBus bus = TestBus.Start(new OpenMetersModule());
 
-        Result<string> put = await bus.Send(new Put<Coin>(5));
+        Envelope<string> put = await bus.Send(new Put<Coin>(5));
 
         Assert.That(put.Value, Is.EqualTo("Coin 5"));
         Assert.That(LinesOf(bus), Is.EqualTo(new[] { "Tally Coin 5" }));
@@ -33,7 +33,7 @@ public sealed class OpenHandlerTests
     {
         await using TestBus bus = TestBus.Start(new OpenMetersModule());
 
-        Result<string> put = await bus.Send(new Put<Score>(-1));
+        Envelope<string> put = await bus.Send(new Put<Score>(-1));
 
         Assert.That(put.Error?.Code, Is.EqualTo("put.negative"));
     }
@@ -54,7 +54,7 @@ public sealed class OpenHandlerTests
     {
         await using TestBus bus = TestBus.Start(new OpenMetersModule());
 
-        Result<string> swap = await bus.Send(new Swap<Coin, Score>());
+        Envelope<string> swap = await bus.Send(new Swap<Coin, Score>());
 
         Assert.That(swap.Value, Is.EqualTo("Coin to Score"));
     }
@@ -64,7 +64,7 @@ public sealed class OpenHandlerTests
     {
         await using TestBus bus = TestBus.Start(new OpenMetersModule());
 
-        Result<string> put = await bus.Send(new Put<Weight>(1));
+        Envelope<string> put = await bus.Send(new Put<Weight>(1));
 
         Assert.That(put.Error?.Message, Does.Contain("Weight does not meet the constraints of T: struct, IAmount"));
     }

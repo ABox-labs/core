@@ -18,7 +18,7 @@ public sealed class StageThrowTests
     {
         await using TestBus bus = Start(stop);
 
-        InvalidOperationException? thrown = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Send(new Rattle(throws)));
+        Exception? thrown = (await bus.Send(new Rattle(throws))).Exception;
 
         Assert.That(thrown!.Message, Is.EqualTo(throws));
         Assert.That(bus.Lines, Is.Empty);
@@ -30,7 +30,7 @@ public sealed class StageThrowTests
     {
         await using TestBus bus = Start(stop);
 
-        InvalidOperationException? thrown = Assert.ThrowsAsync<InvalidOperationException>(() => bus.Send(new Rattle("after")));
+        Exception? thrown = (await bus.Send(new Rattle("after"))).Exception;
 
         Assert.That(thrown!.Message, Is.EqualTo("after"));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "rattle:near" }));

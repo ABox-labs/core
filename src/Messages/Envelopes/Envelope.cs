@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using ABox.Messages.Envelopes.Results;
 
 namespace ABox.Messages.Envelopes;
@@ -33,7 +34,7 @@ public abstract class Envelope
     public object Message => UntypedMessage;
     protected abstract object UntypedMessage { get; }
 
-    public static Envelope<TMessage> For<TMessage>(
+    public static MessageEnvelope<TMessage> For<TMessage>(
         TMessage message, IServiceProvider services, CancellationToken cancellation = default)
         where TMessage : class
     {
@@ -120,38 +121,90 @@ public abstract class Envelope
     internal abstract object OriginalMessage { get; }
 }
 
-public sealed class Envelope<TMessage>: Envelope, IEnvelope<TMessage> where TMessage : class
+[Union]
+public readonly record struct Envelope<T>: Envelope<T>.IUnionMembers
 {
-    internal Envelope(
-        TMessage message, Envelope? parent, IServiceProvider services, CancellationToken cancellation)
-        : base(parent, services, cancellation)
+    private Envelope(bool isSuccess, T value, Error? error, Exception? exception, Envelope? source)
     {
-        Message = message ?? throw new ArgumentNullException(nameof(message));
-        Original = message;
+        IsSuccess = isSuccess;
+        Value = value;
+        Error = error;
+        Exception = exception;
+        Source = source;
     }
 
-    public new TMessage Message { get; private set; }
-    public TMessage Original { get; }
-    protected override object UntypedMessage => Message;
+    public bool IsSuccess { get; }
+    public T Value { get; }
+    public Error? Error { get; }
+    public Exception? Exception { get; }
+    public Envelope? Source { get; }
 
-    public override Envelope InScope(IServiceProvider services)
+    public static implicit operator Envelope<T>(T value) => value switch
     {
-        return new Envelope<TMessage>(
-            Message, Parent, services ?? throw new ArgumentNullException(nameof(services)), Cancellation);
+        Error error => error,
+        Exception exception => exception,
+        _ => new Envelope<T>(true, value, null, null, null),
+    };
+
+    public static implicit operator Envelope<T>(Error error) =>
+        error is Fault fault ? fault.Exception : new Envelope<T>(false, default!, error, null, null);
+
+    public static implicit operator Envelope<T>(Exception exception) => new(false, default!, null, exception, null);
+
+    public static implicit operator Envelope<T>(Result<T> result) => result.Error is { } error ? error : result.Value;
+
+    internal Envelope<T> From(Envelope source)
+    {
+        return new(IsSuccess, Value, Error, Exception, source);
     }
 
-    internal override void RestoreOriginal()
+    internal Envelope<TOther> To<TOther>(Func<T, TOther> convert)
     {
-        Message = Original;
+        return new(IsSuccess, IsSuccess ? convert(Value) : default!, Error, Exception, Source);
     }
 
-    internal override object OriginalMessage => Original;
+    object? IUnionMembers.Value => IsSuccess ? Value : Error ?? (object?)Exception;
+    bool IUnionMembers.HasValue => IsSuccess ? Value is not null : Error is not null || Exception is not null;
 
-    internal override void Replace(object message)
+    bool IUnionMembers.TryGetValue(out T value)
     {
-        Message = message as TMessage ?? throw new InvalidOperationException(
-            $"A Before hook returned {message?.GetType().Name ?? "null"} "
-            + $"for {typeof(TMessage).Name}. "
-            + $"Return a {typeof(TMessage).Name}: the same message, or a copy made with 'with'.");
+        value = Value;
+        return IsSuccess && Value is not null;
+    }
+
+    bool IUnionMembers.TryGetValue(out Error error)
+    {
+        error = Error!;
+        return Error is not null;
+    }
+
+    bool IUnionMembers.TryGetValue(out Exception exception)
+    {
+        exception = Exception!;
+        return Exception is not null;
+    }
+
+    public interface IUnionMembers
+    {
+        object? Value { get; }
+        bool HasValue { get; }
+        bool TryGetValue(out T value);
+        bool TryGetValue(out Error error);
+        bool TryGetValue(out Exception exception);
+
+        static Envelope<T> Create(T value)
+        {
+            return value;
+        }
+
+        static Envelope<T> Create(Error error)
+        {
+            return error;
+        }
+
+        static Envelope<T> Create(Exception exception)
+        {
+            return exception;
+        }
     }
 }

@@ -15,7 +15,7 @@ public sealed class AloneRunTests
         await using TestBus bus = TestBus.Start(new AloneModule());
         Pipeline pipeline = new PipelineBuilder<IViol>().Build(bus.Services);
 
-        Result result = await pipeline.SendAsync(new Viol());
+        Envelope<Unit> result = await pipeline.SendAsync(new Viol());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "viol", "send:high", "pipeline", "send" }));

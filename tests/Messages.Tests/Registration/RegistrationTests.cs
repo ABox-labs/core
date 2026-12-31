@@ -2,7 +2,6 @@ using ABox.Messages.Behaviours;
 using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Behaviours.Validators;
 using ABox.Messages.Envelopes;
-using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
@@ -51,8 +50,8 @@ public sealed class RegistrationTests
         await using TestBus bus = TestBus.Start(
             new G1Module(), new PipelineBuilder<IRouted>().Where<IMessage, IReplayable>().Runner<MatchRunner>());
 
-        Result kept = await bus.Send(new Kept());
-        Result skipped = await bus.Send(new Skipped());
+        Envelope<Unit> kept = await bus.Send(new Kept());
+        Envelope<Unit> skipped = await bus.Send(new Skipped());
 
         Assert.That(kept.IsSuccess, Is.True);
         Assert.That(skipped.Error?.Code, Is.EqualTo("message.no_handler"));
@@ -66,8 +65,8 @@ public sealed class RegistrationTests
         await using TestBus filtered = TestBus.Start(
             new G2Module(), new PipelineBuilder<Checked>().Filter<IValidator>(type => type != typeof(FailingCheck)));
 
-        Result refused = await open.Send(new Checked());
-        Result passed = await filtered.Send(new Checked());
+        Envelope<Unit> refused = await open.Send(new Checked());
+        Envelope<Unit> passed = await filtered.Send(new Checked());
 
         Assert.That(refused.Error?.Code, Is.EqualTo("checked.failed"));
         Assert.That(passed.IsSuccess, Is.True);
@@ -184,7 +183,7 @@ public sealed class RegistrationTests
             new G5Module(),
             new PipelineBuilder<Ticked>().Filter<IHandler>(type => type != typeof(TickedReaction)).Runner<WideRunner>());
 
-        Result result = await bus.Send(new Ticked());
+        Envelope<Unit> result = await bus.Send(new Ticked());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "TickedReaction" }));

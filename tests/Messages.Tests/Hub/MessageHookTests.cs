@@ -22,8 +22,8 @@ public sealed class MessageHookTests
             new PipelineBuilder(typeof(ICommand<>)).Where<IHandler, IBuy>(),
             new PipelineBuilder<BuyCrate>().Where<IHandler, IAudit>());
 
-        Result<Crate> bought = await bus.Send(new BuyCrate(2));
-        Result<Crate> refused = await bus.Send(new BuyCrate(0));
+        Envelope<Crate> bought = await bus.Send(new BuyCrate(2));
+        Envelope<Crate> refused = await bus.Send(new BuyCrate(0));
 
         Assert.That(bought.Value, Is.EqualTo(new Crate(2)));
         Assert.That(refused.Error, Is.EqualTo(new Error("crate.count", "Buy one crate or more.")));

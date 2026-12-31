@@ -1,5 +1,5 @@
 using ABox.Messages.Bus.Scopes;
-using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Envelopes;
 using ABox.Messages.Messages;
 
 namespace ABox.Messages.Bus;
@@ -21,7 +21,7 @@ public sealed class MessageBus: IBus
 
     internal IServiceProvider Services => services;
 
-    public Task<Result<TResponse>> Send<TResponse>(IMessage<TResponse> message, CancellationToken ct = default)
+    public Task<Envelope<TResponse>> Send<TResponse>(IMessage<TResponse> message, CancellationToken ct = default)
     {
         if(message is null)
         {
@@ -30,7 +30,7 @@ public sealed class MessageBus: IBus
         return OnContext(() => sender.SendAsync(message, this, ct));
     }
 
-    public Task<Result> Send(IMessage message, CancellationToken ct = default)
+    public Task<Envelope<Unit>> Send(IMessage message, CancellationToken ct = default)
     {
         if(message is null)
         {
@@ -39,7 +39,7 @@ public sealed class MessageBus: IBus
         return OnContext(() => sender.SendAsync(message, this, ct));
     }
 
-    public Task<IMessageResult> SendObject(object message, CancellationToken ct = default)
+    public Task<Envelope<object?>> SendObject(object message, CancellationToken ct = default)
     {
         if(message is null)
         {

@@ -32,7 +32,7 @@ public sealed class BuyHandler: Handler<Buy, Receipt>
 The app builds a composition root, as "Compose an app" shows. The root detects the installers of the ABox libraries. The one of `ABox.Messages` adds the bus:
 
 ```csharp
-Result<Receipt> receipt = await bus.Send(new Buy(3));
+Envelope<Receipt> receipt = await bus.Send(new Buy(3));
 ```
 
 The [README of `ABox.Messages`](https://github.com/ABox-labs/core/blob/main/src/Messages/README.md) shows how it works, its folders and its features.

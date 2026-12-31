@@ -4,14 +4,12 @@ namespace ABox.Messages.Envelopes.Results;
 
 internal static class EnvelopeResults
 {
-    internal const string FaultCode = "Fault";
-
     internal static IMessageResult Untyped(Envelope envelope)
     {
         return envelope.State switch
         {
-            EnvelopeState.Rejected => Failed(envelope.Message.GetType(), envelope.Error!, envelope),
-            EnvelopeState.Faulted => Failed(envelope.Message.GetType(), new Error(FaultCode, envelope.Exception!.Message), envelope),
+            EnvelopeState.Rejected => Failed(envelope.Message.GetType(), envelope.Error!),
+            EnvelopeState.Faulted => Failed(envelope.Message.GetType(), Fault.Of(envelope.Exception!)),
             EnvelopeState.Accepted when envelope.Result is { } result => result,
             _ => throw new InvalidOperationException(
                 $"Envelope {envelope.Id} is {envelope.State}, so it has no result."),
@@ -28,13 +26,9 @@ internal static class EnvelopeResults
         };
     }
 
-    internal static Result OfReactions(Envelope envelope)
+    internal static Envelope<Unit> OfReactions(Envelope envelope)
     {
-        return Untyped(envelope) switch
-        {
-            { Error: { } error } => ((Result)error).On(envelope),
-            _ => Result.Success.On(envelope),
-        };
+        return Untyped(envelope).Error is { } error ? error : Unit.Value;
     }
 
     internal static IMessageResult Done(Type message)
@@ -49,23 +43,14 @@ internal static class EnvelopeResults
 
     internal static Result<T> Of<T>(Envelope envelope)
     {
-        return envelope.State switch
+        return Untyped(envelope) switch
         {
-            EnvelopeState.Rejected => ((Result<T>)envelope.Error!).On(envelope),
-            EnvelopeState.Faulted => ((Result<T>)new Error(FaultCode, envelope.Exception!.Message)).On(envelope),
-            EnvelopeState.Accepted when envelope.Result is Result<T> result => result.On(envelope),
-            EnvelopeState.Accepted when envelope.Result is { IsSuccess: false, Error: { } error } => ((Result<T>)error).On(envelope),
-            EnvelopeState.Accepted => throw new InvalidOperationException(
+            Result<T> result => result,
+            { Error: { } error } => error,
+            { } other => throw new InvalidOperationException(
                 $"The handler of {envelope.Message.GetType().Name} returned "
-                + $"{envelope.Result?.GetType().Name ?? "null"}, and the sender expects Result<{typeof(T).Name}>."),
-            _ => throw new InvalidOperationException(
-                $"Envelope {envelope.Id} is {envelope.State}, so it has no result."),
+                + $"{other.GetType().Name}, and the sender expects Result<{typeof(T).Name}>."),
         };
-    }
-
-    private static IMessageResult Failed(Type message, Error error, Envelope envelope)
-    {
-        return MessageResponses.HasResponse(message) ? ((Result<Unit>)error).On(envelope) : ((Result)error).On(envelope);
     }
 
     internal static void Settle(Envelope envelope)
@@ -83,39 +68,30 @@ internal static class EnvelopeResults
         envelope.Accept(envelope.Response ?? (envelope.FirstError is { } error ? Failed(type, error) : Done(type)));
     }
 
-    internal static Result OfSend(Envelope envelope)
+    internal static Envelope<Unit> OfSend(Envelope envelope)
     {
-        return envelope.FirstError is { } error ? ((Result)error).On(envelope) : Result.Success.On(envelope);
+        return envelope.FirstError is { } error ? error : Unit.Value;
     }
 
-    internal static Result<TResponse> OfSend<TResponse>(Envelope envelope)
+    internal static Envelope<TResponse> OfSend<TResponse>(Envelope envelope)
     {
-        Type message = envelope.Message.GetType();
         if(envelope.State == EnvelopeState.Rejected)
         {
-            return ((Result<TResponse>)envelope.Error!).On(envelope);
+            return envelope.Error!;
         }
-        if(envelope.Response is { } response)
+        Type message = envelope.Message.GetType();
+        return envelope.Response switch
         {
-            return response switch
-            {
-                Result<TResponse> value => value.On(envelope),
-                { Error: { } error } => ((Result<TResponse>)error).On(envelope),
-                _ => throw new InvalidOperationException(
-                    $"The responder of {message.Name} returned {response.GetType().Name}, "
-                    + $"and the sender expects Result<{typeof(TResponse).Name}>."),
-            };
-        }
-        if(envelope.FirstError is { } failed)
-        {
-            return ((Result<TResponse>)failed).On(envelope);
-        }
-        if(typeof(TResponse) == typeof(Unit))
-        {
-            return ((Result<TResponse>)(object)(Result<Unit>)Unit.Value).On(envelope);
-        }
-        return new Error(FaultCode,
-            $"{message.FullName} returns {typeof(TResponse).Name}, and its run ended before the responder with no error, "
-            + "for example a runner swallowed a fault, so the send has no value.");
+            Result<TResponse> response => response,
+            { Error: { } error } => error,
+            { } other => new InvalidOperationException(
+                $"The responder of {message.Name} returned {other.GetType().Name}, "
+                + $"and the sender expects Result<{typeof(TResponse).Name}>."),
+            null when envelope.FirstError is { } error => error,
+            null when Unit.Value is TResponse done => done,
+            null => new InvalidOperationException(
+                $"{message.FullName} returns {typeof(TResponse).Name}, and its run ended before the responder with no error, "
+                + "for example a runner swallowed a fault, so the send has no value."),
+        };
     }
 }

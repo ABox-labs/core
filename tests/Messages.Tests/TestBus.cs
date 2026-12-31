@@ -1,7 +1,7 @@
 using ABox.Composition.Installers;
 using ABox.Messages;
 using ABox.Messages.Bus;
-using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Envelopes;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
 using ABox.Types;
@@ -54,12 +54,12 @@ public sealed class TestBus: IAsyncDisposable
         return new TestBus(services.BuildServiceProvider());
     }
 
-    public Task<Result> Send(IMessage message)
+    public Task<Envelope<Unit>> Send(IMessage message)
     {
         return Bus.Send(message);
     }
 
-    public Task<Result<TResponse>> Send<TResponse>(IMessage<TResponse> message)
+    public Task<Envelope<TResponse>> Send<TResponse>(IMessage<TResponse> message)
     {
         return Bus.Send(message);
     }
