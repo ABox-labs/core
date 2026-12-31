@@ -16,7 +16,7 @@ await using AsyncServiceScope request = root.Services.CreateAsyncScope();
 
 Result<ICommand> command = request.ServiceProvider.GetRequiredService<ISerializer>()
     .FromJson<ICommand>(new Serialized("shop/buy", """{ "count": 3 }"""));
-Result<Receipt> receipt = await request.ServiceProvider.GetRequiredService<IBus>().Send((Buy)command.Value);
+Envelope<Receipt> receipt = await request.ServiceProvider.GetRequiredService<IBus>().Send((Buy)command.Value);
 
 Console.WriteLine(receipt.Value);
 return receipt is { IsSuccess: true, Value.Total: 30 } ? 0 : 1;

@@ -1,4 +1,4 @@
-using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Envelopes;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,8 +14,8 @@ public sealed class OpenCloseTests
         ProbeLog log = new ProbeLog();
         await using TestBus bus = Start(log);
 
-        Result<int> count = await bus.Send(new CountProbe());
-        Result<string> name = await bus.Send(new NameProbe());
+        Envelope<int> count = await bus.Send(new CountProbe());
+        Envelope<string> name = await bus.Send(new NameProbe());
 
         Assert.That(count.IsSuccess, Is.True);
         Assert.That(name.IsSuccess, Is.True);
@@ -30,7 +30,7 @@ public sealed class OpenCloseTests
         ProbeLog log = new ProbeLog();
         await using TestBus bus = Start(log);
 
-        Result<string> result = await bus.Send(new Examined());
+        Envelope<string> result = await bus.Send(new Examined());
 
         Assert.That(result.Value, Is.EqualTo("ExaminedResponder"));
         Assert.That(log.All, Is.EqualTo(new[] { "OpenCheck Examined", "OpenAfterHook Examined" }));
@@ -42,7 +42,7 @@ public sealed class OpenCloseTests
         ProbeLog log = new ProbeLog();
         await using TestBus bus = Start(log);
 
-        Result<string> result = await bus.Send(new Inspected());
+        Envelope<string> result = await bus.Send(new Inspected());
 
         Assert.That(result.Value, Is.EqualTo("InspectedResponder"));
         Assert.That(log.All, Is.EqualTo(new[] { "OpenCheck Inspected", "OpenAfterHook Inspected" }));

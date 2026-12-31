@@ -29,6 +29,6 @@ internal sealed class MessageStages
     private static Envelope CreateEnvelope<TMessage>(
         object message, Envelope? parent, IServiceProvider services, CancellationToken ct) where TMessage : class
     {
-        return new Envelope<TMessage>((TMessage)message, parent, services, ct);
+        return new MessageEnvelope<TMessage>((TMessage)message, parent, services, ct);
     }
 }

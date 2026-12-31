@@ -16,14 +16,14 @@ namespace Messages.Tests.Flow.Run;
 public sealed class RunTests
 {
     [Test]
-    public async Task Run_a_fault_that_the_runner_catches_gives_a_failed_result()
+    public async Task Run_a_fault_that_the_runner_catches_stays_the_exception_of_the_send()
     {
         await using TestBus bus = TestBus.Start(new RunModule(), new PipelineBuilder<Forge>().Runner<CatchRunner>());
 
-        Result<int> result = await bus.Send(new Forge());
+        Envelope<int> result = await bus.Send(new Forge());
 
-        Assert.That(result.Error, Is.EqualTo(new Error("Fault", "The forge failed.")));
-        Assert.That(result.Envelope!.State, Is.EqualTo(EnvelopeState.Faulted));
+        Assert.That(result.Exception!.Message, Is.EqualTo("The forge failed."));
+        Assert.That(result.Source!.State, Is.EqualTo(EnvelopeState.Faulted));
     }
 
     [Test]
@@ -31,8 +31,7 @@ public sealed class RunTests
     {
         await using TestBus bus = TestBus.Start(new RunModule(), new PipelineBuilder<Smelt>());
 
-        Assert.That(() => bus.Send(new Smelt()),
-            Throws.InvalidOperationException.With.Message.EqualTo("The smelter failed."));
+        Assert.That((await bus.Send(new Smelt())).Exception!.Message, Is.EqualTo("The smelter failed."));
     }
 
     [Test]
@@ -40,20 +39,20 @@ public sealed class RunTests
     {
         await using TestBus bus = TestBus.Start(new RunModule(), new PipelineBuilder<Crack>());
 
-        Assert.That(() => bus.Send(new Crack()),
-            Throws.InvalidOperationException.With.Message.EqualTo("The hook failed."));
+        Assert.That((await bus.Send(new Crack())).Exception!.Message, Is.EqualTo("The hook failed."));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "first", "after" }));
     }
 
     [Test]
-    public async Task Run_a_runner_that_the_services_cannot_create_throws_with_its_name_and_the_fix()
+    public async Task Run_a_runner_that_the_services_cannot_create_gives_an_exception_with_its_name_and_the_fix()
     {
         await using TestBus bus = TestBus.Start(new RunModule(), new PipelineBuilder<Lonely>().Runner<NeedyRunner>());
 
-        Assert.That(() => bus.Send(new Lonely()),
-            Throws.InvalidOperationException.With.Message
-                .StartsWith($"The pipeline of {nameof(Lonely)} cannot create its runner {typeof(NeedyRunner).FullName}: ")
-                .And.Message.EndsWith("Register each service of the runner constructor, or give the runner a public constructor."));
+        Envelope<Unit> result = await bus.Send(new Lonely());
+
+        Assert.That(result.Exception, Is.InstanceOf<InvalidOperationException>().With.Message
+            .StartsWith($"The pipeline of {nameof(Lonely)} cannot create its runner {typeof(NeedyRunner).FullName}: ")
+            .And.Message.EndsWith("Register each service of the runner constructor, or give the runner a public constructor."));
     }
 
     [Test]
@@ -65,7 +64,7 @@ public sealed class RunTests
         scope.ServiceProvider.GetRequiredService<ScopeContext>().Context = context;
         IBus bus = scope.ServiceProvider.GetRequiredService<IBus>();
 
-        Result result = await Task.Run(() => bus.Send(new Probe()));
+        Envelope<Unit> result = await Task.Run(() => bus.Send(new Probe()));
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(services.GetRequiredService<SeenContext>().Context, Is.SameAs(context));
@@ -77,7 +76,7 @@ public sealed class RunTests
         using ServiceProvider services = Services(validateScopes: true);
         using IServiceScope scope = services.CreateScope();
 
-        Result result = await scope.ServiceProvider.GetRequiredService<IBus>().Send(new Probe());
+        Envelope<Unit> result = await scope.ServiceProvider.GetRequiredService<IBus>().Send(new Probe());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(services.GetRequiredService<Lines>().All, Is.EqualTo(new[] { "probe:scoped" }));
@@ -99,11 +98,11 @@ public sealed class RunTests
     {
         await using TestBus bus = TestBus.Start(new RunModule(), new PipelineBuilder<Spill>());
 
-        Result result = await bus.Send(new Spill());
+        Envelope<Unit> result = await bus.Send(new Spill());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "throwing", "counting" }));
-        Assert.That(result.Error, Is.EqualTo(new Error("Fault", "ThrowingSpill failed: broken")));
-        Assert.That(result.Envelope!.HandlerExceptions.Select(e => e.Message), Is.EqualTo(new[] { "broken" }));
+        Assert.That(result.Exception!.Message, Is.EqualTo("broken"));
+        Assert.That(result.Source!.HandlerExceptions.Select(e => e.Message), Is.EqualTo(new[] { "broken" }));
     }
 
     private static ServiceProvider Services(bool validateScopes = false)

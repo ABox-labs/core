@@ -32,7 +32,7 @@ public sealed class ScopedPipelineTests
         await using ServiceProvider services = Services(new PipelineBuilder<Tick>().Runner<BusRunner>());
         using IServiceScope a = Scope(services, "a");
 
-        Result result = await Send(a);
+        Envelope<Unit> result = await Send(a);
 
         Assert.That(result.IsSuccess, Is.True);
     }
@@ -70,7 +70,7 @@ public sealed class ScopedPipelineTests
         return scope;
     }
 
-    private static Task<Result> Send(IServiceScope scope)
+    private static Task<Envelope<Unit>> Send(IServiceScope scope)
     {
         return scope.ServiceProvider.GetRequiredService<IBus>().Send(new Tick());
     }

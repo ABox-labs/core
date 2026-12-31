@@ -28,7 +28,7 @@ namespace Messages.Tests.Flow
                 services => services.AddDefaultPipeline(new PipelineBuilder<IMessage>().SetPriority(5)),
                 new PipelineBuilder<Fared>().Where<IHandler, IFareSeen>());
 
-            Result<int> result = await bus.Send(new Fared());
+            Envelope<int> result = await bus.Send(new Fared());
 
             Assert.That(result.Value, Is.EqualTo(3));
             Assert.That(bus.Lines, Is.EqualTo(new[] { "FaredSeen", "FaredResponder" }));
@@ -39,7 +39,7 @@ namespace Messages.Tests.Flow
         {
             await using TestBus bus = TestBus.Start(new SilentModule());
 
-            Result<int> result = await bus.Send(new Unanswered());
+            Envelope<int> result = await bus.Send(new Unanswered());
 
             Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
             Assert.That(bus.Lines, Is.Empty);
@@ -80,7 +80,7 @@ namespace Messages.Tests.Flow
                 .BuildServiceProvider();
             await using AsyncServiceScope scope = provider.CreateAsyncScope();
 
-            Result result = await scope.ServiceProvider.GetRequiredService<IBus>().Send(new Twice());
+            Envelope<Unit> result = await scope.ServiceProvider.GetRequiredService<IBus>().Send(new Twice());
 
             Assert.That(result.IsSuccess, Is.True);
             Assert.That(lines.All, Is.EqualTo(new[] { "first" }));

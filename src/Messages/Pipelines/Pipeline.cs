@@ -37,17 +37,17 @@ public sealed class Pipeline
 
     internal Type Message => Definition.Message;
 
-    public async Task<Result<TResult>> SendAsync<TResult>(object message, CancellationToken ct = default)
+    public Task<Envelope<TResult>> SendAsync<TResult>(object message, CancellationToken ct = default)
     {
-        return EnvelopeResults.Of<TResult>(await RunOwnAsync(message, ct));
+        return RunOwnAsync<TResult>(message, envelope => EnvelopeResults.Of<TResult>(envelope), ct);
     }
 
-    public async Task<Result> SendAsync(IMessage message, CancellationToken ct = default)
+    public Task<Envelope<Unit>> SendAsync(IMessage message, CancellationToken ct = default)
     {
-        return EnvelopeResults.OfReactions(await RunOwnAsync(message, ct));
+        return RunOwnAsync(message, EnvelopeResults.OfReactions, ct);
     }
 
-    private async Task<Envelope> RunOwnAsync(object message, CancellationToken ct)
+    private async Task<Envelope<T>> RunOwnAsync<T>(object message, Func<Envelope, Envelope<T>> outcomeOf, CancellationToken ct)
     {
         if(message is null)
         {
@@ -60,13 +60,26 @@ public sealed class Pipeline
         {
             throw new InvalidOperationException(tie);
         }
+        Envelope envelope = StagesOf(type).Create(message, CurrentEnvelope.Value, services, ct);
+        return (await OutcomeAsync(choice, envelope, outcomeOf)).From(envelope);
+    }
+
+    private async Task<Envelope<T>> OutcomeAsync<T>(HandlerChoice choice, Envelope envelope, Func<Envelope, Envelope<T>> outcomeOf)
+    {
         if(choice.NoHandler is { } text)
         {
-            Envelope missing = StagesOf(type).Create(message, CurrentEnvelope.Value, services, ct);
-            missing.Accept(EnvelopeResults.Failed(type, new Error(PipelineRun.NoHandlerCode, text)));
-            return missing;
+            return new Error(PipelineRun.NoHandlerCode, text);
         }
-        return await RunAsync(message, services, ct, choice.Handlers, choice.Responder);
+        try
+        {
+            await RunAsync(envelope, choice.Handlers, choice.Responder, true);
+            return outcomeOf(envelope);
+        }
+        catch(Exception e)
+            when(e is not OperationCanceledException || !envelope.Cancellation.IsCancellationRequested)
+        {
+            return e;
+        }
     }
 
     private HandlerChoice ChoiceOf(Type message)
@@ -79,16 +92,6 @@ public sealed class Pipeline
         definition.Handlers.Where(h => h.IsGenericTypeDefinition).ToList().ForEach(MessageTypes.CheckOpenHandler);
         ThrowStop busDefault = services.GetService<PipelineDefaults>()?.ThrowStop ?? ThrowStop.Handler;
         return new(definition with { ThrowStop = definition.ThrowStop ?? busDefault }, services);
-    }
-
-    internal async Task<Envelope> RunAsync(
-        object message, IServiceProvider scope, CancellationToken ct, IReadOnlyList<HandlerMatch> handlers,
-        HandlerMatch? responder)
-    {
-        CheckReaches(message);
-        Envelope envelope = StagesOf(message.GetType()).Create(message, CurrentEnvelope.Value, scope, ct);
-        await RunAsync(envelope, handlers, responder, true);
-        return envelope;
     }
 
     private void CheckReaches(object message)

@@ -23,7 +23,7 @@ public sealed class MessagesInstallerTests
         await using ServiceProvider provider = services.BuildServiceProvider();
         await using AsyncServiceScope scope = provider.CreateAsyncScope();
 
-        Result<int> result = await scope.ServiceProvider.GetRequiredService<IBus>().Send(new Doubled(2));
+        Envelope<int> result = await scope.ServiceProvider.GetRequiredService<IBus>().Send(new Doubled(2));
 
         Assert.That(result.Value, Is.EqualTo(4));
     }

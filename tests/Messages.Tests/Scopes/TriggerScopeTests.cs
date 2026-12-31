@@ -1,6 +1,8 @@
 using ABox.Messages.Behaviours;
+using ABox.Messages.Envelopes;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
 
 namespace Messages.Tests.Scopes.Triggers;
@@ -20,7 +22,7 @@ public sealed class TriggerScopeTests
             new PipelineBuilder<IHit>(),
             new PipelineBuilder<Hit>().Where<IHandler, IFirst>());
 
-        Result result = await bus.Send(new Hit());
+        Envelope<Unit> result = await bus.Send(new Hit());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(expected));
@@ -31,7 +33,7 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<Strike>());
 
-        Result result = await bus.Send(new Strike());
+        Envelope<Unit> result = await bus.Send(new Strike());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "before", "a", "after", "validate", "before", "b", "after" }));
@@ -42,7 +44,7 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<IZap>(), new PipelineBuilder<Zap>());
 
-        Result result = await bus.Send(new Zap());
+        Envelope<Unit> result = await bus.Send(new Zap());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "zap", "wide" }));
@@ -53,7 +55,7 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<Mark>().Scope(TriggerScope.EachPipeline));
 
-        Result result = await bus.Send(new Mark());
+        Envelope<Unit> result = await bus.Send(new Mark());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "a", "each", "b", "each", "pipeline" }));
@@ -64,7 +66,7 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<Gate>());
 
-        Result result = await bus.Send(new Gate());
+        Envelope<Unit> result = await bus.Send(new Gate());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] {
@@ -77,7 +79,7 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<Tick>());
 
-        Result result = await bus.Send(new Tick());
+        Envelope<Unit> result = await bus.Send(new Tick());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] {
@@ -89,7 +91,7 @@ public sealed class TriggerScopeTests
     {
         await using TestBus bus = TestBus.Start(new TriggerModule(), new PipelineBuilder<Bolt>());
 
-        Result result = await bus.Send(new Bolt());
+        Envelope<Unit> result = await bus.Send(new Bolt());
 
         Assert.That(result.Error, Is.EqualTo(new Error("bolt.failed", "The bolt failed.")));
         Assert.That(bus.Lines, Is.EqualTo(new[] {
@@ -103,7 +105,7 @@ public sealed class TriggerScopeTests
             new PipelineBuilder<IAsk>().SetPriority(1),
             new PipelineBuilder<Ask>().Where<IHandler, IAudit>());
 
-        Result<int> result = await bus.Send(new Ask());
+        Envelope<int> result = await bus.Send(new Ask());
 
         Assert.That(result.Value, Is.EqualTo(4));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "pipeline:4", "pipeline:audit.down", "send:4" }));

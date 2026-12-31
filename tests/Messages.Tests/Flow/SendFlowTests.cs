@@ -22,7 +22,7 @@ public sealed class SendFlowTests
             new PipelineBuilder<IWide>().Where<IHandler, IHigh>().SetPriority(5),
             new PipelineBuilder<Ping>().Where<IHandler, IPingOnly>());
 
-        Result result = await bus.Send(new Ping());
+        Envelope<Unit> result = await bus.Send(new Ping());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] {
@@ -34,7 +34,7 @@ public sealed class SendFlowTests
     {
         await using TestBus bus = TestBus.Start(new FlowModule(), new PipelineBuilder<Bell>().Where<IHandler, IRinger>());
 
-        Result result = await bus.Send(new Bell());
+        Envelope<Unit> result = await bus.Send(new Bell());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "ring", "default" }));
@@ -45,7 +45,7 @@ public sealed class SendFlowTests
     {
         await using TestBus bus = TestBus.Start(new FlowModule(), new PipelineBuilder<Toll>().Where<IHandler, ITollSeen>());
 
-        Result<int> result = await bus.Send(new Toll());
+        Envelope<int> result = await bus.Send(new Toll());
 
         Assert.That(result.Value, Is.EqualTo(7));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "seen", "respond" }));
@@ -58,7 +58,7 @@ public sealed class SendFlowTests
             new PipelineBuilder<INote>().Where<IBeforeHook, IKeepNote>(),
             new PipelineBuilder<Note>());
 
-        Result result = await bus.Send(new Note("a"));
+        Envelope<Unit> result = await bus.Send(new Note("a"));
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "first:A:a", "later:A:a" }));
@@ -69,9 +69,9 @@ public sealed class SendFlowTests
     {
         await using TestBus bus = TestBus.Start(new FlowModule(), new PipelineBuilder<IStamp>(), new PipelineBuilder<Stamp>());
 
-        Result result = await bus.Send(new Stamp());
+        Envelope<Unit> result = await bus.Send(new Stamp());
 
-        string entry = $"{result.Envelope!.Id}:0:True";
+        string entry = $"{result.Source!.Id}:0:True";
         Assert.That(bus.Lines, Is.EqualTo(new[] { $"narrow:{entry}", $"wide:{entry}" }));
     }
 
@@ -80,7 +80,7 @@ public sealed class SendFlowTests
     {
         await using TestBus bus = TestBus.Start(new FlowModule(), new PipelineBuilder<IFlow>());
 
-        Result<int> result = await bus.Send(new Outer());
+        Envelope<int> result = await bus.Send(new Outer());
 
         Assert.That(result.Value, Is.EqualTo(5));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "outer:start", "inner:1", "inner:after", "outer:end", "outer:after" }));
@@ -95,7 +95,7 @@ public sealed class SendFlowTests
             new PipelineBuilder<IPay>(),
             new PipelineBuilder<Pay>().Where<IHandler, IPayLog>());
 
-        Result<string> result = await bus.Send(new Pay(0));
+        Envelope<string> result = await bus.Send(new Pay(0));
 
         Assert.That(result.Error, Is.EqualTo(new Error("pay.amount", "A payment is above 0.")));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "after:pay.amount" }));

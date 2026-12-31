@@ -16,7 +16,7 @@ public sealed class SampleTests
     {
         await using TestBus bus = TestBus.Start(new SampleModule(), new PipelineBuilder(typeof(ICommand<>)));
 
-        Result<Receipt> result = await bus.Send(new BuyPack(3));
+        Envelope<Receipt> result = await bus.Send(new BuyPack(3));
 
         Assert.That(result.Value, Is.EqualTo(new Receipt(3)));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "buy", "after:Success", "record:BuyPack" }));
@@ -27,7 +27,7 @@ public sealed class SampleTests
     {
         await using TestBus bus = TestBus.Start(new SampleModule(), Events(), Views());
 
-        Result result = await bus.Send(new GoldChanged(5));
+        Envelope<Unit> result = await bus.Send(new GoldChanged(5));
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] {
@@ -39,7 +39,7 @@ public sealed class SampleTests
     {
         await using TestBus bus = TestBus.Start(new SampleModule(), new PipelineBuilder(typeof(ICommand<>)));
 
-        Result<DamageResponse> result = await bus.Send(new FireballHit(9));
+        Envelope<DamageResponse> result = await bus.Send(new FireballHit(9));
 
         Assert.That(result.Value, Is.EqualTo(new DamageResponse(18)));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "fireball", "log", "summary", "critical", "summary" }));
@@ -50,7 +50,7 @@ public sealed class SampleTests
     {
         await using TestBus bus = TestBus.Start(new SampleModule(), new PipelineBuilder(typeof(ICommand<>)));
 
-        Result<Receipt> result = await bus.Send(new BuyPack(0));
+        Envelope<Receipt> result = await bus.Send(new BuyPack(0));
 
         Assert.That(result.Error, Is.EqualTo(new Error("pack.count", "A pack count is above 0.")));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "after:pack.count", "record:BuyPack" }));
@@ -61,7 +61,7 @@ public sealed class SampleTests
     {
         await using TestBus bus = TestBus.Start(new SampleModule(), new PipelineBuilder(typeof(ICommand<>)), Events(), Views());
 
-        Result<Receipt> result = await bus.Send(new BuyChest(30));
+        Envelope<Receipt> result = await bus.Send(new BuyChest(30));
 
         Assert.That(result.Value, Is.EqualTo(new Receipt(1)));
         Assert.That(bus.Lines, Is.EqualTo(new[] {

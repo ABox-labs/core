@@ -16,7 +16,7 @@ public sealed class DefaultPipelineFlowTests
     {
         await using TestBus bus = TestBus.Start(new DefaultModule());
 
-        Result<int> result = await bus.Send(new Lone());
+        Envelope<int> result = await bus.Send(new Lone());
 
         Assert.That(result.Value, Is.EqualTo(3));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "validate", "before", "lone:respond", "after", "pipeline:after", "send:after" }));
@@ -27,7 +27,7 @@ public sealed class DefaultPipelineFlowTests
     {
         await using TestBus bus = TestBus.Start(new DefaultModule(), new PipelineBuilder<Pair>().Where<IHandler, IReact>());
 
-        Result<int> result = await bus.Send(new Pair());
+        Envelope<int> result = await bus.Send(new Pair());
 
         Assert.That(result.Value, Is.EqualTo(6));
         Assert.That(bus.Lines, Is.EqualTo(new[] {
@@ -45,7 +45,7 @@ public sealed class DefaultPipelineFlowTests
     {
         await using TestBus bus = TestBus.Start(new DefaultModule(), new PipelineBuilder<Fare>().Where<IHandler, IFareSeen>().SetPriority(-1));
 
-        Result<int> result = await bus.Send(new Fare());
+        Envelope<int> result = await bus.Send(new Fare());
 
         Assert.That(result.Value, Is.EqualTo(9));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "fare:seen", "fare:respond" }));

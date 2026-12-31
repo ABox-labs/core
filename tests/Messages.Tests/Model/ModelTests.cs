@@ -1,7 +1,7 @@
 using ABox.Messages.Behaviours;
 using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Behaviours.Validators;
-using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Envelopes;
 using ABox.Messages.Handlers;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
@@ -31,7 +31,7 @@ public sealed class ModelTests
             new PipelineBuilder<IWideRouted>().Runner<WideRunner>(),
             new PipelineBuilder<Routed>().Runner<NarrowRunner>());
 
-        Result<string> result = await bus.Send(new Routed());
+        Envelope<string> result = await bus.Send(new Routed());
 
         Assert.That(result.Value, Is.EqualTo("RoutedResponder"));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "NarrowRunner", "RoutedResponder", "WideRunner", "WideRoutedReaction" }));
@@ -42,7 +42,7 @@ public sealed class ModelTests
     {
         await using TestBus bus = TestBus.Start(new M2Module());
 
-        Result<int> result = await bus.Send(new Doubled(4));
+        Envelope<int> result = await bus.Send(new Doubled(4));
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(result.Value, Is.EqualTo(8));
@@ -53,10 +53,10 @@ public sealed class ModelTests
     {
         await using TestBus bus = TestBus.Start(new M2Module());
 
-        Result result = await bus.Send(new Noted("one"));
+        Envelope<Unit> result = await bus.Send(new Noted("one"));
 
         Assert.That(result.IsSuccess, Is.True);
-        Assert.That(((IMessageResult)result).Value, Is.Null);
+        Assert.That(result.Value, Is.EqualTo(Unit.Value));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "NotedReaction one" }));
     }
 
@@ -65,8 +65,8 @@ public sealed class ModelTests
     {
         await using TestBus bus = TestBus.Start(new M3Module());
 
-        Result<Answer> asked = await bus.Send(new Asked("two"));
-        Result rang = await bus.Send(new Rang());
+        Envelope<Answer> asked = await bus.Send(new Asked("two"));
+        Envelope<Unit> rang = await bus.Send(new Rang());
 
         Assert.That(typeof(IMessage<Answer>).IsAssignableFrom(typeof(Asked)), Is.True);
         Assert.That(asked.Value, Is.EqualTo(new Answer("two")));
@@ -97,7 +97,7 @@ public sealed class ModelTests
     {
         await using TestBus bus = TestBus.Start(new M5Module());
 
-        Result<int> result = await bus.Send(new Counted(5));
+        Envelope<int> result = await bus.Send(new Counted(5));
 
         Assert.That(result.Value, Is.EqualTo(6));
         Assert.That(bus.Lines, Is.EquivalentTo(new[] { "CountedResponder 5", "CountedReaction 5" }));

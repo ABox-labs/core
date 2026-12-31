@@ -1,4 +1,4 @@
-using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Envelopes;
 using ABox.Messages.Messages;
 using Messages.Tests.R2Unseen;
 using Messages.Tests.Responders.R1;
@@ -35,8 +35,8 @@ public sealed class ResponderTests
     {
         await using TestBus bus = TestBus.Start(new R2NearestModule());
 
-        Result<string> leaf = await bus.Send(new Leaf());
-        Result<string> root = await bus.Send(new Root());
+        Envelope<string> leaf = await bus.Send(new Leaf());
+        Envelope<string> root = await bus.Send(new Root());
 
         Assert.That(leaf.Value, Is.EqualTo("MiddleResponder"));
         Assert.That(root.Value, Is.EqualTo("RootResponder"));
@@ -79,7 +79,7 @@ public sealed class ResponderTests
     {
         await using TestBus bus = TestBus.Start(new R3Module());
 
-        Result result = await bus.Send(new Rang());
+        Envelope<Unit> result = await bus.Send(new Rang());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EquivalentTo(new[] { "FirstRangReaction", "SecondRangReaction", "ThirdRangReaction" }));
@@ -90,7 +90,7 @@ public sealed class ResponderTests
     {
         await using TestBus bus = TestBus.Start(new R4Module());
 
-        Result<int> result = await bus.Send(new Asked());
+        Envelope<int> result = await bus.Send(new Asked());
 
         Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
         Assert.That(bus.Lines, Is.Empty);
@@ -101,7 +101,7 @@ public sealed class ResponderTests
     {
         await using TestBus bus = TestBus.Start(new R5Module());
 
-        Result result = await bus.Send(message);
+        Envelope<Unit> result = await bus.Send(message);
 
         Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
     }

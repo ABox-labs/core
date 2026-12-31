@@ -19,7 +19,7 @@ public sealed class FromOriginalTests
             new PipelineBuilder<Coin>().Where<IBehaviour, ISecond>().SetPriority(2),
             new PipelineBuilder<Coin>().Where<IBehaviour, IFirst>().SetPriority(3));
 
-        Result result = await bus.Send(new Coin(1));
+        Envelope<Unit> result = await bus.Send(new Coin(1));
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "first:5", "second:5", "third:1", "fourth:1" }));

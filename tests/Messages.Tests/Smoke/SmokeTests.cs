@@ -11,7 +11,7 @@ public sealed class SmokeTests
     {
         await using TestBus bus = TestBus.Start(new SmokeModule());
 
-        Result result = await bus.Send(new Pinged("one"));
+        Envelope<Unit> result = await bus.Send(new Pinged("one"));
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "PingedReaction one" }));

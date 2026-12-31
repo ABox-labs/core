@@ -12,7 +12,7 @@ public sealed class HandlerTests
     {
         await using TestBus bus = TestBus.Start(new HandlerModule());
 
-        Result<int> result = await bus.Send(new Double(4));
+        Envelope<int> result = await bus.Send(new Double(4));
 
         Assert.That(result.Value, Is.EqualTo(8));
     }

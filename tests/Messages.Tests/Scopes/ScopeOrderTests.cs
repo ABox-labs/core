@@ -1,5 +1,5 @@
 using ABox.Messages.Behaviours.Hooks;
-using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Envelopes;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
 using ABox.Types;
@@ -30,7 +30,7 @@ public sealed class ScopeOrderTests
     {
         await using TestBus bus = TestBus.Start(new HumModule(), new PipelineBuilder(typeof(ICommand<>)));
 
-        Result<Hummed> result = await bus.Send(new Hum());
+        Envelope<Hummed> result = await bus.Send(new Hum());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] {

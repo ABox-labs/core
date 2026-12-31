@@ -1,8 +1,9 @@
 using ABox.Messages;
 using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Behaviours.Validators;
-using ABox.Messages.Envelopes.Results;
+using ABox.Messages.Envelopes;
 using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
 using Messages.Tests.OrphanUnseen;
 using Messages.Tests.Registration.G6Derived;
@@ -21,7 +22,7 @@ public sealed class OrphanTests
             services => services.WithoutDefaultPipeline(),
             new PipelineBuilder<IPassing>().Where<IValidator>(typeof(GateValidator<>)));
 
-        Result result = await bus.Send(new Passed());
+        Envelope<Unit> result = await bus.Send(new Passed());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "PassedCheck", "PassedReaction" }));
@@ -45,7 +46,7 @@ public sealed class OrphanTests
     {
         await using TestBus bus = TestBus.Start([new G6EmptyModule()], services => services.WithoutDefaultPipeline());
 
-        Result<int> result = await bus.Send(new Taxed());
+        Envelope<int> result = await bus.Send(new Taxed());
 
         Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
         Assert.That(result.Error?.Message, Is.EqualTo(
@@ -62,7 +63,7 @@ public sealed class OrphanTests
             services => services.WithoutDefaultPipeline(),
             new PipelineBuilder<Loaned>().Where<IHandler, LoanedReaction>());
 
-        Result<int> result = await bus.Send(new Loaned());
+        Envelope<int> result = await bus.Send(new Loaned());
 
         Assert.That(result.Error?.Message, Is.EqualTo(
             "Messages.Tests.OrphanUnseen.Loaned has the handlers LoanedResponder, but no pipeline takes them, "

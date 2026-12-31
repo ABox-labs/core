@@ -16,6 +16,16 @@ internal sealed class FirstFault(Envelope envelope)
         first = ExceptionDispatchInfo.Capture(exception);
     }
 
+    internal Exception? Exception => first?.SourceException;
+
+    internal void ThrowIfCanceled()
+    {
+        if(Exception is OperationCanceledException && envelope.Cancellation.IsCancellationRequested)
+        {
+            ThrowIfAny();
+        }
+    }
+
     internal void ThrowIfAny()
     {
         first?.Throw();

@@ -1,6 +1,7 @@
 using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Behaviours.Validators;
 using ABox.Messages.Bus;
+using ABox.Messages.Envelopes;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
@@ -21,7 +22,7 @@ public sealed class SendPathTests
     {
         await using TestBus bus = TestBus.Start(new ObjectSendModule());
 
-        IMessageResult result = await ((MessageBus)bus.Bus).SendObject(new Hit());
+        Envelope<object?> result = await ((MessageBus)bus.Bus).SendObject(new Hit());
 
         Assert.That(result.Error, Is.EqualTo(new Error("hit.rejected", "The hit is rejected.")));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "HitCheck" }));
@@ -32,7 +33,7 @@ public sealed class SendPathTests
     {
         await using TestBus bus = TestBus.Start(new IdleModule());
 
-        IMessageResult result = await ((MessageBus)bus.Bus).SendObject(new Idled());
+        Envelope<object?> result = await ((MessageBus)bus.Bus).SendObject(new Idled());
 
         Assert.That(result.Error?.Code, Is.EqualTo("message.no_handler"));
     }
@@ -42,21 +43,20 @@ public sealed class SendPathTests
     {
         await using TestBus bus = TestBus.Start(new ObjectSendModule());
 
-        IMessageResult result = await ((MessageBus)bus.Bus).SendObject(new Scored());
+        Envelope<object?> result = await ((MessageBus)bus.Bus).SendObject(new Scored());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(bus.Lines, Is.EqualTo(new[] { "ScoredReaction" }));
     }
 
     [Test]
-    public async Task M2_a_run_that_ends_before_the_responder_with_no_error_gives_a_fault_with_no_value()
+    public async Task M2_a_run_that_ends_before_the_responder_with_no_error_gives_an_exception()
     {
         await using TestBus bus = TestBus.Start(new NoValueModule(), new PipelineBuilder<Forged>().Runner<SkipRunner>());
 
-        Result<int> result = await bus.Send(new Forged());
+        Envelope<int> result = await bus.Send(new Forged());
 
-        Assert.That(result.Error?.Code, Is.EqualTo("Fault"));
-        Assert.That(result.Error?.Message, Is.EqualTo(
+        Assert.That(result.Exception?.Message, Is.EqualTo(
             "Messages.Tests.Flow.Paths.NoValue.Forged returns Int32, and its run ended before the responder with no error, "
             + "for example a runner swallowed a fault, so the send has no value."));
         Assert.That(bus.Lines, Is.EqualTo(new[] { "SkipRunner" }));
@@ -68,10 +68,10 @@ public sealed class SendPathTests
         await using TestBus bus = TestBus.Start(
             new LocalFaultsModule(), new PipelineBuilder<ISpilled>(), new PipelineBuilder<Spilled>());
 
-        Result result = await bus.Send(new Spilled());
+        Envelope<Unit> result = await bus.Send(new Spilled());
 
         Assert.That(bus.Lines, Is.EqualTo(new[] { "seen:first", "seen:second" }));
-        Assert.That(result.Envelope!.HandlerExceptions.Select(e => e.Message), Is.EqualTo(new[] { "first", "second" }));
+        Assert.That(result.Source!.HandlerExceptions.Select(e => e.Message), Is.EqualTo(new[] { "first", "second" }));
     }
 
     [Test]
@@ -82,8 +82,8 @@ public sealed class SendPathTests
             new PipelineBuilder(typeof(ICommand<>)).Runner<CommandRunner>(),
             new PipelineBuilder<Feinted>().Runner<FeintRunner>());
 
-        Result<Score> changed = await bus.Send(new Changed());
-        Result<Score> feinted = await bus.Send(new Feinted());
+        Envelope<Score> changed = await bus.Send(new Changed());
+        Envelope<Score> feinted = await bus.Send(new Feinted());
 
         Assert.That(changed.Value, Is.EqualTo(new Score(2)));
         Assert.That(feinted.Value, Is.EqualTo(new Score(1)));
@@ -109,7 +109,7 @@ public sealed class SendPathTests
     {
         await using TestBus bus = TestBus.Start(new TappedModule());
 
-        Result<int> result = await bus.Send(new Tapped());
+        Envelope<int> result = await bus.Send(new Tapped());
 
         Assert.That(result.IsSuccess, Is.True);
         Assert.That(result.Value, Is.EqualTo(3));

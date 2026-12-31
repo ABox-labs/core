@@ -1,6 +1,6 @@
 # ABox.Messages
 
-`ABox.Messages` sends a typed message to its handlers in one process. Validators and hooks run around the handlers, and the sender gets a `Result`. The library also has a catalog of all messages of the app.
+`ABox.Messages` sends a typed message to its handlers in one process. Validators and hooks run around the handlers, and the sender gets an `Envelope`. The library also has a catalog of all messages of the app.
 
 ## How it works
 
@@ -9,7 +9,7 @@ bus.Send(message)
   → the message goes into an envelope
   → the router finds the handlers and their pipelines
   → each pipeline runs: validators → before hooks → handlers → after hooks
-  → the sender gets a Result
+  → the sender gets an Envelope: the value, an Error or an Exception
 ```
 
 - The type scan (`ABox.Types`) finds the handlers, validators and hooks. You do not register them.
@@ -65,7 +65,7 @@ services.Install<MessagesInstaller>();
 ```
 
 ```csharp
-Result<Receipt> receipt = await bus.Send(new Buy(3));
+Envelope<Receipt> receipt = await bus.Send(new Buy(3));
 ```
 
 Get `IBus` from a dependency injection scope.
@@ -163,6 +163,25 @@ public sealed class CountStockHandler: Handler<CountStock, int>
     }
 }
 ```
+
+`Send` gives an `Envelope<T>`. It is a union of the value, an `Error` and an `Exception`. With C# 15, a `switch` reads the three cases, and the compiler gives a warning if one is missing:
+
+```csharp
+string text = await bus.Send(new CountStock()) switch
+{
+    int count => $"{count} in stock",
+    Error error => error.Message,
+    Exception exception => $"Failed: {exception.Message}",
+};
+```
+
+- If a handler, a validator, a hook or a runner throws, the send does not throw. It gives the exception.
+- A canceled send throws `OperationCanceledException`.
+- The send also throws if the code is wrong: a null message, a type that is not a message, or two responders for one message.
+- `Source` has the data of the run, for example its state and `HandlerExceptions`.
+- A message with no response gives an `Envelope<Unit>`.
+- If the value can be null, add a `null` arm to the `switch`.
+- With an older C# version, read `IsSuccess`, `Value`, `Error` and `Exception`.
 
 ### Validators and hooks
 

@@ -40,6 +40,7 @@ This document gives the one term for each concept of the core libraries. Read it
 | Responder | A handler that returns the response of the message |
 | Reaction | A handler that returns no response |
 | Envelope | One message on its way: its state, stage, services and result |
+| Outcome | What a send gives: the value, an error or an exception. `Envelope<T>` holds it |
 | Send | To give a message to the bus. Do not use "publish" for a message |
 | Bus | Sends a message on its route |
 | Route | The pipelines of one message, in their order. Each pipeline is one step |

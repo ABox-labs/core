@@ -178,7 +178,7 @@ internal sealed class PipelineRun(Pipeline pipeline, IReadOnlyList<HandlerMatch>
             envelope.AddHandlerException(e);
             stopped = throwStop == ThrowStop.Pipeline;
             return EnvelopeResults.Failed(
-                envelope.Message.GetType(), new Error(EnvelopeResults.FaultCode, $"{handler.Match.Handler.Name} failed: {e.Message}"));
+                envelope.Message.GetType(), new Fault(e, $"{handler.Match.Handler.Name} failed: {e.Message}"));
         }
     }
 
