@@ -73,10 +73,32 @@ public sealed class DetectionTests
         Assert.That(services.Count(service => service.IsKeyedService), Is.EqualTo(1));
     }
 
+    [Test]
+    public void A_service_collection_with_no_root_installs_the_references_first()
+    {
+        Assert.That(InstalledIn(new ServiceCollection().Install<BillingInstaller>()),
+            Is.EqualTo(new[] { "OrdersInstaller", "BillingInstaller" }));
+    }
+
+    [Test]
+    public void Without_also_leaves_out_a_reference_of_an_installer_in_Configure()
+    {
+        CompositionRoot root = new CompositionRoot()
+            .Without<OrdersInstaller>()
+            .Configure(services => services.Install<BillingInstaller>());
+
+        Assert.That(InstalledBy(root), Is.EqualTo(new[] { "BillingInstaller" }));
+    }
+
     private static IEnumerable<string> InstalledBy(CompositionRoot root)
     {
         ServiceCollection services = new();
         root.InstallTo(services);
+        return InstalledIn(services);
+    }
+
+    private static IEnumerable<string> InstalledIn(IServiceCollection services)
+    {
         return services.Where(service => service.IsKeyedService).Select(service => (string)service.KeyedImplementationInstance!);
     }
 
