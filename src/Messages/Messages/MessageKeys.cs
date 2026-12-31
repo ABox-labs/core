@@ -1,14 +1,15 @@
 using System.Collections.Concurrent;
+using System.Reflection;
 
 namespace ABox.Messages.Messages;
 
-public static class MessageKeys
+public class MessageKeys
 {
     private const char Separator = '/';
 
-    private static readonly ConcurrentDictionary<Type, string> keys = new();
+    private readonly ConcurrentDictionary<Type, string> keys = new();
 
-    public static string Of(Type message)
+    public string Of(Type message)
     {
         return keys.GetOrAdd(message ?? throw new ArgumentNullException(nameof(message)), Make);
     }
@@ -18,19 +19,23 @@ public static class MessageKeys
         return key.Substring(key.LastIndexOf(Separator) + 1);
     }
 
-    private static string Make(Type message)
+    private string Make(Type message)
     {
-        string name = KebabCase.Of(WithoutKind(message));
-        return message.Namespace is { Length: > 0 } space
-            ? $"{KebabCase.Of(space.Substring(space.LastIndexOf('.') + 1))}{Separator}{name}"
-            : name;
+        return message.GetCustomAttribute<MessageKeyAttribute>(inherit: false)?.Key ?? KeyOf(message);
     }
 
-    private static string WithoutKind(Type message)
+    protected virtual string KeyOf(Type message)
+    {
+        return message.Namespace is { Length: > 0 } space
+            ? $"{KebabCase.Of(space.Substring(space.LastIndexOf('.') + 1))}{Separator}{NameOf(message)}"
+            : NameOf(message);
+    }
+
+    protected static string NameOf(Type message)
     {
         string kind = typeof(ICommand).IsAssignableFrom(message) ? "Command" : nameof(Message);
-        return message.Name.Length > kind.Length && message.Name.EndsWith(kind, StringComparison.Ordinal)
+        return KebabCase.Of(message.Name.Length > kind.Length && message.Name.EndsWith(kind, StringComparison.Ordinal)
             ? message.Name.Substring(0, message.Name.Length - kind.Length)
-            : message.Name;
+            : message.Name);
     }
 }

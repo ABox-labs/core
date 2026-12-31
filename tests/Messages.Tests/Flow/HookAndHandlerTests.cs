@@ -1,3 +1,4 @@
+using ABox.Composition.Installers;
 using ABox.Messages;
 using ABox.Messages.Behaviours;
 using ABox.Messages.Behaviours.Hooks;
@@ -7,6 +8,8 @@ using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
+using ABox.Types;
+using ABox.Types.Scan;
 using Messages.Tests.Flow.HookAndHandler.Both;
 using Messages.Tests.Flow.HookAndHandler.Fare;
 using Messages.Tests.Flow.HookAndHandler.Listed;
@@ -66,10 +69,12 @@ namespace Messages.Tests.Flow
         }
 
         [Test]
-        public async Task A_bus_with_a_listed_handler_and_no_type_scan_runs_the_listed_handler()
+        public async Task A_bus_with_a_listed_handler_and_an_empty_type_scan_runs_the_listed_handler()
         {
             Lines lines = new Lines();
             await using ServiceProvider provider = new ServiceCollection()
+                .AddTypeScan(new TypeScope([], [], []))
+                .Install<MessagesInstaller>()
                 .AddSingleton(lines)
                 .AddPipeline(new PipelineBuilder<Twice>().Handlers(typeof(FirstTwice)))
                 .BuildServiceProvider();

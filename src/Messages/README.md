@@ -31,7 +31,7 @@ Each folder is one concept. The base types are in the folder, and the details ar
 | `Bus/` | Sends a message on its route | `Routes/`, `Scopes/` |
 | `Catalog/` | The list of all messages | None |
 
-The root folder has `MessagesInstaller` and the setup methods for `IServiceCollection`.
+The root folder has `MessagesInstaller` and the pipeline methods for `IServiceCollection`.
 
 ## Start
 
@@ -49,7 +49,7 @@ public sealed class BuyHandler: Handler<Buy, Receipt>
 }
 ```
 
-An app that uses `ABox.Composition` needs no setup. `Detect()` finds `MessagesInstaller`, which adds the bus:
+An app that uses `ABox.Composition` needs no setup. `Detect()` finds `MessagesInstaller`, which adds all services of the library:
 
 ```csharp
 await using OwnedScope root = new CompositionRoot()
@@ -57,11 +57,11 @@ await using OwnedScope root = new CompositionRoot()
     .Build(new MicrosoftBridge());
 ```
 
-A host with its own `IServiceCollection` can call the setup methods:
+A host that does not use the root adds the type scan and the installer:
 
 ```csharp
 services.AddTypeScan(new TypeScope([typeof(Buy).Assembly], ["Shop"], []));
-services.AddBus();
+services.Install<MessagesInstaller>();
 ```
 
 ```csharp
@@ -84,23 +84,60 @@ public sealed record CountStock: Message<int>;
 
 A type that cannot use these base records implements `IMessage` or `ICommand`.
 
-### Key and effect
+### Effect
 
-Hosts and mappers use the key and the effect. Override them if the defaults are not correct.
+Hosts and mappers use the effect of a message. Override it if the default is not correct.
 
 ```csharp
 public sealed record ListStock: Command<int>
 {
-    public override string Key => "stock/list";
-
     public override Effect Effect => Effect.Read;
 }
 ```
 
-- The default key is `group/name`, for example `shop/buy` for `Shop.Buy`. The group is the last part of the namespace. The name has no `Command` or `Message` at its end.
 - The default effect is `Write`.
-- Both must be fixed values. If one depends on the data of the message, the catalog throws an error.
-- A message cannot have its own data with the name `Key` or `Effect`. The JSON of a message contains the two values.
+- It must be a fixed value. If it depends on the data of the message, the catalog throws an error.
+- A message cannot have its own data with the name `Effect`. The JSON of a message contains the effect.
+
+### Keys
+
+The service `MessageKeys` makes the key of each message from its type. A message does not contain its key.
+
+The default key is `group/name`, for example `shop/buy` for `Shop.Buy`. The group is the last part of the namespace. The name has no `Command` or `Message` at its end.
+
+To change the key of one message, use `[MessageKey]`:
+
+```csharp
+[MessageKey("stock/list")]
+public sealed record ListStock: Command<int>;
+```
+
+To change the keys of the full app, derive from `MessageKeys` and register it in an installer:
+
+```csharp
+public sealed class FeatureKeys: MessageKeys
+{
+    protected override string KeyOf(Type message)
+    {
+        return message.Namespace?.Split('.') is [_, "Features", var feature, ..]
+            ? $"{KebabCase.Of(feature)}/{NameOf(message)}"
+            : base.KeyOf(message);
+    }
+}
+
+services.AddSingleton<MessageKeys, FeatureKeys>();
+```
+
+- `Shop.Features.Tasks.Slices.Create.CreateCommand` now has the key `tasks/create`, not `create/create`.
+- `[MessageKey]` is stronger than the service. A derived message does not inherit it.
+- The service makes the key of each message type one time.
+- If more than one `MessageKeys` is registered, the app uses the last one.
+
+`MessageKeys.Of` gives the key of a message:
+
+```csharp
+string key = keys.Of(typeof(Buy));
+```
 
 ### Message catalog
 
@@ -148,13 +185,13 @@ public sealed class LimitCount: BeforeHook<Buy>
     }
 }
 
-public sealed class LogEachMessage: AfterHook<IMessage>
+public sealed class LogEachMessage(MessageKeys keys): AfterHook<IMessage>
 {
     public override TriggerScope? Scope => TriggerScope.EachMessage;
 
     public override Task AfterAsync(IEnvelope<IMessage> envelope, IMessageResult outcome)
     {
-        Console.WriteLine($"{envelope.Message.Key}: {outcome.IsSuccess}");
+        Console.WriteLine($"{keys.Of(envelope.Message.GetType())}: {outcome.IsSuccess}");
         return Task.CompletedTask;
     }
 }
@@ -166,7 +203,7 @@ public sealed class LogEachMessage: AfterHook<IMessage>
 
 ### Pipelines
 
-Add a pipeline to give one type of message its own rules. In an installer, `services` is `context.Services`.
+Add a pipeline to give one type of message its own rules.
 
 ```csharp
 services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)).StopOnThrow(ThrowStop.Message));

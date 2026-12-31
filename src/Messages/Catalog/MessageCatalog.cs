@@ -11,17 +11,17 @@ public sealed class MessageCatalog
 
     private readonly Dictionary<string, MessageEntry> byKey = new(StringComparer.OrdinalIgnoreCase);
 
-    internal MessageCatalog(TypesOf? types)
+    internal MessageCatalog(TypesOf types, MessageKeys keys)
     {
-        List<Type> handled = types is null ? [] : [.. MessageTypes.HandledIn(types)];
-        All = types is null ? [] : [.. MessageTypes.MessagesIn(types).Select(message => EntryOf(message, handled))];
+        List<Type> handled = [.. MessageTypes.HandledIn(types)];
+        All = [.. MessageTypes.MessagesIn(types).Select(message => EntryOf(message, handled, keys))];
         foreach(MessageEntry entry in All)
         {
             if(byKey.TryGetValue(entry.Key, out MessageEntry? other))
             {
                 throw new InvalidOperationException(
                     $"Two messages have the key '{entry.Key}': {other.Message.FullName} and {entry.Message.FullName}. "
-                    + $"Override {nameof(IMessage.Key)} in one of them.");
+                    + "Give one of them its own key with [MessageKey].");
             }
             byKey[entry.Key] = entry;
         }
@@ -43,10 +43,10 @@ public sealed class MessageCatalog
                 $"No message has the key '{key}'. The keys are: {string.Join(", ", byKey.Keys.OrderBy(k => k, StringComparer.Ordinal))}.");
     }
 
-    private static MessageEntry EntryOf(Type message, List<Type> handled)
+    private static MessageEntry EntryOf(Type message, List<Type> handled, MessageKeys keys)
     {
         IMessage empty = EmptyMessage.Of(message);
         bool hasHandler = handled.Exists(type => MessageTypes.Reaches(message, type));
-        return new(empty.Key, empty.Effect, message, MessageResponses.ResponseOf(message), hasHandler);
+        return new(keys.Of(message), empty.Effect, message, MessageResponses.ResponseOf(message), hasHandler);
     }
 }

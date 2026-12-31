@@ -5,8 +5,8 @@ namespace Shop.Orders;
 
 public sealed class OrdersInstaller: Installer
 {
-    protected override void Install(InstallContext context)
+    protected override void Install(IServiceCollection services)
     {
-        context.Services.AddKeyedSingleton("installer", nameof(OrdersInstaller));
+        services.AddKeyedSingleton("installer", nameof(OrdersInstaller));
     }
 }
