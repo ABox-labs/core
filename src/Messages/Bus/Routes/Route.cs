@@ -26,20 +26,18 @@ internal sealed class Route
         {
             return new([], choice.NoHandler, choice.Tie);
         }
-        List<Placement> placed = choice.Handlers
-            .Select(h => new Placement(ownerOf(h), h))
-            .Where(p => p.Pipeline.Definition.Routes(message))
-            .ToList();
-        if(placed.Exists(p => p.Pipeline != fallback))
+        List<Placement> all = [.. choice.Handlers.Select(h => new Placement(ownerOf(h), h))];
+        List<HandlerMatch> orphans = fallback.Definition.Removed
+            ? [.. all.Where(p => p.Pipeline == fallback).Select(p => p.Handler)]
+            : [];
+        if(orphans.Count > 0)
         {
-            placed = [.. placed.Where(p => p.Pipeline != fallback || p.Handler == choice.Responder)];
+            return new([], NoPipelineText(message, orphans), null);
         }
+        List<Placement> placed = [.. all.Where(p => p.Pipeline.Definition.Routes(message))];
         if(placed.Count == 0 || (choice.Responder is not null && !placed.Exists(p => p.Handler == choice.Responder)))
         {
-            List<HandlerMatch> orphans = fallback.Definition.Removed
-                ? [.. choice.Handlers.Where(h => ownerOf(h) == fallback && (choice.Responder is null || h == choice.Responder))]
-                : [];
-            return new([], orphans.Count > 0 ? NoPipelineText(message, orphans) : HandlerChoice.NoHandlerText(message, source), null);
+            return new([], HandlerChoice.NoHandlerText(message, source), null);
         }
         List<Pipeline> reached = [.. placed.Select(p => p.Pipeline).Distinct()];
         List<RouteStep> steps = reached

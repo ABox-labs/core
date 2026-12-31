@@ -14,7 +14,6 @@ public class PipelineBuilder
     private readonly List<PipelineFilter> filters = [];
     private readonly List<Type> handlers = [];
     private Type runner = typeof(InlineRunner);
-    private bool acrossScopes;
     private int priority;
     private TriggerScope? triggerScope;
     private ThrowStop? throwStop;
@@ -23,12 +22,6 @@ public class PipelineBuilder
     public PipelineBuilder(Type message)
     {
         this.message = message ?? throw new ArgumentNullException(nameof(message));
-    }
-
-    public PipelineBuilder AcrossScopes()
-    {
-        acrossScopes = true;
-        return this;
     }
 
     public PipelineBuilder Scope(TriggerScope triggerScope)
@@ -107,7 +100,6 @@ public class PipelineBuilder
         return new(message, [.. filters], [.. handlers], [typeof(BeforeHook<>), typeof(AfterHook<>)],
             validatorBases.Count > 0 ? validatorBases : [typeof(Validator<>)], runner)
         {
-            AcrossScopes = acrossScopes,
             Priority = priority,
             TriggerScope = triggerScope,
             ThrowStop = throwStop,

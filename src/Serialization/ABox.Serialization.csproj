@@ -9,6 +9,8 @@
   <ItemGroup>
     <!-- With "none", an app that references only this package also gets the generator of ABox.Composition. -->
     <ProjectReference Include="../Composition/Core/ABox.Composition.csproj" PrivateAssets="none" />
+    <!-- This writes the list of references with installers, so the root also installs ABox.Messages. -->
+    <ProjectReference Include="../Composition/Generators/ABox.Composition.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../Messages/ABox.Messages.csproj" />
     <ProjectReference Include="../Types/ABox.Types.csproj" />
   </ItemGroup>

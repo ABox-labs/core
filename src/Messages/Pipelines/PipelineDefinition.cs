@@ -15,7 +15,6 @@ internal sealed record PipelineDefinition(
     IReadOnlyList<Type> ValidatorBases,
     Type Runner)
 {
-    public bool AcrossScopes { get; init; }
     public int Priority { get; init; }
     public TriggerScope? TriggerScope { get; init; }
     public ThrowStop? ThrowStop { get; init; }

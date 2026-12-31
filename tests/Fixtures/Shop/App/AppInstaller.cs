@@ -5,8 +5,8 @@ namespace Shop.App;
 
 public sealed class AppInstaller: Installer
 {
-    protected override void Install(InstallContext context)
+    protected override void Install(IServiceCollection services)
     {
-        context.Services.AddKeyedSingleton("installer", nameof(AppInstaller));
+        services.AddKeyedSingleton("installer", nameof(AppInstaller));
     }
 }

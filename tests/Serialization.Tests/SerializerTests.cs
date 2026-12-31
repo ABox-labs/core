@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using ABox.Composition.Installers;
 using ABox.Messages;
 using ABox.Messages.Behaviours;
 using ABox.Messages.Envelopes;
@@ -61,9 +62,9 @@ public sealed class SerializerTests
     }
 
     [Test]
-    public void The_key_that_a_message_overrides_replaces_its_default_key()
+    public void A_replaced_key_service_changes_the_keys_of_the_messages()
     {
-        ISerializer serializer = Serializer();
+        ISerializer serializer = Serializer(new ServiceCollection().AddSingleton<MessageKeys, TillKeys>());
 
         Assert.That(serializer.Find<IMessage>("till/pay").Value, Is.EqualTo(typeof(PayMessage)));
         Assert.That(serializer.Find<IMessage>("tests/pay").Error?.Code, Is.EqualTo("message.not_found"));
@@ -112,9 +113,9 @@ public sealed class SerializerTests
         Assert.That(money.Value, Is.EqualTo(new Money(12.50m, "EUR")));
     }
 
-    private static ISerializer Serializer()
+    private static ISerializer Serializer(IServiceCollection? services = null)
     {
-        return new ServiceCollection().AddTypeScan(types.Scope).AddBus().AddSerializer(types).BuildServiceProvider()
+        return (services ?? new ServiceCollection()).AddTypeScan(types.Scope).Install<MessagesInstaller>().Install<SerializationInstaller>().BuildServiceProvider()
             .GetRequiredService<ISerializer>();
     }
 
@@ -145,9 +146,14 @@ public sealed class SerializerTests
 
     public sealed record BuyMessage(int Count): Message;
 
-    public sealed record PayMessage: Message
+    public sealed record PayMessage: Message;
+
+    public sealed class TillKeys: MessageKeys
     {
-        public override string Key => "till/pay";
+        protected override string KeyOf(Type message)
+        {
+            return $"till/{NameOf(message)}";
+        }
     }
 
     public sealed class AnyMessageHandler: Handler<IMessage>

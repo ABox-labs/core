@@ -1,9 +1,9 @@
 using ABox.Composition;
 using ABox.Composition.Autofac;
 using ABox.Composition.Containers;
-using ABox.Composition.Installers;
 using ABox.Composition.Microsoft;
 using ABox.Composition.Scopes;
+using ABox.Composition.Services;
 using Composition.Tests.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -17,10 +17,10 @@ public sealed class ContainerTests<TBridge> where TBridge : ContainerBridge, new
     [Test]
     public void The_last_registration_wins()
     {
-        using OwnedScope root = Root(context =>
+        using OwnedScope root = Root(services =>
         {
-            context.Single<Clock>();
-            context.Single<Clock, FakeClock>();
+            services.AddSingleton<Clock>();
+            services.AddSingleton<Clock, FakeClock>();
         });
 
         Assert.That(root.Services.GetRequiredService<Clock>(), Is.TypeOf<FakeClock>());
@@ -29,11 +29,11 @@ public sealed class ContainerTests<TBridge> where TBridge : ContainerBridge, new
     [Test]
     public void A_factory_takes_values_and_services()
     {
-        using OwnedScope root = Root(context =>
+        using OwnedScope root = Root(services =>
         {
-            context.Single<Clock>();
-            context.Factory<string, Card>();
-            context.Factory<string, int, Card>();
+            services.AddSingleton<Clock>();
+            services.AddFactory<string, Card>();
+            services.AddFactory<string, int, Card>();
         });
 
         Card card = root.Services.GetRequiredService<Func<string, Card>>()("hello");
@@ -46,11 +46,11 @@ public sealed class ContainerTests<TBridge> where TBridge : ContainerBridge, new
     [Test]
     public void A_child_shares_the_singletons_of_its_parent()
     {
-        using OwnedScope root = Root(context =>
+        using OwnedScope root = Root(services =>
         {
-            context.Single<Clock>();
-            context.Single<Clock, FakeClock>();
-            context.Services.AddKeyedSingleton<Clock>("wall");
+            services.AddSingleton<Clock>();
+            services.AddSingleton<Clock, FakeClock>();
+            services.AddKeyedSingleton<Clock>("wall");
         });
         using OwnedScope child = root.CreateChild();
 
@@ -61,7 +61,7 @@ public sealed class ContainerTests<TBridge> where TBridge : ContainerBridge, new
     [Test]
     public void A_child_works_with_the_logging_of_the_platform()
     {
-        using OwnedScope root = Root(context => context.Services.AddLogging());
+        using OwnedScope root = Root(services => services.AddLogging());
         using OwnedScope child = root.CreateChild();
 
         Assert.That(child.Services.GetRequiredService<ILogger<Clock>>(), Is.Not.Null);
@@ -70,10 +70,10 @@ public sealed class ContainerTests<TBridge> where TBridge : ContainerBridge, new
     [Test]
     public void A_child_disposes_its_scoped_services_and_not_the_shared_ones()
     {
-        using OwnedScope root = Root(context =>
+        using OwnedScope root = Root(services =>
         {
-            context.Single<Connection>();
-            context.Scoped<Session>();
+            services.AddSingleton<Connection>();
+            services.AddScoped<Session>();
         });
         OwnedScope child = root.CreateChild();
         Connection connection = child.Services.GetRequiredService<Connection>();
@@ -88,7 +88,7 @@ public sealed class ContainerTests<TBridge> where TBridge : ContainerBridge, new
     [Test]
     public async Task A_child_can_dispose_an_async_service()
     {
-        await using OwnedScope root = Root(context => context.Scoped<AsyncSession>());
+        await using OwnedScope root = Root(services => services.AddScoped<AsyncSession>());
         OwnedScope child = root.CreateChild();
         AsyncSession session = child.Services.GetRequiredService<AsyncSession>();
 
@@ -97,7 +97,7 @@ public sealed class ContainerTests<TBridge> where TBridge : ContainerBridge, new
         Assert.That(session.IsDisposed, Is.True);
     }
 
-    private static OwnedScope Root(Action<InstallContext> configure)
+    private static OwnedScope Root(Action<IServiceCollection> configure)
     {
         return new CompositionRoot().Configure(configure).Build(new TBridge());
     }

@@ -1,3 +1,4 @@
+using ABox.Composition.Installers;
 using ABox.Messages;
 using ABox.Messages.Bus;
 using ABox.Messages.Envelopes.Results;
@@ -49,7 +50,7 @@ public sealed class TestBus: IAsyncDisposable
             services.AddPipeline(pipeline);
         }
         more(services);
-        services.AddBus();
+        services.Install<MessagesInstaller>();
         return new TestBus(services.BuildServiceProvider());
     }
 

@@ -17,9 +17,9 @@ Container: Build(bridge) → BuildServiceProvider or Autofac
 | Folder | Content |
 |---|---|
 | Root | `CompositionRoot`, the start of each app |
-| `Installers/` | `Installer`, its `InstallContext`, and the order of the installs |
+| `Installers/` | `Installer`, and the order of the installs |
 | `Installers/Detection/` | Reads the list of the generator |
-| `Services/` | `Registrations`, the short methods for services |
+| `Services/` | `AddFactory` |
 | `Scopes/` | `Scope` and `OwnedScope`, for child scopes |
 | `Containers/` | `ContainerBridge`, the base of each bridge |
 | `../Generators/` | The generator, which ships in this package |
@@ -43,22 +43,22 @@ The bridges are separate packages: `ABox.Composition.Microsoft` and `ABox.Compos
 ```csharp
 public sealed class ShopInstaller: Installer
 {
-    protected override void Install(InstallContext context)
+    protected override void Install(IServiceCollection services)
     {
-        context.Single<Clock>();
-        context.Scoped<Orders, FileOrders>();
-        context.Transient<Report>();
-        context.Services.AddLogging();
+        services.AddSingleton<Clock>();
+        services.AddScoped<Orders, FileOrders>();
+        services.AddTransient<Report>();
+        services.AddLogging();
     }
 }
 ```
 
-`Services` is the `IServiceCollection`, for each .NET method that needs one. The last registration of a service wins.
+An installer uses the standard `IServiceCollection` of .NET, and registers everything that its library needs. The last registration of a service wins.
 
 ### Make an object with values
 
 ```csharp
-context.Factory<string, Card>();
+services.AddFactory<string, Card>();
 
 public sealed class Deck(Func<string, Card> newCard)
 {
@@ -88,13 +88,13 @@ A library installs before the libraries that use it, and the app is last. In one
 new CompositionRoot()
     .Install<ShopInstaller>()
     .Without<DemoInstaller>()
-    .Configure(context => context.Single<Clock, FakeClock>());
+    .Configure(services => services.AddSingleton<Clock, FakeClock>());
 ```
 
-- `Install` adds an installer with no detection.
+- `Install` adds an installer, and first the installers of the libraries that its assembly references.
 - `Without` leaves one out.
 - `Configure` runs after all installers, so it can replace a service.
-- In an installer, `context.Install<T>()` installs another one first. Each installer installs one time.
+- Each installer installs one time. An installer does not install another one: the root does that.
 
 The root also registers the type scan of `ABox.Types`, so do not call `AddTypeScan`.
 
@@ -123,6 +123,12 @@ new CompositionRoot().Detect().InstallTo(builder.Services);
 
 The host builds its own container, so this needs no bridge. `Scope` is not available there.
 
+A host that does not use the root can add one installer. It must also add the installers of the references. If an installer reads the type scan, add the scan first:
+
+```csharp
+builder.Services.AddTypeScan(scope).Install<ShopInstaller>();
+```
+
 ### Make a child scope
 
 ```csharp
@@ -140,7 +146,7 @@ A child shares the singletons, and has its own scoped services. The owner dispos
 With Autofac, a child can also replace services for itself and the scopes below it:
 
 ```csharp
-await using OwnedScope child = scope.CreateChild(services => services.Scoped<Clock, FakeClock>());
+await using OwnedScope child = scope.CreateChild(services => services.AddScoped<Clock, FakeClock>());
 ```
 
 The Microsoft container has no such function, so this call stops with a `NotSupportedException`.

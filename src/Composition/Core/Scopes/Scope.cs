@@ -1,5 +1,4 @@
 using ABox.Composition.Containers;
-using ABox.Composition.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Composition.Scopes;
@@ -22,10 +21,10 @@ public class Scope
         return new OwnedScope(bridge, child.ServiceProvider, child);
     }
 
-    public OwnedScope CreateChild(Action<Registrations> replace)
+    public OwnedScope CreateChild(Action<IServiceCollection> replace)
     {
         ServiceCollection replacements = new ServiceCollection();
-        (replace ?? throw new ArgumentNullException(nameof(replace)))(new Registrations(replacements));
+        (replace ?? throw new ArgumentNullException(nameof(replace)))(replacements);
         IServiceProvider child = bridge.CreateChild(Services, replacements);
         return new OwnedScope(bridge, child, child);
     }

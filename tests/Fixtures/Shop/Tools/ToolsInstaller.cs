@@ -5,8 +5,8 @@ namespace Shop.Tools;
 
 public sealed class ToolsInstaller: Installer
 {
-    protected override void Install(InstallContext context)
+    protected override void Install(IServiceCollection services)
     {
-        context.Services.AddKeyedSingleton("installer", nameof(ToolsInstaller));
+        services.AddKeyedSingleton("installer", nameof(ToolsInstaller));
     }
 }

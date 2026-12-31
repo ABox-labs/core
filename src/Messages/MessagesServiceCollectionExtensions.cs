@@ -1,18 +1,7 @@
-using ABox.Messages.Behaviours.Hooks;
-using ABox.Messages.Behaviours.Validators;
-using ABox.Messages.Bus;
-using ABox.Messages.Bus.Routes;
-using ABox.Messages.Bus.Scopes;
-using ABox.Messages.Catalog;
 using ABox.Messages.Handlers.Lookup;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
-using ABox.Types;
-using ABox.Types.Scan;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ABox.Messages;
 
@@ -37,11 +26,9 @@ public static class MessagesServiceCollectionExtensions
             throw new InvalidOperationException(
                 $"Two pipelines are registered for {definition.Message.FullName} with the same filters, "
                 + "so each behaviour of one matches the other in the same way. "
-                + "Give the second pipeline a narrower message type, or other filters with Where or Filter. "
-                + "AcrossScopes() is not a filter.");
+                + "Give the second pipeline a narrower message type, or other filters with Where or Filter.");
         }
         services.AddSingleton(definition);
-        services.AddBus();
         return services;
     }
 
@@ -52,8 +39,8 @@ public static class MessagesServiceCollectionExtensions
 
     public static IServiceCollection StopOnThrow(this IServiceCollection services, ThrowStop throwStop)
     {
-        DefaultsOf(services).ThrowStop = throwStop;
-        return services.AddBus();
+        PipelineDefaults.Of(services).ThrowStop = throwStop;
+        return services;
     }
 
     public static IServiceCollection AddDefaultPipeline(this IServiceCollection services, PipelineBuilder builder)
@@ -66,54 +53,17 @@ public static class MessagesServiceCollectionExtensions
                 + "Use new PipelineBuilder<IMessage>().",
                 nameof(builder));
         }
-        PipelineDefaults defaults = DefaultsOf(services);
+        PipelineDefaults defaults = PipelineDefaults.Of(services);
         defaults.DefaultPipeline = definition;
         defaults.WithoutDefaultPipeline = false;
-        return services.AddBus();
+        return services;
     }
 
     public static IServiceCollection WithoutDefaultPipeline(this IServiceCollection services)
     {
-        PipelineDefaults defaults = DefaultsOf(services);
+        PipelineDefaults defaults = PipelineDefaults.Of(services);
         defaults.DefaultPipeline = null;
         defaults.WithoutDefaultPipeline = true;
-        return services.AddBus();
-    }
-
-    private static PipelineDefaults DefaultsOf(IServiceCollection services)
-    {
-        if(services.Select(d => d.ImplementationInstance).OfType<PipelineDefaults>().FirstOrDefault() is { } found)
-        {
-            return found;
-        }
-        PipelineDefaults defaults = new PipelineDefaults();
-        services.AddSingleton(defaults);
-        return defaults;
-    }
-
-    public static IServiceCollection AddBus(this IServiceCollection services)
-    {
-        DefaultsOf(services);
-        services.TryAddSingleton(provider => new Router(
-            provider, provider.GetServices<PipelineDefinition>(), provider.GetRequiredService<PipelineDefaults>()));
-        services.TryAddSingleton(provider => new ScopeRouter(
-            provider.GetService<ILoggerFactory>()?.CreateLogger("Messages.ScopeRouter") ?? NullLogger.Instance));
-        services.TryAddSingleton(provider => new MessageSender(
-            provider.GetRequiredService<Router>(), provider.GetRequiredService<ScopeRouter>()));
-        services.TryAddSingleton(provider => new MessageCatalog(provider.GetService<TypesOf>()));
-        services.TryAddScoped<ScopeContext>();
-        services.TryAddScoped(provider => new MessageBus(
-            provider,
-            provider.GetRequiredService<MessageSender>(),
-            provider.GetRequiredService<ScopeRouter>(),
-            provider.GetRequiredService<ScopeContext>()));
-        services.TryAddScoped<IBus>(provider => provider.GetRequiredService<MessageBus>());
-        if(services.Any(d => !d.IsKeyedService && d.ImplementationInstance is TypesOf))
-        {
-            services.AddTypesOf(typeof(Validator<>));
-            services.AddTypesOf(typeof(BeforeHook<>));
-            services.AddTypesOf(typeof(AfterHook<>));
-        }
         return services;
     }
 }

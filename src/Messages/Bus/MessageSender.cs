@@ -3,7 +3,6 @@ using System.Reflection;
 using ABox.Messages.Behaviours;
 using ABox.Messages.Behaviours.Hooks;
 using ABox.Messages.Bus.Routes;
-using ABox.Messages.Bus.Scopes;
 using ABox.Messages.Envelopes;
 using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Messages;
@@ -11,7 +10,7 @@ using ABox.Messages.Pipelines.Stages;
 
 namespace ABox.Messages.Bus;
 
-internal sealed class MessageSender(Router router, ScopeRouter scopes)
+internal sealed class MessageSender(Router router)
 {
     private static readonly MethodInfo typed = typeof(MessageSender).GetMethod(nameof(SendTypedAsync), BindingFlags.NonPublic | BindingFlags.Instance)!;
 
@@ -93,7 +92,7 @@ internal sealed class MessageSender(Router router, ScopeRouter scopes)
                 envelope.Stage = EnvelopeStage.BeforeHooks;
                 if(await PipelineRun.BeforeAsync(each.BeforeHooks, envelope))
                 {
-                    await RunStepsAsync(route, envelope, bus);
+                    await RunStepsAsync(route, envelope);
                 }
             }
         }
@@ -113,16 +112,11 @@ internal sealed class MessageSender(Router router, ScopeRouter scopes)
         return envelope;
     }
 
-    private async Task RunStepsAsync(Route route, Envelope envelope, MessageBus bus)
+    private async Task RunStepsAsync(Route route, Envelope envelope)
     {
         foreach(RouteStep step in route.Steps)
         {
             await step.Pipeline.RunAsync(envelope, step.Handlers, step.Responder, false);
-            if(step.Pipeline.Definition.AcrossScopes)
-            {
-                object message = step.Pipeline.Definition.FromOriginal ? envelope.OriginalMessage : envelope.Message;
-                scopes.Route(new ScopeRun(step.Pipeline, message, step.Handlers, step.Responder), bus);
-            }
             if(step.Responder is not null)
             {
                 envelope.KeepResponse(EnvelopeResults.OutcomeOf(envelope));

@@ -17,7 +17,7 @@ public sealed class SerializationInstallerTests
     {
         ISerializer serializer = Serializer(new CompositionRoot().Install<TestsInstaller>().Install<SerializationInstaller>());
 
-        Result<IMessage> message = serializer.FromJson<IMessage>(new Serialized("till/pay", null));
+        Result<IMessage> message = serializer.FromJson<IMessage>(new Serialized("tests/pay", null));
 
         Assert.That(message.Value, Is.EqualTo(new SerializerTests.PayMessage()));
     }
@@ -28,7 +28,7 @@ public sealed class SerializationInstallerTests
         JsonFormat compact = new JsonFormat(writeOptions: new JsonSerializerOptions());
         ISerializer serializer = Serializer(new CompositionRoot()
             .Install<SerializationInstaller>()
-            .Configure(context => context.Services.AddSingleton<IFormat>(compact)));
+            .Configure(services => services.AddSingleton<IFormat>(compact)));
 
         Assert.That(serializer.ToJson(new Point(1)), Is.EqualTo("""{"X":1}""" + "\n"));
     }
@@ -44,7 +44,7 @@ public sealed class SerializationInstallerTests
 
     public sealed class TestsInstaller: Installer
     {
-        protected override void Install(InstallContext context)
+        protected override void Install(IServiceCollection services)
         {
         }
     }

@@ -5,8 +5,8 @@ namespace Shop.Billing;
 
 public sealed class BillingInstaller: Installer
 {
-    protected override void Install(InstallContext context)
+    protected override void Install(IServiceCollection services)
     {
-        context.Services.AddKeyedSingleton("installer", nameof(BillingInstaller));
+        services.AddKeyedSingleton("installer", nameof(BillingInstaller));
     }
 }
