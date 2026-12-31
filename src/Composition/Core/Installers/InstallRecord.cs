@@ -17,11 +17,19 @@ internal sealed class InstallRecord
         return record;
     }
 
-    internal void Install(Installer installer, IServiceCollection services)
+    internal void Exclude(IEnumerable<Type> installers)
     {
-        if(installed.Add(installer.GetType()))
+        installed.UnionWith(installers);
+    }
+
+    internal void Install(InstallPlan plan, IServiceCollection services)
+    {
+        foreach(Installer installer in plan.Installers)
         {
-            installer.Install(services);
+            if(installed.Add(installer.GetType()))
+            {
+                installer.Install(services);
+            }
         }
     }
 }

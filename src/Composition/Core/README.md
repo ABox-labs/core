@@ -94,7 +94,7 @@ new CompositionRoot()
 - `Install` adds an installer, and first the installers of the libraries that its assembly references.
 - `Without` leaves one out.
 - `Configure` runs after all installers, so it can replace a service.
-- Each installer installs one time. An installer does not install another one: the root does that.
+- Each installer installs one time. An installer does not install another one: `Install` finds the references and their order.
 
 The root also registers the type scan of `ABox.Types`, so do not call `AddTypeScan`.
 
@@ -123,7 +123,7 @@ new CompositionRoot().Detect().InstallTo(builder.Services);
 
 The host builds its own container, so this needs no bridge. `Scope` is not available there.
 
-A host that does not use the root can add one installer. It must also add the installers of the references. If an installer reads the type scan, add the scan first:
+A host that does not use the root can add one installer. `Install` adds the installers of the references first, as in the root. If an installer reads the type scan, add the scan before the installer:
 
 ```csharp
 builder.Services.AddTypeScan(scope).Install<ShopInstaller>();

@@ -6,7 +6,7 @@ public static class InstallerServiceCollectionExtensions
 {
     public static IServiceCollection Install<TInstaller>(this IServiceCollection services) where TInstaller : Installer, new()
     {
-        InstallRecord.Of(services).Install(new TInstaller(), services);
+        InstallRecord.Of(services).Install(new InstallPlan([], [typeof(TInstaller)], []), services);
         return services;
     }
 }

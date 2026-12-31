@@ -77,10 +77,8 @@ public class CompositionRoot
         InstallPlan plan = new InstallPlan(apps, selected, [.. excluded]);
         services.AddTypeScan(plan.Scope());
         InstallRecord record = InstallRecord.Of(services);
-        foreach(Installer installer in plan.Installers)
-        {
-            record.Install(installer, services);
-        }
+        record.Exclude(excluded);
+        record.Install(plan, services);
         foreach(Action<IServiceCollection> step in steps)
         {
             step(services);
