@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/ABox.Profiler.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <!-- The profiler is a native library: only its publish makes it. The runner has it in its own folder. -->
+  <Target Name="AddProfiler" AfterTargets="Build">
+    <MSBuild Projects="../Core/ABox.Profiler.csproj" Targets="Publish" Properties="Configuration=Release;PublishDir=$(MSBuildProjectDirectory)/$(OutDir)profiler/" Condition="!$([System.IO.Path]::IsPathRooted('$(OutDir)'))" />
+    <MSBuild Projects="../Core/ABox.Profiler.csproj" Targets="Publish" Properties="Configuration=Release;PublishDir=$(OutDir)profiler/" Condition="$([System.IO.Path]::IsPathRooted('$(OutDir)'))" />
+  </Target>
+</Project>

@@ -19,4 +19,8 @@
     <PackageVersion Include="NUnit.Analyzers" Version="4.15.0" />
     <PackageVersion Include="NUnit3TestAdapter" Version="6.3.1" />
   </ItemGroup>
+  <!-- The profiler: it connects C# to the profiling interface of .NET. -->
+  <ItemGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
+    <PackageVersion Include="Silhouette" Version="4.2.0" />
+  </ItemGroup>
 </Project>

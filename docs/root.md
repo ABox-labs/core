@@ -83,5 +83,5 @@ Each file in the root folder has an entry in this document. A file with no entry
 ### `ABox.Core.slnx`
 
 - **Why:** `dotnet build` and `dotnet test` in the root use it. It lists the projects of `src/` and `tests/`.
-- **Tradeoff:** The app of `tests/Packages/` is not in it, because it uses only the packages. `tests/Packages/check.sh` builds it.
-- **Maintain:** Add each new project of `src/` and `tests/` in the PR that adds the project.
+- **Tradeoff:** The app of `tests/Packages/` is not in it, because it uses only the packages. `tests/Packages/check.sh` builds it. The profiler and its tests are in `tools/Profiler/ABox.Profiler.slnx`, because their build needs the C++ tools.
+- **Maintain:** Add each new project of `src/` and its tests in the PR that adds the project.

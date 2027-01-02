@@ -50,6 +50,21 @@ This document gives the one term for each concept of the core libraries. Read it
 | Hook | Code that runs before or after the handlers |
 | Behaviour | A handler, a validator or a hook |
 
+## Profiler
+
+| Term | Meaning |
+|---|---|
+| Profiler | The native library that .NET calls at the start and the end of each measured method |
+| Runner | The command that starts an app with the profiler. In `ABox.Messages`, a runner is a different concept |
+| Entry point | A public method of a public type, or a method that implements an interface or overrides a base method |
+| Detail | More methods to measure, selected by a part of their name |
+| Path | A method and all its callers |
+| Call tree | All paths of an app, with the totals of each path |
+| Own time | The time of a call without the measured methods that it calls |
+| Metric | The numbers that the profiler keeps for each path |
+| Outlier | A call that takes much more time than the average of its path |
+| Hook | In the profiler: the code that .NET runs at the start or the end of a method |
+
 ## Serialization
 
 | Term | Meaning |

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- .NET loads a profiler as a native library, so this project compiles to one with NativeAOT. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeIdentifier>$(NETCoreSdkPortableRuntimeIdentifier)</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SourceStub>$(MSBuildProjectDirectory)/Hooks/Stub.linux-x64.S</SourceStub>
+    <SourceStub Condition="'$(RuntimeIdentifier)' == 'win-x64'">$(MSBuildProjectDirectory)/Hooks/Stub.win-x64.asm</SourceStub>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Silhouette" />
+    <DirectPInvoke Include="__Internal" />
+    <NativeLibrary Include="$(IntermediateOutputPath)Stub.obj" />
+  </ItemGroup>
+  <!-- SetupOSSpecificProps finds the C++ tools. The assembler is in the same folder as the linker. -->
+  <Target Name="AssembleStub" AfterTargets="SetupOSSpecificProps" BeforeTargets="LinkNative" Inputs="$(SourceStub)" Outputs="$(IntermediateOutputPath)Stub.obj">
+    <Error Condition="'$(RuntimeIdentifier)' != 'win-x64' and '$(RuntimeIdentifier)' != 'linux-x64'" Text="The profiler has an assembly stub only for win-x64 and linux-x64, not for $(RuntimeIdentifier)." />
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Exec Condition="'$(RuntimeIdentifier)' == 'win-x64'" Command="&quot;$(_CppToolsDirectory)ml64.exe&quot; /nologo /c /Fo &quot;$(IntermediateOutputPath)Stub.obj&quot; &quot;$(SourceStub)&quot;" />
+    <Exec Condition="'$(RuntimeIdentifier)' == 'linux-x64'" Command="&quot;$(CppLinker)&quot; -c &quot;$(SourceStub)&quot; -o &quot;$(IntermediateOutputPath)Stub.obj&quot;" />
+  </Target>
+</Project>

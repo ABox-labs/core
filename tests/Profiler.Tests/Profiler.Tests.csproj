@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- The tests start both apps, so they need their files but not their code. -->
+    <ProjectReference Include="../../tools/Profiler/Runner/ABox.Profiler.Runner.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../Fixtures/KnownWork/KnownWork.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

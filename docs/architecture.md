@@ -11,6 +11,12 @@ This document says how the projects reference each other, what each library can 
 - `Composition` references no container. Each container has its own bridge project in `src/Composition/Bridges/`.
 - A library never references AppHost, VSA, Umpire or an app. They use the libraries.
 
+## Tools
+
+- A tool in `tools/` is not a package, and no library references it. Its target is the one of the repository, not `netstandard2.0`.
+- The profiler has its own solution, `tools/Profiler/ABox.Profiler.slnx`, because its build needs the C++ tools. So the build of the libraries does not need them.
+- The workflow `profiler.yml` tests the profiler on Linux and Windows when its files change.
+
 ## Target and package versions
 
 - A library has one target: `netstandard2.0`. Unity needs it.
@@ -36,6 +42,7 @@ This document says how the projects reference each other, what each library can 
 | `src/Composition/Generators/` | The generator that lists the references with installers. It ships in `ABox.Composition` |
 | `src/Directory.Build.props` | Target, version and package data of all libraries |
 | `src/Polyfills/` | Types that `netstandard2.0` does not have |
+| `tools/Profiler/` | The profiler: a native library, and a runner that starts an app with it. It is not a package |
 | `tests/<Name>.Tests/` | The tests of one library |
 | `tests/Fixtures/` | Assemblies that the scan tests read |
 | `tests/Packages/` | An app that uses only the packages |
