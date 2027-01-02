@@ -17,6 +17,14 @@
     <DirectPInvoke Include="__Internal" />
     <NativeLibrary Include="$(IntermediateOutputPath)Stub.obj" />
   </ItemGroup>
+  <!-- If vswhere.exe is not in PATH, Visual Studio 2026 writes an error before the folder of the C++ tools. NativeAOT uses both as the path. -->
+  <Target Name="CorrectToolsDirectory" AfterTargets="SetupOSSpecificProps" Condition="$(_CppToolsDirectory.Contains(';'))">
+    <PropertyGroup>
+      <_CppToolsDirectory>$(_CppToolsDirectory.Substring($([MSBuild]::Add($(_CppToolsDirectory.LastIndexOf(';')), 1))))</_CppToolsDirectory>
+      <CppLinker>$(_CppToolsDirectory)link.exe</CppLinker>
+      <CppLibCreator>$(_CppToolsDirectory)lib.exe</CppLibCreator>
+    </PropertyGroup>
+  </Target>
   <!-- SetupOSSpecificProps finds the C++ tools. The assembler is in the same folder as the linker. -->
   <Target Name="AssembleStub" AfterTargets="SetupOSSpecificProps" BeforeTargets="LinkNative" Inputs="$(SourceStub)" Outputs="$(IntermediateOutputPath)Stub.obj">
     <Error Condition="'$(RuntimeIdentifier)' != 'win-x64' and '$(RuntimeIdentifier)' != 'linux-x64'" Text="The profiler has an assembly stub only for win-x64 and linux-x64, not for $(RuntimeIdentifier)." />
