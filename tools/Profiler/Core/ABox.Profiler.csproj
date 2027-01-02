@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- .NET loads a profiler as a native library, so this project compiles to one with NativeAOT. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeIdentifier>$(NETCoreSdkPortableRuntimeIdentifier)</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <!-- Reflection makes the listeners, metrics and reporters, and TrimmerRootAssembly keeps them. -->
+    <NoWarn>$(NoWarn);CA1812;IL2026;IL2067;IL2070;IL2075</NoWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SourceStub>$(MSBuildProjectDirectory)/Kernel/Runtime/Stub.linux-x64.S</SourceStub>
+    <SourceStub Condition="'$(RuntimeIdentifier)' == 'win-x64'">$(MSBuildProjectDirectory)/Kernel/Runtime/Stub.win-x64.asm</SourceStub>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Silhouette" />
+    <TrimmerRootAssembly Include="ABox.Profiler" />
+    <DirectPInvoke Include="__Internal" />
+    <NativeLibrary Include="$(IntermediateOutputPath)Stub.obj" />
+  </ItemGroup>
+  <!-- If vswhere.exe is not in PATH, Visual Studio 2026 writes an error before the folder of the C++ tools. NativeAOT uses both as the path. -->
+  <Target Name="CorrectToolsDirectory" AfterTargets="SetupOSSpecificProps" Condition="$(_CppToolsDirectory.Contains(';'))">
+    <PropertyGroup>
+      <_CppToolsDirectory>$(_CppToolsDirectory.Substring($([MSBuild]::Add($(_CppToolsDirectory.LastIndexOf(';')), 1))))</_CppToolsDirectory>
+      <CppLinker>$(_CppToolsDirectory)link.exe</CppLinker>
+      <CppLibCreator>$(_CppToolsDirectory)lib.exe</CppLibCreator>
+    </PropertyGroup>
+  </Target>
+  <!-- SetupOSSpecificProps finds the C++ tools. The assembler is in the same folder as the linker. -->
+  <Target Name="AssembleStub" AfterTargets="SetupOSSpecificProps" BeforeTargets="LinkNative" Inputs="$(SourceStub)" Outputs="$(IntermediateOutputPath)Stub.obj">
+    <Error Condition="'$(RuntimeIdentifier)' != 'win-x64' and '$(RuntimeIdentifier)' != 'linux-x64'" Text="The profiler has an assembly stub only for win-x64 and linux-x64, not for $(RuntimeIdentifier)." />
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Exec Condition="'$(RuntimeIdentifier)' == 'win-x64'" Command="&quot;$(_CppToolsDirectory)ml64.exe&quot; /nologo /c /Fo &quot;$(IntermediateOutputPath)Stub.obj&quot; &quot;$(SourceStub)&quot;" />
+    <Exec Condition="'$(RuntimeIdentifier)' == 'linux-x64'" Command="&quot;$(CppLinker)&quot; -c &quot;$(SourceStub)&quot; -o &quot;$(IntermediateOutputPath)Stub.obj&quot;" />
+  </Target>
+</Project>

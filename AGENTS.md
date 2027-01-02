@@ -10,6 +10,10 @@ Each section is one subject. It says what you can look for and which document ha
 
 If you look for what the packages do, or how to use, build and test them, read [README.md](README.md). For one package, read the `README.md` in its folder of `src/`.
 
+## Profiler
+
+If you look for where an app uses its time, or how to change the profiler, read [tools/Profiler/README.md](tools/Profiler/README.md).
+
 ## Root folder
 
 If you look for why a root file exists, or how to add, change or remove one, read [docs/root.md](docs/root.md).

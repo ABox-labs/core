@@ -1,0 +1,25 @@
+# The tests of the profiler, for each pull request that changes it.
+# It is separate from CI, because the build needs the C++ tools, and each system has its own assembly stub.
+name: Profiler
+
+on:
+  pull_request:
+    paths: ['tools/Profiler/**', 'tests/Profiler.Tests/**', 'tests/Fixtures/KnownWork/**', 'Directory.Build.props', 'Directory.Packages.props', 'global.json', '.github/workflows/profiler.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test --solution tools/Profiler/ABox.Profiler.slnx

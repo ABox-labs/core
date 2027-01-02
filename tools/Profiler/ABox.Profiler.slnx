@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Core/ABox.Profiler.csproj" />
+  <Project Path="Runner/ABox.Profiler.Runner.csproj" />
+  <Project Path="../../tests/Fixtures/KnownWork/KnownWork.csproj" />
+  <Project Path="../../tests/Profiler.Tests/Profiler.Tests.csproj" />
+</Solution>
