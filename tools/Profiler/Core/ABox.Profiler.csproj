@@ -8,12 +8,15 @@
     <PublishAot>true</PublishAot>
     <NativeLib>Shared</NativeLib>
     <OptimizationPreference>Speed</OptimizationPreference>
+    <!-- Reflection makes the listeners, metrics and reporters, and TrimmerRootAssembly keeps them. -->
+    <NoWarn>$(NoWarn);CA1812;IL2026;IL2067;IL2070;IL2075</NoWarn>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <SourceStub>$(MSBuildProjectDirectory)/Hooks/Stub.linux-x64.S</SourceStub>
-    <SourceStub Condition="'$(RuntimeIdentifier)' == 'win-x64'">$(MSBuildProjectDirectory)/Hooks/Stub.win-x64.asm</SourceStub>
+    <SourceStub>$(MSBuildProjectDirectory)/Kernel/Runtime/Stub.linux-x64.S</SourceStub>
+    <SourceStub Condition="'$(RuntimeIdentifier)' == 'win-x64'">$(MSBuildProjectDirectory)/Kernel/Runtime/Stub.win-x64.asm</SourceStub>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Silhouette" />
+    <TrimmerRootAssembly Include="ABox.Profiler" />
     <DirectPInvoke Include="__Internal" />
     <NativeLibrary Include="$(IntermediateOutputPath)Stub.obj" />
   </ItemGroup>

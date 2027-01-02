@@ -4,14 +4,33 @@ public static class Program
 {
     public static async Task Main(string[] args)
     {
-        if(args.Length > 0)
-            Repeat(args[0]);
-        else
-            await RunOnceAsync();
+        switch(args)
+        {
+            case ["callers", string wait]:
+                await new Callers().RunAsync(wait);
+                break;
+            case ["chain", string wait]:
+                await new Chain(wait).A();
+                break;
+            case ["waits"]:
+                await Task.Delay(1);
+                await new Times().WaitTwice();
+                break;
+            case ["outlier"]:
+                new Times().RunWithOutlier();
+                break;
+            case [string stopFile]:
+                Repeat(stopFile);
+                break;
+            default:
+                await RunOnceAsync();
+                break;
+        }
     }
 
     private static async Task RunOnceAsync()
     {
+        await Task.Delay(1);
         Numbers numbers = new();
         numbers.Fibonacci(20);
         for(int i = 0; i < 10; i++)

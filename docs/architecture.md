@@ -15,6 +15,7 @@ This document says how the projects reference each other, what each library can 
 
 - A tool in `tools/` is not a package, and no library references it. Its target is the one of the repository, not `netstandard2.0`.
 - The profiler has its own solution, `tools/Profiler/ABox.Profiler.slnx`, because its build needs the C++ tools. So the build of the libraries does not need them.
+- The profiler has the folders of a VSA app: `Features/` and `Kernel/`. It does not reference `ABox.Vsa`, because `ABox.Vsa` uses the libraries of this repository. A feature uses the kernel, and the kernel never uses a feature.
 - The workflow `profiler.yml` tests the profiler on Linux and Windows when its files change.
 
 ## Target and package versions

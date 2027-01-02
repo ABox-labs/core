@@ -57,11 +57,16 @@ This document gives the one term for each concept of the core libraries. Read it
 | Profiler | The native library that .NET calls at the start and the end of each measured method |
 | Runner | The command that starts an app with the profiler. In `ABox.Messages`, a runner is a different concept |
 | Entry point | A public method of a public type, or a method that implements an interface or overrides a base method |
-| Detail | More methods to measure, selected by a part of their name |
 | Path | A method and all its callers |
 | Call tree | All paths of an app, with the totals of each path |
 | Own time | The time of a call without the measured methods that it calls |
-| Metric | The numbers that the profiler keeps for each path |
+| Listener | Decides if the profiler accepts an event of .NET |
+| Metric | Calculates and keeps a value for each path |
+| Reporter | Reads metrics and adds a section to the report |
+| Part | A listener, a metric or a reporter |
+| Feed | The active listeners and metrics of one kind of event |
+| Wait | The time in which an `async` call does not run, because it waits for a task |
+| Continuation | The code of an `async` call that runs after a wait |
 | Outlier | A call that takes much more time than the average of its path |
 | Hook | In the profiler: the code that .NET runs at the start or the end of a method |
 

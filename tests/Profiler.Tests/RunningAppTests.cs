@@ -9,9 +9,9 @@ public sealed class RunningAppTests
         using Recording recording = Recording.StartRepeating("--start", "off");
         recording.Command("on");
 
-        RecordedTree tree = recording.Stop();
+        RecordedReport report = recording.Stop();
 
-        Assert.That(tree.Calls("Numbers.CallPrivate"), Is.GreaterThan(10));
+        Assert.That(report.Calls("Numbers.CallPrivate"), Is.GreaterThan(10));
     }
 
     [Test]
@@ -20,19 +20,19 @@ public sealed class RunningAppTests
         using Recording recording = Recording.StartRepeating();
         recording.Command("on Numbers.Hidden");
 
-        RecordedTree tree = recording.Stop();
+        RecordedReport report = recording.Stop();
 
-        Assert.That(tree.Calls("Numbers.Hidden"), Is.GreaterThan(10));
+        Assert.That(report.Calls("Numbers.Hidden"), Is.GreaterThan(10));
     }
 
     [Test]
     public void The_command_on_with_no_text_removes_the_added_methods()
     {
-        using Recording recording = Recording.StartRepeating("--detail", "Numbers.Hidden");
+        using Recording recording = Recording.StartRepeating("--names", "Numbers.Hidden");
         recording.Command("on");
 
-        RecordedTree tree = recording.Stop();
+        RecordedReport report = recording.Stop();
 
-        Assert.That(tree.Calls("Numbers.Hidden"), Is.LessThan(tree.Calls("Numbers.CallPrivate") * 0.9));
+        Assert.That(report.Calls("Numbers.Hidden"), Is.LessThan(report.Calls("Numbers.CallPrivate") * 0.9));
     }
 }

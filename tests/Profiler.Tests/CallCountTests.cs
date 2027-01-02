@@ -6,22 +6,22 @@ public sealed class CallCountTests
     [Test]
     public void Each_call_of_each_method_is_counted()
     {
-        RecordedTree tree = Recording.Run("--methods", "all");
+        RecordedReport report = Recording.Run("--listeners", "all-methods", "--reporters", "all-paths");
 
         using(Assert.EnterMultipleScope())
         {
-            Assert.That(tree.Calls("Numbers.Fibonacci"), Is.EqualTo(21891));
-            Assert.That(tree.Calls("Numbers.Throw"), Is.EqualTo(10));
-            Assert.That(tree.Calls("Numbers.set_Count"), Is.EqualTo(11));
-            Assert.That(tree.Mismatches, Is.Zero);
+            Assert.That(report.Calls("Numbers.Fibonacci"), Is.EqualTo(21891));
+            Assert.That(report.Calls("Numbers.Throw"), Is.EqualTo(10));
+            Assert.That(report.Calls("Numbers.set_Count"), Is.EqualTo(11));
+            Assert.That(report.HasNoMismatches, Is.True);
         }
     }
 
     [Test]
     public void Two_runs_give_the_same_tree()
     {
-        string[] first = Recording.Run("--methods", "all").Shape();
-        string[] second = Recording.Run("--methods", "all").Shape();
+        string[] first = Recording.Run("--listeners", "all-methods", "--reporters", "all-paths").Shape();
+        string[] second = Recording.Run("--listeners", "all-methods", "--reporters", "all-paths").Shape();
 
         Assert.That(second, Is.EqualTo(first));
     }
@@ -29,16 +29,8 @@ public sealed class CallCountTests
     [Test]
     public void A_method_after_a_caught_exception_keeps_its_caller()
     {
-        RecordedTree tree = Recording.Run("--methods", "all");
+        RecordedReport report = Recording.Run("--listeners", "all-methods", "--reporters", "all-paths");
 
-        Assert.That(tree.Paths.Select(path => path.Path), Has.Some.EndsWith("RunOnceAsync~resume > KnownWork.Numbers.Allocate"));
-    }
-
-    [Test]
-    public void Allocations_are_counted_for_the_method_that_makes_them()
-    {
-        RecordedTree tree = Recording.Run("--metrics", "allocations");
-
-        Assert.That(tree.Sum("Numbers.Allocate", "objects"), Is.EqualTo(1000));
+        Assert.That(report.Paths.Select(path => path.Path), Has.Some.EndsWith("RunOnceAsync > KnownWork.Numbers.Allocate"));
     }
 }

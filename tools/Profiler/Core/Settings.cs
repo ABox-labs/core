@@ -1,24 +1,16 @@
-using ABox.Profiler.Methods;
-
 namespace ABox.Profiler;
 
-internal sealed record Settings(
-    bool IsOnAtStart,
-    string[] Assemblies,
-    MethodChoice Methods,
-    string[] Details,
-    string[] Metrics,
-    string Output,
-    string Control)
+internal sealed record Settings(bool IsOnAtStart, string[] Assemblies, string[] Listeners, string[] Reporters, string Output, string Control)
 {
+    public string[] Names { get; set; } = List("NAMES");
+
     public static Settings Read()
     {
         return new Settings(
             Value("START") != "off",
             List("ASSEMBLIES"),
-            Enum.TryParse(Value("METHODS"), true, out MethodChoice methods) ? methods : MethodChoice.Entry,
-            List("DETAIL"),
-            List("METRICS"),
+            List("LISTENERS"),
+            List("REPORTERS"),
             Path.Combine(Value("OUTPUT"), $"profile-{Environment.ProcessId}"),
             Value("CONTROL"));
     }
